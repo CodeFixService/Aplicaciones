@@ -889,6 +889,9 @@
     ventas = ventas.filter((v) => v.id !== id);
     db.set('ventas', ventas); renderReporte();
   };
+  if (window.CFX_LIMPIAR && !esCliente) CFX_LIMPIAR.boton($('r-limpiar'), { nombre: 'Ventas', borrar: () => { ventas = []; db.set('ventas', ventas); },
+    respaldo: () => ({ Ventas: ventas.flatMap((v) => v.items.map((l) => ({ Fecha: new Date(v.t).toLocaleString('es'), Medio: v.medio || 'efectivo', Producto: l.nombre, Cantidad: l.cant, Precio: l.precio, Total: l.precio * l.cant }))) }),
+    listo: () => renderReporte() });
   $('bCSV').onclick = () => {
     const rows = [['fecha', 'medio', 'producto', 'cantidad', 'precio', 'costo', 'total']];
     delDia().forEach((v) => v.items.forEach((l) => rows.push([
