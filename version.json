@@ -1,6 +1,6 @@
 {
-  "version": "7.16",
+  "version": "7.17",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 G177 (núcleo 3.68): el botón + del menú en computador vuelve como estaba, pero limpio: sin el recuadro que quedaba al tocarlo y sin perder el círculo al pasar el mouse."
+  "notas": "🎨 G177 (núcleo 3.69): en computador el botón + del menú va sin fondo ni marco (solo el signo +, del color de la app), así no queda ningún recuadro. En celular sigue igual."
 }
