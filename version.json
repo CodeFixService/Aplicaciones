@@ -1,6 +1,6 @@
 {
-  "version": "7.14",
+  "version": "7.15",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 G173 (núcleo 3.64): en computador, el botón + del menú (Premium) ya no muestra un cuadrado dentro del círculo."
+  "notas": "🎨 G177 (núcleo 3.67): en computador ya no aparece el botón + redondo del menú lateral (se veía como un recuadro); si el + era un botón de la app, queda como una fila más con su nombre. En celular sigue igual."
 }
