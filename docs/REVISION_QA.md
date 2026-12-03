@@ -35,4 +35,4 @@ Regla: **un paso a la vez**. Cada paso = revisar → lista de fallas → corregi
 - ✅ Publicación: **directo a `main`** (la app sigue en prueba).
 - ✅ Colores: se dejan; solo se asegura contraste/legibilidad (el usuario los cambia desde la app).
 - ✅ "Agregar sí o sí": lo propone Claude en el paso 3.
-- ⏳ Búsqueda: por aclarar (buscador general del dueño vs. buscador de la vitrina pública).
+- ✅ Búsqueda: **los dos** — A) buscador general del dueño (pedidos, clientes, mensajes, productos y opciones del menú) y B) buscador de la vitrina (tolerante a errores, por categoría y descripción, sugerencias, "no encontramos, mira estos").
