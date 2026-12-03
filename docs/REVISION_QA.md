@@ -36,3 +36,30 @@ Regla: **un paso a la vez**. Cada paso = revisar → lista de fallas → corregi
 - ✅ Colores: se dejan; solo se asegura contraste/legibilidad (el usuario los cambia desde la app).
 - ✅ "Agregar sí o sí": lo propone Claude en el paso 3.
 - ✅ Búsqueda: **los dos** — A) buscador general del dueño (pedidos, clientes, mensajes, productos y opciones del menú) y B) buscador de la vitrina (tolerante a errores, por categoría y descripción, sugerencias, "no encontramos, mira estos").
+
+## Paso 0 · Correcciones aprobadas (una por sesión, en orden)
+Diagnóstico del 2026-12-03 (39 pantallas × público/negocio/cliente/admin × 360/820/1440 × claro/oscuro).
+Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente (ver "Cómo trabajar" abajo).
+
+- [ ] **0.1 Botón ↑ (volver arriba)** tapa contenido en celular: flecha de "Cambios…", "Compartir tienda", "Vaciar" (Caja), tarjeta Calificación, "Guardar/Compartir" (Diseños). → Que aparezca solo tras bajar bastante y que no tape botones (margen inferior/derecho reservado o se oculta sobre zonas con botones). Núcleo (`cfx-subir`).
+- [ ] **0.2 Pestañas cortadas** sin señal de que hay más ("Esperan…" en Pedidos, "Vender m…" en Más, "Poler…" en Caja, 4ª pestaña en Diseños) a 360 px. → Degradado en el borde que desliza + pestaña activa siempre visible (scrollIntoView). Núcleo.
+- [ ] **0.3 Tarjetas de Inicio disparejas**: "Comprobantes por revisar" en 2 líneas, números a distinta altura; en PC "Calificación" queda sola en otra fila. → Grilla pareja (2 col celular, 3 tablet/PC), número siempre abajo. Despega (`index.html`).
+- [ ] **0.4 Botones de una misma fila con alto distinto** ("Detalle de compra", "Chat del pedido" en 2 líneas) en la tarjeta de pedido, todos los tamaños. → Mismo alto por fila, textos cortos. `apps/pedidos`.
+- [ ] **0.5 Casilla "Tengo retiro en tienda"** lejos de su texto (casilla izq., texto a la der.). → Casilla pegada al texto. Despacho (núcleo `despacho.js` o estilo de label con checkbox en `tema.css`).
+- [ ] **0.6 Doble ícono en listas de Mi plan** ("✓ ☆ El descuento…", "✓ 🛒 Recordatorio…"). → Un solo ícono por línea. Núcleo (`premium.js`/hoja de pago) o textos de `planes`.
+- [ ] **0.7 Emoji en `<option>`** ("🛒 Vendedor" en Mi equipo → Rol; los option no admiten SVG). → Quitar emojis de todas las opciones de `<select>` de Despega.
+- [ ] **0.8 Mano ✋ suelta** bajo "Hola, Tienda…" en celular (Inicio). → Junto al nombre (no en línea aparte) o quitarla.
+- [ ] **0.9 Ícono entre comillas** en aviso `Sus pedidos quedan "💵 Pagas al retirar"` (Inicio y Pedidos). → Texto limpio sin ícono.
+- [ ] **0.10 Caja**: cuadro "Otro / sin registrar" con estilo distinto; tarjetas de producto de alto disparejo. → Mismo estilo, alto parejo, nombre a 2 líneas con "…". `apps/caja`.
+- [ ] **0.11 Vitrina**: espacio ícono–texto y tamaño de letra disparejos ("Ñuñoa" vs "Tienda desde…"). → Mismo gap y tamaño. Núcleo `vitrina.js`.
+- [ ] **0.12 Tablet (820 px)**: letra muy chica y mucho espacio vacío en Vitrina e Inicio. → Ajustar tamaños/anchos para tablet. Núcleo `tema.css`/`core.css`.
+- [ ] **0.13 Error 400** en consola en cada carga. → Encontrar la consulta que falla y corregirla.
+
+### Cómo trabajar (cada sesión)
+1. Repos: `CodeFixService/Aplicaciones` (Despega) y `CodeFixService/SaaS` (núcleo en `SaaS/nucleo`; las 6 apps lo copian). Clonar ambos en `/home/user/aplicaciones` y `/home/user/saas`; `ln -sfn /home/user/aplicaciones /home/user/Aplicaciones`. Leer `APP.md` de Despega y el CLAUDE.md/MEMORIA.md de SaaS. Archivos del núcleo: corregir en `SaaS/nucleo` y copiar a `Aplicaciones/shared` igual que hace `nucleo/sincronizar.py` (o con ese script).
+2. Pruebas locales sin tocar la base real: Postgres 16 (`/usr/lib/postgresql/16/bin`): `useradd -r postgres; mkdir -p /var/tmp/pgb /var/tmp/pgdata; chown postgres /var/tmp/pgb /var/tmp/pgdata; su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D /var/tmp/pgdata -A trust -U postgres && /usr/lib/postgresql/16/bin/pg_ctl -D /var/tmp/pgdata -o '-k /var/tmp/pgb -p 54329 -c listen_addresses=' -l /var/tmp/pgdata/log start"`. `cd /home/user && npm i pg`. Luego `cd /home/user/saas/pruebas && ANCHOS=360,820,1440 node celular.js Aplicaciones` (capturas en `capturas/celular/Aplicaciones/`). Para PC el tope de 3 equipos tapa todo: en una copia local de celular.js, antes de `A.cuentas(t)`, ejecutar `update public.cfx_config set valor = jsonb_build_object('tope',20,'extra',2) where clave='equipos'` (no subir esa copia).
+3. Hacer SOLO la corrección que toca. Mirar las capturas antes y después en 360/820/1440 (claro y oscuro). No romper nada más.
+4. Subir versión según la costumbre del repo (core.js APP_VERSION + `version.json`; núcleo: `nucleo.json`). Commit en español y push **directo a `main`** en los repos que cambiaron.
+5. Marcar `[x]` aquí, con una línea de qué se hizo. Push.
+6. Crear la sesión siguiente (herramienta create_session) con el mismo prompt de continuación. Si no quedan correcciones del paso 0, el prompt de la siguiente es: "Paso 1 · Íconos" del plan (diagnosticar → mostrar al usuario → esperar su OK antes de corregir).
+7. Si algo no calza o es riesgoso, NO seguir: avisar al usuario en el chat y no crear la siguiente sesión.
