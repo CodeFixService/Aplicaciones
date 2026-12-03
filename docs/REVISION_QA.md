@@ -59,7 +59,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
   ✅ Hecho (Despega 7.26): en `index.html` el saludo `#hola` ya no lleva 👋 (se veía como ✋ suelta en otra línea). Solo Despega; sin núcleo. Probado 360/820/1440 claro/oscuro.
 - [x] **0.9 Ícono entre comillas** en aviso `Sus pedidos quedan "💵 Pagas al retirar"` (Inicio y Pedidos). → Texto limpio sin ícono.
   ✅ Hecho (G183, núcleo 3.75, Despega 7.27): en `pagos.js` (`sinMedios`) el texto por defecto ahora es "Sus pedidos quedan para pagar al retirar." (sin emoji ni comillas). Solo Despega usa ese texto por defecto. Probado 360/820/1440 claro/oscuro en Inicio y Pedidos.
-- [ ] **0.10 Caja**: cuadro "Otro / sin registrar" con estilo distinto; tarjetas de producto de alto disparejo. → Mismo estilo, alto parejo, nombre a 2 líneas con "…". `apps/caja`.
+- [x] **0.10 Caja**: cuadro "Otro / sin registrar" con estilo distinto; tarjetas de producto de alto disparejo. → Mismo estilo, alto parejo, nombre a 2 líneas con "…". `apps/caja`.
+  ✅ Hecho (Despega 7.28): en `apps/caja` el botón "Otro" usa la misma tarjeta blanca que los productos (solo el título en color marca), todas las tarjetas de una fila igual de altas (`grid-auto-rows: 1fr`), nombre a 2 líneas con "…" (nombre completo en `title`) y precio siempre abajo. Solo Despega; sin núcleo. Probado 360/820/1440 claro/oscuro.
 - [ ] **0.11 Vitrina**: espacio ícono–texto y tamaño de letra disparejos ("Ñuñoa" vs "Tienda desde…"). → Mismo gap y tamaño. Núcleo `vitrina.js`.
 - [ ] **0.12 Tablet (820 px)**: letra muy chica y mucho espacio vacío en Vitrina e Inicio. → Ajustar tamaños/anchos para tablet. Núcleo `tema.css`/`core.css`.
 - [ ] **0.13 Error 400** en consola en cada carga. → Encontrar la consulta que falla y corregirla.

@@ -138,7 +138,7 @@
     const q = $('q').value.trim().toLowerCase();
     const l = productos.filter((p) => (!cat || p.categoria === cat) && (!q || p.nombre.toLowerCase().includes(q)));
     $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>➕ Otro</b><small>sin registrar</small></button>' +
-      l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '">' + (p.vip ? '<small>⭐ VIP</small>' : '') +
+      l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>⭐ VIP</small>' : '') +
         '<b>' + Core.esc(p.nombre) + '</b><span>' + money(p.precio) + '</span>' +
         '<small>' + (p.stock === '' ? Core.esc(p.categoria || '') : 'Stock: ' + p.stock) + '</small></button>').join('') +
       (!productos.length ? '<p class="empty" style="grid-column:1/-1">Agrega tus productos en 📦 o usa ➕ Otro para vender algo al tiro.</p>' : '');

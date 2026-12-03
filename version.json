@@ -1,6 +1,6 @@
 {
-  "version": "7.27",
+  "version": "7.28",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "⚠️ Aviso \"sin medios de pago\" (Inicio y Pedidos): texto limpio, sin ícono entre comillas."
+  "notas": "🛒 Caja: el botón \"Otro\" con el mismo estilo que los productos y tarjetas del mismo alto (nombre largo a 2 líneas con \"…\")."
 }
