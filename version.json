@@ -1,6 +1,6 @@
 {
-  "version": "7.28",
+  "version": "7.29",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🛒 Caja: el botón \"Otro\" con el mismo estilo que los productos y tarjetas del mismo alto (nombre largo a 2 líneas con \"…\")."
+  "notas": "🏪 Vitrina: dirección, horario, correo y \"Tienda desde\" con el mismo espacio entre ícono y texto y el mismo tamaño de letra."
 }

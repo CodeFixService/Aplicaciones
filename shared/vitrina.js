@@ -33,8 +33,12 @@
     .pf-pill.ok{background:color-mix(in srgb,#16a34a 14%,var(--card));color:#15803d;border-color:color-mix(in srgb,#16a34a 35%,var(--line))}
     .pf-pill.no{background:color-mix(in srgb,#dc2626 12%,var(--card));color:#b91c1c;border-color:color-mix(in srgb,#dc2626 30%,var(--line))}
     .pf-desc{margin:0;white-space:pre-line;overflow-wrap:anywhere}
-    .pf-info{display:flex;flex-direction:column;gap:6px;font-size:14px}
-    .pf-info a,.pf-info span{color:inherit;text-decoration:none;display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
+    /* G184 (QA 0.11 de Despega): cada línea (📍 🕒 ✉️ 📅) con el mismo espacio ícono–texto y el mismo tamaño de letra. */
+    .pf-info{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+    .pf-info>*{color:inherit;text-decoration:none;display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere;font-size:inherit}
+    .pf-info>.muted{color:var(--muted)}
+    .pf-info>*>.ic-e{margin:0;height:1.4em;vertical-align:0}
+    .pf-info>*>span:not(.ic-e){display:block;min-width:0}
     .pf-info a:hover{color:${B}}
     .pf-acc{display:flex;flex-wrap:wrap;gap:8px}
     .pf-acc .btn,.pf-acc button{flex:1 1 140px;min-height:42px;border-radius:12px}
