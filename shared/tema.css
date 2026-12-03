@@ -398,6 +398,12 @@ nav.tabs.sub, [role=tablist], [data-cfx-pestanas], .seg, .segs, .seg2, .tabs2, n
 
 /* G58 🎨 Íconos parejos: el azul de los íconos es el color de la app, y con "Colores a tu gusto → Íconos" cambian TODOS
    (menús, títulos, tarjetas, pestañas y botones sin relleno). Verde, rojo y ámbar siguen diciendo bien/mal/ojo. */
+/* QA 1.1 · Ícono escrito en el código (<span class="ic-e"><svg><use href="#ic-carro"/></svg></span>): mismo tamaño y línea
+   que el que pone iconos.js, ya desde que se dibuja la página (antes de que cargue el script). */
+.ic-e { display: inline-flex; align-items: center; justify-content: center; vertical-align: -.17em; margin-right: .4em; flex: none; line-height: 1; }
+.ic-e.solo, .ic-e.en { margin-right: 0; }
+.ic-e svg { width: 1.12em; height: 1.12em; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic-e.verde { color: #16a34a; } .ic-e.rojo { color: #dc2626; } .ic-e.ambar { color: #d97706; } .ic-e.oro { color: #f59e0b; } .ic-e.gris { color: #94a3b8; }
 html .ic-e.azul { color: var(--brand, var(--marca, #2563eb)); }
 html.cfx-col-ico .ic-e:not(.verde):not(.rojo):not(.ambar):not(.oro) { color: var(--cfx-icono) !important; }
 html.cfx-col-ico :is(button, .btn, .chip, [role=tab]):not(.ghost):not(.lnk):not(.alt):not(.sec):not(.cfx-fila):not(:is(nav.tabs, .seg, .segs, .tabs2) button:not(.on):not(.activo)) .ic-e:not(.verde):not(.rojo):not(.ambar):not(.oro) { color: inherit !important; }

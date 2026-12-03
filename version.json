@@ -1,6 +1,6 @@
 {
-  "version": "7.31",
+  "version": "7.32",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🧾 Caja ya no deja un error 400 en la consola al abrir sin respaldo en la nube."
+  "notas": "🎨 Íconos (núcleo 3.78): 18 íconos nuevos (cerrar, check, estrella llena, pesos, probar, etc.) y forma de escribirlos directo en el código, sin emoji que parpadee."
 }

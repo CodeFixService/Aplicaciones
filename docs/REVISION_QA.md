@@ -68,6 +68,23 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
 - [x] **0.13 Error 400** en consola en cada carga. → Encontrar la consulta que falla y corregirla.
   ✅ Hecho (Despega 7.31): el 400 venía de Caja, que al abrir sin datos pedía `respaldos/<id>/caja.json` aunque no existiera. Ahora primero mira con `list` (responde 200) y solo descarga si está. Recuperar Caja desde la nube sigue OK. Solo Despega; sin núcleo. 0 errores ≥400 en las 30 pantallas (público/negocio/cliente/admin); probado 360/820/1440 claro/oscuro.
 
+## Paso 1 · Íconos (aprobado 2026-12-03: plan 1.1–1.7, dejar emoji en ayuda.js / WhatsApp-correo / avatares, ✕ ✓ ★ pasan a SVG)
+Diagnóstico: 2.368 emojis (203 distintos): 948 en pantallas de Despega, 1.420 en el núcleo. `iconos.js` los cambia después de dibujar.
+Cómo se escribe un ícono en el código (desde 1.1): HTML `<span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Texto` ·
+JS `CodeFixIconos.ic('carro')` (clases extra: `solo`, `en`, `verde`, `rojo`, `ambar`, `oro`, `azul`, `gris`). Nombres: `CodeFixIconos.iconos`.
+Equivalencias: ✕ → `cerrar` · ✓ → `check` · ★ → `estrellaLlena` (con `oro`) · ✅ → `ok` · ❌ → `no` · el resto, el nombre que `deEmoji('…')` devuelve.
+No se tocan: textos de `ayuda.js`, mensajes de WhatsApp/correo, `<option>`, avatares (🐱 🐶 🦁 🦊), © y datos del usuario.
+Ojo: `shared/core.js` (solo Despega) tiene otro juego `CFX.ico()` / `data-ico` con dibujos distintos (barra de abajo, atajos); se unifica en 1.2.
+
+- [x] **1.1 Catálogo e íconos que faltan** (núcleo).
+  ✅ Hecho (núcleo 3.78, Despega 7.32): `iconos.js` pone el catálogo como `<symbol id="ic-…">` dentro de `<html>` (fuera del `<body>`, no se borra) apenas carga, y suma `CodeFixIconos.ic()`. 18 íconos nuevos: cerrar, check, estrellaLlena, menos, pesos (💲), matraz (🧪), bola (🔮), letras (🔤), chincheta (📌), marcador (🔖), anzuelo (🎣), ventana (🪟), pelicula (🎞), izquierda (⬅ ◀), volver (↩), siguiente (⏭), info (ℹ), semaforo (🚦); y 🆕 🚨 👩 👨 🙋 🚐 🌈 🦶 🧴 😟 😠 ⛓ van a íconos que ya existían. `tema.css` trae el tamaño/línea de `.ic-e` desde el inicio. Todos 24×24, línea 2, 1,12 em. Probado 360/820/1440 claro/oscuro (galería de 150 íconos + celular.js de Despega).
+- [ ] **1.2 Inicio y Más** (`index.html`): emojis de botones/títulos/pestañas → `ic()`; unificar `CFX.ico()` de core.js con el catálogo.
+- [ ] **1.3 Pedidos** (`apps/pedidos`).
+- [ ] **1.4 Caja y Diseños** (`apps/caja`, `apps/fichas`).
+- [ ] **1.5 Vitrina** (`t/`, `r/`, `apps/catalogo`).
+- [ ] **1.6 Mensajes, Contactos, `n/` y el resto** (suscribirse, admin, legal).
+- [ ] **1.7 Archivos del núcleo** (`shared/*` desde `SaaS/nucleo`: modulos, pagos, extras, estudio, vitrina, recurrente, ui, cuenta…; afecta a las 6 apps).
+
 ### Cómo trabajar (cada sesión)
 1. Repos: `CodeFixService/Aplicaciones` (Despega) y `CodeFixService/SaaS` (núcleo en `SaaS/nucleo`; las 6 apps lo copian). Clonar ambos en `/home/user/aplicaciones` y `/home/user/saas`; `ln -sfn /home/user/aplicaciones /home/user/Aplicaciones`. Leer `APP.md` de Despega y el CLAUDE.md/MEMORIA.md de SaaS. Archivos del núcleo: corregir en `SaaS/nucleo` y copiar a `Aplicaciones/shared` igual que hace `nucleo/sincronizar.py` (o con ese script).
 2. Pruebas locales sin tocar la base real: Postgres 16 (`/usr/lib/postgresql/16/bin`): `useradd -r postgres; mkdir -p /var/tmp/pgb /var/tmp/pgdata; chown postgres /var/tmp/pgb /var/tmp/pgdata; su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D /var/tmp/pgdata -A trust -U postgres && /usr/lib/postgresql/16/bin/pg_ctl -D /var/tmp/pgdata -o '-k /var/tmp/pgb -p 54329 -c listen_addresses=' -l /var/tmp/pgdata/log start"`. `cd /home/user && npm i pg`. Luego `cd /home/user/saas/pruebas && ANCHOS=360,820,1440 node celular.js Aplicaciones` (capturas en `capturas/celular/Aplicaciones/`). Para PC el tope de 3 equipos tapa todo: en una copia local de celular.js, antes de `A.cuentas(t)`, ejecutar `update public.cfx_config set valor = jsonb_build_object('tope',20,'extra',2) where clave='equipos'` (no subir esa copia).
