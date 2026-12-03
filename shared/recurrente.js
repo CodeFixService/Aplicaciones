@@ -69,9 +69,9 @@
 
     function abrirForm(x) {
       x = x || {}; form.hidden = false;
-      const optC = cli.length ? '<label for="rcCli">Cliente</label><select id="rcCli" name="cliente"><option value="">✍️ Escribir nombre…</option>' +
+      const optC = cli.length ? '<label for="rcCli">Cliente</label><select id="rcCli" name="cliente"><option value="">Escribir nombre…</option>' +
         cli.map((c, i) => '<option value="' + i + '"' + (x.cuenta && c.cuenta === x.cuenta ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '</select>' : '';
-      const optP = '<option value="">' + (o.conClave ? 'Elige…' : '✍️ Escribir…') + '</option>' + prods.map((p, i) => '<option value="' + i + '">' + esc(p.nombre) + ' · ' + plata(p.precio) + '</option>').join('');
+      const optP = '<option value="">' + (o.conClave ? 'Elige…' : 'Escribir…') + '</option>' + prods.map((p, i) => '<option value="' + i + '">' + esc(p.nombre) + ' · ' + plata(p.precio) + '</option>').join('');
       const linea = (l) => { l = l || {}; const i = l.clave != null ? prods.findIndex((p) => String(p.clave) === String(l.clave)) : -1;
         return '<div class="cfx-rc-l" data-l>' + (prods.length ? '<select class="n" name="producto" aria-label="Producto">' + optP.replace('value="' + i + '"', 'value="' + i + '" selected') + '</select>' : '') +
           (o.conClave ? '' : '<input class="n" data-nom maxlength="80" placeholder="Qué (ej. Corte de pelo)" aria-label="Qué" value="' + esc(i >= 0 ? '' : l.nombre || '') + '"' + (i >= 0 ? ' hidden' : '') + '>' +
@@ -88,7 +88,7 @@
         '<div><label for="rcDesde">Primera vez</label><input id="rcDesde" type="date" min="' + hoy() + '" value="' + esc(x.proxima && x.proxima >= hoy() ? x.proxima : hoy()) + '"></div>' +
         '<div><label for="rcAv">🔔 Avisar</label><select id="rcAv" name="aviso">' + [[0, 'Sin aviso'], [1, '1 día antes'], [2, '2 días antes'], [3, '3 días antes'], [7, '1 semana antes']].map(([v, t]) =>
           '<option value="' + v + '"' + (v === (x.aviso == null ? 1 : x.aviso) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div></div>' +
-        (o.despacho ? '<div data-env><label for="rcEnt">Entrega</label><select id="rcEnt" name="entrega"><option value="retiro">🏪 Retiro en tienda</option><option value="despacho"' + (x.entrega === 'despacho' ? ' selected' : '') + '>🚚 Despacho</option></select>' +
+        (o.despacho ? '<div data-env><label for="rcEnt">Entrega</label><select id="rcEnt" name="entrega"><option value="retiro">Retiro en tienda</option><option value="despacho"' + (x.entrega === 'despacho' ? ' selected' : '') + '>Despacho</option></select>' +
           '<input id="rcDir" maxlength="200" placeholder="Dirección y comuna" aria-label="Dirección de despacho" value="' + esc(x.direccion || '') + '"' + (x.entrega === 'despacho' ? '' : ' hidden') + '></div>' : '') +
         '<p class="cfx-rc-sut" data-nota></p><p data-tot></p>' +
         '<div class="cfx-rc-b"><button type="button" class="ok" data-a="guardar" data-id="' + esc(x.id || '') + '">🔁 Guardar</button><button type="button" class="alt" data-a="cerrar">Cancelar</button></div></div>';

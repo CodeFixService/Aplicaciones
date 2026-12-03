@@ -1,6 +1,6 @@
 {
-  "version": "7.24",
+  "version": "7.25",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "💳 Mi plan: cada beneficio lleva un solo ícono (✓), sin emoji repetido."
+  "notas": "📋 Listas desplegables (Rol, tipo de producto, cobro, rubro, despacho…) sin emojis: texto limpio."
 }

@@ -411,7 +411,7 @@
         (i.nuevo ? '<span class="pill ok nuevo">✨ Nuevo</span>' : '') +
         '<span class="cat">' + Core.esc(i.categoria || '') + '</span><b>' + Core.esc(i.nombre) + '</b>' +
         (i.descripcion ? '<span class="desc">' + Core.esc(i.descripcion) + '</span>' : '') +
-        (i.opciones ? ('<select class="opc" data-opc="' + Core.esc(i.clave) + '" aria-label="Elige una opción"><option value="">🎨 Elige…</option>' +
+        (i.opciones ? ('<select class="opc" data-opc="' + Core.esc(i.clave) + '" aria-label="Elige una opción"><option value="">Elige…</option>' +
           i.opciones.split(',').map((o) => o.trim()).filter(Boolean).map((o) => '<option>' + Core.esc(o) + '</option>').join('') + '</select>' +
           '<div class="opc-chips" role="group" aria-label="Opciones">' + i.opciones.split(',').map((o) => o.trim()).filter(Boolean).map((o) => { const c = window.colorDe ? window.colorDe(o) : '';
             return '<button type="button" class="opc-ch' + (c ? ' sw' : '') + '" data-opc-v="' + Core.esc(o) + '" title="' + Core.esc(o) + '"' + (c ? ' style="--sw:' + c + '"' : '') + '>' + (c ? '<i></i><span class="sr">' + Core.esc(o) + '</span>' : Core.esc(o)) + '</button>'; }).join('') + '</div>'

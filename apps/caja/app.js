@@ -575,7 +575,7 @@
     let rubro = '';
     try { rubro = (await Cuenta.rpc('tienda_info', { p_negocio: cuenta.id }) || {}).rubro || ''; } catch (e) { /* sin red: que elija */ }
     if (!Core.RUBROS.some((x) => x[1] === rubro)) rubro = '';
-    if (!$('impRubro').options.length) $('impRubro').innerHTML = '<option value="">Elige tu rubro…</option>' + Core.RUBROS.map(([i, n]) => '<option value="' + Core.esc(n) + '">' + i + ' ' + Core.esc(n) + '</option>').join('');
+    if (!$('impRubro').options.length) $('impRubro').innerHTML = '<option value="">Elige tu rubro…</option>' + Core.RUBROS.map(([, n]) => '<option value="' + Core.esc(n) + '">' + Core.esc(n) + '</option>').join('');
     $('impRubroW').classList.remove('hidden');
     $('impRubro').value = rubro;
     if (rubro) verImp(Core.plantilla(rubro), 'la plantilla'); else $('impRubro').focus();

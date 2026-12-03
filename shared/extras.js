@@ -39,7 +39,7 @@
     const c = caja(z, '<div class="gx-k"><div><small class="muted">Vendidas este mes</small><b>' + $$(d.vendido_mes) + '</b></div><div><small class="muted">Saldo por canjear</small><b>' + $$(d.saldo) + '</b></div></div>' +
       '<h3>Vender una gift card</h3><label for="gxMonto">Monto</label><input id="gxMonto" type="number" inputmode="numeric" min="1000" step="500" placeholder="15000">' +
       '<div class="gx-row"><div><label for="gxPara">Para (opcional)</label><input id="gxPara" maxlength="60" placeholder="Papá"></div><div><label for="gxDe">De (opcional)</label><input id="gxDe" maxlength="60" placeholder="Ana"></div></div>' +
-      '<label for="gxMedio">Cómo te pagaron</label><select id="gxMedio"><option value="efectivo">💵 Efectivo</option><option value="tarjeta">💳 Tarjeta</option><option value="transferencia">📲 Transferencia</option></select>' +
+      '<label for="gxMedio">Cómo te pagaron</label><select id="gxMedio"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select>' +
       '<button type="button" class="ok" data-gx="crear" style="width:100%;margin-top:8px">🎁 Crear gift card</button><div id="gxNueva"></div>' +
       '<h3>Tus gift cards</h3>' + (d.lista.length ? d.lista.map(fila).join('') : '<p class="muted">Aún no vendes gift cards.</p>'));
     c.onclick = async (ev) => {

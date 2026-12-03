@@ -1,6 +1,6 @@
 # 🚀 Despega Pyme · Revisión QA paso a paso
 
-Repo `CodeFixService/Aplicaciones` · app 7.24 · bd 6.06 · núcleo 3.73
+Repo `CodeFixService/Aplicaciones` · app 7.25 · bd 6.06 · núcleo 3.74
 Regla: **un paso a la vez**. Cada paso = revisar → lista de fallas → corregir → probar en 3 tamaños (celular 390 px, tablet 820 px, PC 1440 px) → tu visto bueno → siguiente.
 
 ## Lo que encontré al revisar
@@ -53,7 +53,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
   ✅ Hecho (G181, núcleo 3.73, Despega 7.23): en `despacho.js` la casilla lleva `flex:none` (antes `.row > *` la estiraba a media fila) y queda pegada al texto. Solo Despega usa despacho.js. Probado 360/820/1440 claro/oscuro.
 - [x] **0.6 Doble ícono en listas de Mi plan** ("✓ ☆ El descuento…", "✓ 🛒 Recordatorio…"). → Un solo ícono por línea. Núcleo (`premium.js`/hoja de pago) o textos de `planes`.
   ✅ Hecho (Despega 7.24): en `index.html` la lista `#proFeat` (Mi plan) quita los emojis del texto (también de los beneficios que vienen de `planes`) y queda solo el ✓. Sin cambios en el núcleo. Probado 360/820/1440 claro/oscuro, negocio y cliente.
-- [ ] **0.7 Emoji en `<option>`** ("🛒 Vendedor" en Mi equipo → Rol; los option no admiten SVG). → Quitar emojis de todas las opciones de `<select>` de Despega.
+- [x] **0.7 Emoji en `<option>`** ("🛒 Vendedor" en Mi equipo → Rol; los option no admiten SVG). → Quitar emojis de todas las opciones de `<select>` de Despega.
+  ✅ Hecho (G182, núcleo 3.74, Despega 7.25): sin emojis en las opciones de `<select>`: Rol (Mi equipo), tipo/cobro del producto y rubro (Caja), rubro (Mi tienda), medio de pago (extras.js), "Elige…" de opciones (vitrina/catálogo); núcleo `despacho.js` (Otra comuna, Tarifa Chilexpress) y `recurrente.js` (Escribir…, Retiro/Despacho). Datos del usuario no se tocan. Probado 360/820/1440 claro/oscuro; g162 y g102b OK.
 - [ ] **0.8 Mano ✋ suelta** bajo "Hola, Tienda…" en celular (Inicio). → Junto al nombre (no en línea aparte) o quitarla.
 - [ ] **0.9 Ícono entre comillas** en aviso `Sus pedidos quedan "💵 Pagas al retirar"` (Inicio y Pedidos). → Texto limpio sin ícono.
 - [ ] **0.10 Caja**: cuadro "Otro / sin registrar" con estilo distinto; tarjetas de producto de alto disparejo. → Mismo estilo, alto parejo, nombre a 2 líneas con "…". `apps/caja`.

@@ -72,7 +72,7 @@
     if ((!zonas().length && !resto()) || $('dComuna')) return;
     const aviso = fila.querySelector('.aviso, p.muted'); if (aviso) aviso.remove();
     dir.insertAdjacentHTML('beforebegin', '<label for="dComuna">Comuna</label><select id="dComuna"><option value="">Elige tu comuna…</option>' +
-      zonas().map((z) => '<option>' + esc(z.comuna) + '</option>').join('') + (resto() ? '<option value="' + OTRA + '">📦 Otra comuna o región…</option>' : '') + '</select>' +
+      zonas().map((z) => '<option>' + esc(z.comuna) + '</option>').join('') + (resto() ? '<option value="' + OTRA + '">Otra comuna o región…</option>' : '') + '</select>' +
       (resto() ? '<div id="dOtraFila" class="hidden"><label for="dRegion">Región</label><select id="dRegion"><option value="">Elige tu región…</option>' +
         REGIONES.map((r) => '<option>' + esc(r) + '</option>').join('') + '</select><label for="dOtra">Tu comuna</label><input id="dOtra" maxlength="40" placeholder="Ej: Temuco" autocomplete="address-level2"></div>' : '') +
       '<p class="muted" id="dCosto" style="font-size:13px;margin:6px 0"></p>');
@@ -114,7 +114,7 @@
         '<div class="btns"><button type="button" class="alt" id="dMas">+ Agregar comuna</button></div>' +
         '<label for="dResto">📦 Resto de Chile (regiones y otras comunas)</label><select id="dResto">' +
         [['no', 'No despacho'], ['fijo', 'Precio fijo'], ['por_pagar', 'Por pagar (courier: lo paga quien recibe)']]
-          .concat(opc.courier || (d.resto || {}).modo === 'courier' ? [['courier', '💲 Tarifa Chilexpress']] : []).map(([v, n]) => '<option value="' + v + '"' + ((d.resto || {}).modo === v ? ' selected' : '') + '>' + n + '</option>').join('') +
+          .concat(opc.courier || (d.resto || {}).modo === 'courier' ? [['courier', 'Tarifa Chilexpress']] : []).map(([v, n]) => '<option value="' + v + '"' + ((d.resto || {}).modo === v ? ' selected' : '') + '>' + n + '</option>').join('') +
         '</select><div id="dRestoP"' + (['fijo', 'courier'].includes((d.resto || {}).modo) ? '' : ' class="hidden"') + '><label for="dRestoPrecio" id="dRestoL">' + ((d.resto || {}).modo === 'courier' ? 'Si Chilexpress no responde, cobrar (0 = por pagar)' : 'Precio al resto de Chile') + '</label><input id="dRestoPrecio" type="number" inputmode="numeric" min="0" placeholder="$" value="' + ((d.resto || {}).precio || '') + '"></div>' +
         '<p class="cfx-nota-btn hidden" id="dCourierNota">💲 El cliente ve la tarifa de Chilexpress al escribir su comuna (con tu peso y tamaño de siempre). Necesita 🚚 Courier Chilexpress conectado (Más → Tu tienda).</p>' +
         '<p class="cfx-nota-btn">Starken, Chilexpress, Blue Express o Correos: al enviar, pega el código de seguimiento en el pedido.</p>' +

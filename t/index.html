@@ -174,7 +174,7 @@
     $('grid').innerHTML = l.length ? l.map((i) => '<div class="item" data-k="' + Core.esc(i.clave) + '">' + (fotos[i.clave] ? '<img class="foto" src="' + CFX_ESC(fotos[i.clave]) + '" alt="' + Core.esc(i.nombre) + '" loading="lazy">' : i.foto_v && !sinFotos ? '<div class="foto-esq" aria-hidden="true"></div>' : '') +
       (i.categoria ? '<span class="muted" style="font-size:12px">' + Core.esc(i.categoria) + '</span>' : '') + '<b>' + Core.esc(i.nombre) + '</b>' +
       (i.descripcion ? '<span class="desc">' + Core.esc(i.descripcion) + '</span>' : '') +
-      (i.opciones ? '<select data-opc="' + Core.esc(i.clave) + '" aria-label="Elige una opción"><option value="">🎨 Elige…</option>' +
+      (i.opciones ? '<select data-opc="' + Core.esc(i.clave) + '" aria-label="Elige una opción"><option value="">Elige…</option>' +
         i.opciones.split(',').map((o) => o.trim()).filter(Boolean).map((o) => '<option>' + Core.esc(o) + '</option>').join('') + '</select>' : '') +
       '<span class="p">' + precio(i.precio) + '</span>' + (chipVenta(i.clave) ? '<span class="pill" style="align-self:flex-start">' + chipVenta(i.clave) + '</span>' : '') +
       (i.disponible != null && i.disponible <= 3 ? '<span class="pill ' + (i.disponible ? 'warn' : 'bad') + '" style="align-self:flex-start">' + (i.disponible ? 'Quedan ' + i.disponible : 'Agotado') + '</span>' : '') +
