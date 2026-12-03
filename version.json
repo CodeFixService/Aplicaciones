@@ -1,6 +1,6 @@
 {
-  "version": "7.32",
+  "version": "7.33",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 Íconos (núcleo 3.78): 18 íconos nuevos (cerrar, check, estrella llena, pesos, probar, etc.) y forma de escribirlos directo en el código, sin emoji que parpadee."
+  "notas": "🎨 Íconos (núcleo 3.79): Inicio y Más con íconos escritos en el código (sin emoji que parpadee) y un solo juego de íconos en toda la app."
 }
