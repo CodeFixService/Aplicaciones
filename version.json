@@ -1,6 +1,6 @@
 {
-  "version": "7.25",
+  "version": "7.26",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "📋 Listas desplegables (Rol, tipo de producto, cobro, rubro, despacho…) sin emojis: texto limpio."
+  "notas": "👋 Inicio: el saludo \"Hola, <tienda>\" ya no deja la mano suelta en otra línea."
 }

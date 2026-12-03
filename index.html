@@ -593,7 +593,7 @@ try {
   let MODT = null;
   function pintar(acc) {
     const cliente = acc.role === 'client';
-    $('hola').textContent = 'Hola' + (acc.empresa ? ', ' + acc.empresa : '') + ' 👋';
+    $('hola').textContent = 'Hola' + (acc.empresa ? ', ' + acc.empresa : '');
     const plan = acc.is_admin ? 'Administrador general'
       : acc.is_pro ? (cliente ? 'Cliente Premium' : 'Versión Pro') + (acc.pro_until ? ' hasta el ' + new Date(acc.pro_until).toLocaleDateString('es') : ' permanente')
       : cliente ? 'Cliente' : 'Versión Free';
