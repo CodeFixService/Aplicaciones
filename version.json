@@ -1,6 +1,6 @@
 {
-  "version": "7.22",
+  "version": "7.23",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "📦 Pedidos: los botones de cada pedido quedan del mismo alto, en una sola línea y con textos cortos."
+  "notas": "🚚 Despacho: la casilla \"Tengo retiro en tienda\" queda pegada a su texto."
 }

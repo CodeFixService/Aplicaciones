@@ -98,6 +98,7 @@
     return t.replace(/,\s*$/, '') + ', ' + sel.value;
   }
 
+  // G181 (QA 0.5) · La casilla "Tengo retiro en tienda" va pegada a su texto (flex:none; antes .row > * la estiraba a media fila).
   function editor(el, rpc, opc) {
     opc = opc || {};
     let d = { retiro: true, gratis_desde: 0, zonas: [], resto: { modo: 'no', precio: 0 } };
@@ -106,7 +107,7 @@
       '<button type="button" class="alt small" data-q="' + i + '" aria-label="Quitar" style="flex:none">✕</button></div>';
     function pintar() {
       el.innerHTML = '<h2>🚚 Despacho y retiro</h2><p class="muted" style="margin-top:0">Tus clientes eligen su comuna y ven el costo antes de pedir. El pedido se paga completo (productos + despacho).</p>' +
-        '<label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="dRet" style="width:auto"' + (d.retiro !== false ? ' checked' : '') + '> Tengo retiro en tienda</label>' +
+        '<label class="row" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="dRet" style="width:auto;flex:none"' + (d.retiro !== false ? ' checked' : '') + '> Tengo retiro en tienda</label>' +
         '<label for="dGratis">Despacho gratis desde (0 = nunca)</label><input id="dGratis" type="number" inputmode="numeric" min="0" value="' + (d.gratis_desde || 0) + '">' +
         '<label>Comunas a las que despachas y su precio</label><datalist id="dComunas">' + COMUNAS_RM.map((c) => '<option value="' + c + '">').join('') + '</datalist>' +
         '<div id="dZonas">' + (d.zonas.length ? d.zonas.map(fila).join('') : '<p class="muted">Sin comunas: el despacho se coordina por WhatsApp.</p>') + '</div>' +

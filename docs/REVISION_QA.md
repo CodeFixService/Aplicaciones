@@ -49,7 +49,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
   ✅ Hecho (Despega 7.21): `#hoyStats` en index.html = grilla 2 col (celular) / 3 col (≥600 px), texto a 2 líneas fijas y número abajo; las 6 tarjetas mismo alto. Probado 360/820/1440 claro/oscuro.
 - [x] **0.4 Botones de una misma fila con alto distinto** ("Detalle de compra", "Chat del pedido" en 2 líneas) en la tarjeta de pedido, todos los tamaños. → Mismo alto por fila, textos cortos. `apps/pedidos`.
   ✅ Hecho (Despega 7.22): botones de la tarjeta de pedido en una sola línea (`white-space: nowrap`), "🧾 Detalle" y "💬 Chat" (texto largo en `title`); todos 38 px. Probado 360/820/1440 claro/oscuro; g25_ui.js ajustado y OK en Pedidos.
-- [ ] **0.5 Casilla "Tengo retiro en tienda"** lejos de su texto (casilla izq., texto a la der.). → Casilla pegada al texto. Despacho (núcleo `despacho.js` o estilo de label con checkbox en `tema.css`).
+- [x] **0.5 Casilla "Tengo retiro en tienda"** lejos de su texto (casilla izq., texto a la der.). → Casilla pegada al texto. Despacho (núcleo `despacho.js` o estilo de label con checkbox en `tema.css`).
+  ✅ Hecho (G181, núcleo 3.73, Despega 7.23): en `despacho.js` la casilla lleva `flex:none` (antes `.row > *` la estiraba a media fila) y queda pegada al texto. Solo Despega usa despacho.js. Probado 360/820/1440 claro/oscuro.
 - [ ] **0.6 Doble ícono en listas de Mi plan** ("✓ ☆ El descuento…", "✓ 🛒 Recordatorio…"). → Un solo ícono por línea. Núcleo (`premium.js`/hoja de pago) o textos de `planes`.
 - [ ] **0.7 Emoji en `<option>`** ("🛒 Vendedor" en Mi equipo → Rol; los option no admiten SVG). → Quitar emojis de todas las opciones de `<select>` de Despega.
 - [ ] **0.8 Mano ✋ suelta** bajo "Hola, Tienda…" en celular (Inicio). → Junto al nombre (no en línea aparte) o quitarla.
