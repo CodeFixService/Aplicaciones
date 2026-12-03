@@ -2,6 +2,9 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const W = 1080, H = 1350;
+  // QA 1.4 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast), el dibujo del diseño (canvas), las notificaciones y lo que se comparte siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
 
   Core.registerSW('../../');
   Core.marca();
@@ -529,16 +532,16 @@
   /* ---------- Galería ---------- */
   function renderGaleria() {
     const g = $('gal');
-    if (!fichas.length) { g.innerHTML = '<p class="empty">Aún no guardas diseños. Crea uno y toca 💾.</p>'; return; }
+    if (!fichas.length) { g.innerHTML = '<p class="empty">Aún no guardas diseños. Crea uno y toca ' + IC('guardar', 'en') + '.</p>'; return; }
     g.innerHTML = fichas.map((f) =>
       '<figure>' + (f.thumb ? '<img src="' + Core.esc(f.thumb) + '" alt="">' : '<div style="aspect-ratio:4/5;background:var(--cfx-borde,#8884);border-radius:10px"></div>') + '<figcaption><b style="flex-basis:100%">' + Core.esc(f.titulo) + '</b>' +
       '<button class="small" data-a="edit" data-id="' + f.id + '">Editar</button>' +
       '<button class="small alt" data-a="dup" data-id="' + f.id + '">Copiar</button>' +
-      '<button class="small danger" data-a="del" data-id="' + f.id + '">✕</button></figcaption></figure>'
+      '<button class="small danger" data-a="del" data-id="' + f.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></figcaption></figure>'
     ).join('');
   }
   $('gal').onclick = async (e) => {
-    const { a, id } = e.target.dataset;
+    const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     if (!a) return;
     const f = fichas.find((x) => x.id === id);
     if (a === 'edit' || a === 'dup') {
@@ -660,16 +663,16 @@
     $('nClientes').textContent = all.length;
     const list = all.filter((c) => !q || (c.nombre + c.tel + c.tag + (c.email || '')).toLowerCase().includes(q));
     $('clientes').innerHTML = list.length ? list.map((c) =>
-      '<li><div class="grow"><b>' + Core.esc(c.nombre) + '</b> ' + (c.app ? '<span class="pill pro">📲 App</span>' : '<span class="pill">Solo WhatsApp</span>') +
+      '<li><div class="grow"><b>' + Core.esc(c.nombre) + '</b> ' + (c.app ? '<span class="pill pro">' + IC('celular', 'en') + ' App</span>' : '<span class="pill">Solo WhatsApp</span>') +
       '<div class="muted">' + (c.tel ? '+' + c.tel : 'Sin WhatsApp') + (c.email ? ' · <span class="correo" title="' + Core.esc(c.email) + '">' + Core.esc(c.email) + '</span>' : '') + '</div></div>' +
       (c.tag ? '<span class="pill">' + Core.esc(c.tag) + '</span>' : '') +
-      (c.app ? '<a class="btn small alt" href="../mensajes/?con=' + c.id + '" aria-label="Chat">💬</a>' +
-               '<button class="small alt" data-a="edit" data-id="' + c.id + '" aria-label="Editar">✏️</button>'
-             : '<button class="small danger" data-a="del" data-id="' + c.id + '" aria-label="Eliminar">✕</button>') + '</li>'
+      (c.app ? '<a class="btn small alt" href="../mensajes/?con=' + c.id + '" aria-label="Chat">' + IC('chat', 'solo') + '</a>' +
+               '<button class="small alt" data-a="edit" data-id="' + c.id + '" aria-label="Editar">' + IC('lapiz', 'solo') + '</button>'
+             : '<button class="small danger" data-a="del" data-id="' + c.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button>') + '</li>'
     ).join('') : '<li class="empty">' + (all.length ? 'Sin resultados' : 'Aún no tienes clientes. Crea el primero arriba.') + '</li>';
   }
   $('clientes').onclick = async (e) => {
-    const { a, id } = e.target.dataset;
+    const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     if (a === 'del' && await Core.confirmar('¿Eliminar este contacto de WhatsApp?')) {
       clientes = clientes.filter((c) => c.id !== id);
       db.set('clientes', clientes); renderClientes();
@@ -708,17 +711,17 @@
       const n = k.notifId && estadoAuto[k.notifId];
       const canales = k.canales || [];
       const publicada = n && (n.status === 'sent' || (!canales.length && n.status !== 'cancelled' && k.fecha <= Date.now()));
-      const auto = k.notifId ? '<div class="muted">🏷️' + canales.map((c) => c === 'push' ? '🔔' : '✉️').join('') + ' ' +
+      const auto = k.notifId ? '<div class="muted">' + IC('etiqueta') + canales.map((c) => IC(c === 'push' ? 'campana' : 'correo', 'en')).join('') + (canales.length ? ' ' : '') +
         (!n ? 'En Ofertas' : n.status === 'failed' ? 'Falló: ' + Core.esc(n.error || '')
           : n.status === 'cancelled' ? 'Cancelada'
           : publicada ? 'Publicada en Ofertas' + (canales.length && n.status === 'sent' ? ' · ' + n.push_sent + ' notificaciones, ' + n.email_sent + ' correos' : '') +
-            ' · 👁 ' + (n.vistos || 0) + ' vistos'
+            ' · ' + IC('ojo', 'en') + ' ' + (n.vistos || 0) + ' vistos'
           : 'Programada') + '</div>' : '';
       return '<li>' + (f ? '<img class="thumb" src="' + f.thumb + '" alt="">' : '') +
-        '<div class="grow"><b>' + (k.vip ? '⭐ ' : '') + Core.esc(k.nombre) + '</b><div class="muted">' +
+        '<div class="grow"><b>' + (k.vip ? IC('estrella', 'oro') : '') + Core.esc(k.nombre) + '</b><div class="muted">' +
         new Date(k.fecha).toLocaleString('es') + ' · WhatsApp ' + enviados + '/' + dest.length + '</div>' + auto + '</div>' +
         '<button class="small ok" data-a="send" data-id="' + k.id + '">Enviar</button>' +
-        '<button class="small danger" data-a="del" data-id="' + k.id + '">✕</button></li>';
+        '<button class="small danger" data-a="del" data-id="' + k.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>';
     }).join('') : '<li class="empty">No hay campañas programadas</li>';
   }
 
@@ -796,7 +799,7 @@
   }
 
   $('campanas').onclick = async (e) => {
-    const { a, id } = e.target.dataset;
+    const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     if (a === 'del' && await Core.confirmar('¿Eliminar campaña? También se quita de Ofertas de tus clientes.')) {
       const k = campanas.find((x) => x.id === id);
       if (k && k.notifId) Cuenta.rpc('cancel_notification', { p_id: k.notifId }).catch(() => {});
@@ -820,7 +823,7 @@
       await draw(ficha);
     }
     $('envio').hidden = false;
-    $('envioTitulo').textContent = '📤 ' + k.nombre;
+    $('envioTitulo').innerHTML = IC('subir') + Core.esc(k.nombre);
     renderEnvio();
     $('envio').scrollIntoView({ behavior: 'smooth' });
   }
@@ -833,14 +836,14 @@
       const done = k.enviados.includes(c.id);
       return '<li class="' + (done ? 'sent' : '') + '"><div class="grow"><b>' + Core.esc(c.nombre) + '</b>' +
         '<div class="muted">+' + c.tel + '</div></div>' +
-        '<button class="small warn" data-a="img" data-id="' + c.id + '">📷</button>' +
-        '<button class="small ok" data-a="wa" data-id="' + c.id + '">💬</button></li>';
+        '<button class="small warn" data-a="img" data-id="' + c.id + '" aria-label="Imagen y mensaje">' + IC('camara', 'solo') + '</button>' +
+        '<button class="small ok" data-a="wa" data-id="' + c.id + '" aria-label="Chat de WhatsApp">' + IC('chat', 'solo') + '</button></li>';
     }).join('') + '<li><button class="alt small" data-a="estado">Compartir en mi Estado / grupos</button></li>'
       : '<li class="empty">No hay clientes para esta campaña</li>';
   }
 
   $('envioLista').onclick = async (e) => {
-    const { a, id } = e.target.dataset;
+    const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     const k = campanas.find((x) => x.id === envioId);
     if (!a || !k) return;
     if (a === 'estado') { if (envioBlob) shareImage(envioBlob, k.nombre, k.msg.replace(/\{nombre\}/g, '')); return; }
@@ -874,7 +877,7 @@
     if (cambio) db.set('campanas', campanas);
     const pend = campanas.filter((k) => k.avisado && k.enviados.length < destinatarios(k).length);
     $('pendientes').innerHTML = pend.length
-      ? '<div class="banner">⏰ Tienes ' + pend.length + ' campaña(s) por enviar. <a href="#" id="verPend">Ver</a></div>' : '';
+      ? '<div class="banner">' + IC('reloj') + 'Tienes ' + pend.length + ' campaña(s) por enviar. <a href="#" id="verPend">Ver</a></div>' : '';
     const v = $('verPend');
     if (v) v.onclick = (e) => { e.preventDefault(); show('campanas'); abrirEnvio(pend[0].id); };
   }
@@ -886,8 +889,8 @@
     $('a-negocio').value = ajustes.negocio || '';
     $('a-tel').value = ajustes.tel || '';
     const ok = licensed(), a = Cuenta.account;
-    $('licEstado').textContent = ok
-      ? '⭐ Versión Pro' + (a.is_admin ? ' (administrador)' : a.pro_until ? ' hasta el ' + new Date(a.pro_until).toLocaleDateString('es') : ' permanente') + ' · ' + a.email
+    $('licEstado').innerHTML = ok
+      ? IC('estrella', 'oro') + 'Versión Pro' + (a.is_admin ? ' (administrador)' : a.pro_until ? ' hasta el ' + new Date(a.pro_until).toLocaleDateString('es') : ' permanente') + ' · ' + Core.esc(a.email)
       : 'Versión Free: marca de agua, ' + FREE_TEMPLATES.length + ' plantillas, ' + FREE_LIMIT.fichas + ' diseños y ' +
         FREE_LIMIT.clientes + ' clientes. Pide tu key Pro para desbloquear todo.';
     $('rowKey').classList.toggle('hidden', ok);
@@ -943,15 +946,15 @@
       if (error) throw error;
       // Cifras del núcleo (tema.css .cfx-cifras): ícono arriba, número y texto abajo.
       const cifra = (ico, n, t) => '<div><i>' + ico + '</i><b>' + n + '</b><span>' + t + '</span></div>';
-      $('subsLista').innerHTML = '<li class="cfx-cifras-li"><div class="cfx-cifras">' + cifra('👥', data.length, data.length === 1 ? 'suscriptor' : 'suscriptores') +
-        cifra('🔔', data.filter((x) => x.endpoint).length, 'con notificaciones') + cifra('✉️', data.filter((x) => x.email).length, 'con correo') + '</div></li>' +
+      $('subsLista').innerHTML = '<li class="cfx-cifras-li"><div class="cfx-cifras">' + cifra(IC('usuarios'), data.length, data.length === 1 ? 'suscriptor' : 'suscriptores') +
+        cifra(IC('campana'), data.filter((x) => x.endpoint).length, 'con notificaciones') + cifra(IC('correo'), data.filter((x) => x.email).length, 'con correo') + '</div></li>' +
         data.slice(0, 50).map((x) => '<li><div class="grow"><b>' + Core.esc(x.nombre || 'Sin nombre') + '</b><div class="muted">' +
-          (x.endpoint ? '🔔 ' : '') + '<span class="correo" title="' + Core.esc(x.email || '') + '">' + Core.esc(x.email || '') + '</span></div></div>' +
-          '<button class="small danger" data-id="' + x.id + '">✕</button></li>').join('');
+          (x.endpoint ? IC('campana') : '') + '<span class="correo" title="' + Core.esc(x.email || '') + '">' + Core.esc(x.email || '') + '</span></div></div>' +
+          '<button class="small danger" data-id="' + x.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('');
     } catch (e) { $('subsLista').innerHTML = '<li class="empty">Sin conexión</li>'; }
   }
   $('subsLista').onclick = async (e) => {
-    const id = e.target.dataset.id;
+    const id = (e.target.closest('button, a') || e.target).dataset.id;
     if (!id || !await Core.confirmar('¿Quitar este suscriptor?')) return;
     await sb.from('subscribers').delete().eq('id', id);
     renderSubs();
@@ -997,7 +1000,7 @@
     if (!licensed() || Date.now() - db.get('nubeAuto', 0) < 864e5) return;
     const blob = new Blob([JSON.stringify({ app: 'fichas', fecha: new Date().toISOString(), datos: db.dump() })], { type: 'application/json' });
     const { error } = await sb.storage.from('respaldos').upload(nubePath, blob, { upsert: true, contentType: 'application/json' });
-    if (!error) { db.set('nubeAuto', Date.now()); $('nubeEstado').textContent = '☁️ Respaldo automático diario activo · último: ' + new Date().toLocaleString('es'); }
+    if (!error) { db.set('nubeAuto', Date.now()); $('nubeEstado').innerHTML = IC('nube') + 'Respaldo automático diario activo · último: ' + new Date().toLocaleString('es'); }
   }
   $('bNubeBajar').onclick = async () => {
     if (!licensed()) return soloPro('El respaldo en la nube');
@@ -1027,10 +1030,10 @@
 
   if (cuenta.is_admin) {
     $('c-form').classList.add('hidden'); $('c-admin').classList.remove('hidden');
-    $('rowVip').querySelector('label').lastChild.textContent = ' ⭐ Solo para empresas Pro';
+    $('rowVip').querySelector('label').lastChild.textContent = 'Solo para empresas Pro'; // el ⭐ ya está escrito como ícono en el HTML
     $('vipTxt').textContent = 'solo para empresas Pro';
     $('pubDonde').textContent = 'Novedades CodeFix de todas tus empresas';
-    $('k-pubTxt').innerHTML = '🏷️ Como administrador, tus campañas llegan a <b>todas tus empresas</b> (en la app y como notificación).';
+    $('k-pubTxt').innerHTML = IC('etiqueta') + 'Como administrador, tus campañas llegan a <b>todas tus empresas</b> (en la app y como notificación).';
   }
   if (ajustes.tel && !cuenta.telefono) Cuenta.rpc('set_my_phone', { p_tel: ajustes.tel }).catch(() => {});
   // Logo: si está en este celular y no en el servidor, se sube; si solo está en el servidor, se usa en las fichas.

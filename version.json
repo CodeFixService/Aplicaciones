@@ -1,6 +1,6 @@
 {
-  "version": "7.34",
+  "version": "7.35",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 Íconos: Pedidos (lista, estados, cupones y estadísticas) con íconos escritos en el código, sin emoji que parpadee."
+  "notas": "🎨 Íconos: Caja y Diseños (botones, títulos, pestañas, listas y estados) con íconos escritos en el código, sin emoji que parpadee."
 }

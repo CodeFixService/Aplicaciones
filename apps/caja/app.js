@@ -1,6 +1,10 @@
 (async function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // QA 1.4 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast), preguntas (confirmar/pedir), el comprobante y lo que se manda por WhatsApp siguen con emoji.
+  // Botones y links con texto van sin "+" delante: el núcleo (ayuda.js sinMas) lo quita igual; queda solo en textos ("Usa + Otro").
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
   Core.registerSW('../../');
   Core.marca();
   const cuenta = await Cuenta.require('../../');
@@ -137,14 +141,14 @@
       if (p.ops) (p.vars || []).forEach((v) => { if (v.stock != null && v.stock <= 3 && opsDe(p).some((o) => o.toLowerCase() === v.nombre.toLowerCase())) bajos.push(p.nombre + ' ' + v.nombre + ' (' + v.stock + ')'); });
     });
     $('stockBajo').classList.toggle('hidden', !bajos.length);
-    $('stockBajo').innerHTML = '⚠️ <b>Stock bajo:</b> ' + bajos.map(Core.esc).join(', ');
+    $('stockBajo').innerHTML = IC('alerta', 'ambar') + '<b>Stock bajo:</b> ' + bajos.map(Core.esc).join(', ');
     const q = $('q').value.trim().toLowerCase();
     const l = productos.filter((p) => (!cat || p.categoria === cat) && (!q || p.nombre.toLowerCase().includes(q)));
-    $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>➕ Otro</b><small>sin registrar</small></button>' +
-      l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>⭐ VIP</small>' : '') +
+    $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>Otro</b><small>sin registrar</small></button>' +
+      l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>' + IC('estrella', 'oro') + 'VIP</small>' : '') +
         '<b>' + Core.esc(p.nombre) + '</b><span>' + money(p.precio) + '</span>' +
         '<small>' + (p.stock === '' ? Core.esc(p.categoria || '') : 'Stock: ' + p.stock) + '</small></button>').join('') +
-      (!productos.length ? '<p class="empty" style="grid-column:1/-1">Agrega tus productos en 📦 o usa ➕ Otro para vender algo al tiro.</p>' : '');
+      (!productos.length ? '<p class="empty" style="grid-column:1/-1">Agrega tus productos en ' + IC('caja', 'en') + ' o usa ' + IC('mas', 'en') + ' Otro para vender algo al tiro.</p>' : '');
   }
   $('prods').onclick = (e) => {
     const b = e.target.closest('.prod');
@@ -193,12 +197,12 @@
   const stockDe = (p, o) => { const v = o ? varDe(p, o) : null; return v && v.stock != null ? +v.stock : p.stock === '' || p.stock == null ? null : +p.stock; };
   async function vozArmar(txt) {
     $('vozTxt').value = txt;
-    if (!txt.trim()) { $('vozEstado').textContent = 'No se escuchó nada. Toca 🎤 Otra vez o escríbelo.'; return; }
+    if (!txt.trim()) { $('vozEstado').innerHTML = 'No se escuchó nada. Toca ' + IC('microfono', 'en') + ' Otra vez o escríbelo.'; return; }
     const r = window.CFX_PEDIDO.leer(txt, vozCat(), await frecuentes());
     vozL = r.lineas.map((l) => ({ id: l.prod.id, opcion: l.opcion || (opsDe(productos.find((p) => p.id === l.prod.id)).length ? null : ''), cant: l.cant, texto: l.texto, dicha: l.dicha,
       otros: [{ prod: l.prod, opcion: l.opcion }].concat(l.otros) }));
-    $('vozEstado').textContent = vozL.length ? 'Revisa y toca "Agregar a la venta".' + (r.sin.length ? ' No encontré: ' + r.sin.join(', ') + '.' : '')
-      : 'No encontré esos productos' + (r.sin.length ? ': ' + r.sin.join(', ') : '') + '. Usa ➕ Otro o búscalo.';
+    $('vozEstado').innerHTML = vozL.length ? 'Revisa y toca "Agregar a la venta".' + (r.sin.length ? ' No encontré: ' + Core.esc(r.sin.join(', ')) + '.' : '')
+      : 'No encontré esos productos' + (r.sin.length ? ': ' + Core.esc(r.sin.join(', ')) : '') + '. Usa ' + IC('mas', 'en') + ' Otro o búscalo.';
     vozPintar();
   }
   function vozPintar() {
@@ -212,7 +216,7 @@
         (ops.length ? '<select class="vozOp" data-o="' + i + '" aria-label="Opción">' + (l.opcion ? '' : '<option value="">¿Qué opción?</option>') +
           ops.map((o) => '<option' + (o === l.opcion ? ' selected' : '') + '>' + Core.esc(o) + '</option>').join('') + '</select>' : '') +
         '<small' + (st != null && l.cant > st ? ' class="mal"' : '') + '>"' + Core.esc(l.texto) + '"' + (p ? ' · ' + money(precioVoz(p, l.opcion)) + ' c/u' : '') +
-        (st != null ? ' · stock ' + st + (l.cant > st ? ' ⚠️ no alcanza' : '') : '') + (!l.dicha ? ' · cantidad de siempre' : '') + '</small></div>';
+        (st != null ? ' · stock ' + st + (l.cant > st ? ' ' + IC('alerta', 'ambar en') + ' no alcanza' : '') : '') + (!l.dicha ? ' · cantidad de siempre' : '') + '</small></div>';
     }).join('');
   }
   const precioVoz = (p, o) => { const v = o ? varDe(p, o) : null; return v && v.precio != null ? +v.precio : +p.precio; };
@@ -227,7 +231,7 @@
     if (!window.CodeFixVoz || !CodeFixVoz.escuchar) { $('vozEstado').textContent = 'Este navegador no permite dictar: escribe el pedido y toca Armar.'; $('vozTxt').focus(); return; }
     if (vozRec) { vozRec.parar && vozRec.parar(); return; }
     vozRec = { parcial: (t) => { $('vozTxt').value = t; } };
-    $('bVoz').classList.add('on'); $('vozEstado').textContent = '🎙️ Escuchando… habla y espera 2 segundos.';
+    $('bVoz').classList.add('on'); $('vozEstado').innerHTML = IC('microfono') + 'Escuchando… habla y espera 2 segundos.';
     CodeFixVoz.escuchar(vozRec).then(vozArmar).catch((e) => { $('vozEstado').textContent = e.message + ' También puedes escribirlo.'; })
       .finally(() => { vozRec = null; $('bVoz').classList.remove('on'); });
   }
@@ -328,8 +332,8 @@
   $('bComp').onclick = () => comprobante(ultimaVenta);
   /* G32: 🧾 Boleta SII de una venta de Caja: Automática (OpenFactura, la emite el servidor) o Manual (gratis en sii.cl y se anota el N°). */
   let BOL = {};
-  const bolTxt = () => BOL.modo === 'openfactura' ? '🧾 Emitir boleta SII' : '🧾 Anotar N° boleta SII';
-  if (!esCliente) Cuenta.rpc('boleta_estado').then((b) => { BOL = b || {}; $('bBol').textContent = bolTxt(); }).catch(() => {});
+  const bolTxt = () => IC('recibo') + (BOL.modo === 'openfactura' ? 'Emitir boleta SII' : 'Anotar N° boleta SII');
+  if (!esCliente) Cuenta.rpc('boleta_estado').then((b) => { BOL = b || {}; $('bBol').innerHTML = bolTxt(); }).catch(() => {});
   async function boletaVenta(id, btn) {
     const v = ventas.find((x) => x.id === id);
     if (!v) return;
@@ -418,11 +422,11 @@
       unidades += u; valor += u * (+p.costo || 0);
       if ((st != null && st <= 0) || (vs.length && vs.every((v) => v.stock <= 0))) agotados++;
       const ap = (n) => n ? ' · ' + n + ' apartado(s)' : '';
-      const btn = (o) => '<button class="small alt" data-inv="' + p.id + '"' + (o ? ' data-op="' + Core.esc(o) + '"' : '') + ' aria-label="Entró mercadería">➕ Entró</button>';
+      const btn = (o) => '<button class="small alt" data-inv="' + p.id + '"' + (o ? ' data-op="' + Core.esc(o) + '"' : '') + ' aria-label="Entró mercadería">Entró</button>';
       filas.push('<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' +
         (st == null ? 'Stock por opción' : 'Stock ' + st + ap(p.apartado)) + '</div></div>' + (st == null ? '' : btn('')) + '</div>' +
-        vs.map((v) => '<div class="linea" style="padding-left:16px"><div class="grow">🎨 ' + Core.esc(v.nombre) + '<div class="muted">' +
-          (v.stock <= 0 ? '⛔ Agotado' : 'Stock ' + v.stock) + ap(v.apartado) + '</div></div>' + btn(v.nombre) + '</div>').join(''));
+        vs.map((v) => '<div class="linea" style="padding-left:16px"><div class="grow">' + IC('paleta') + Core.esc(v.nombre) + '<div class="muted">' +
+          (v.stock <= 0 ? IC('prohibido', 'rojo') + 'Agotado' : 'Stock ' + v.stock) + ap(v.apartado) + '</div></div>' + btn(v.nombre) + '</div>').join(''));
     });
     $('invKpis').innerHTML = '<div class="card"><b>' + filas.length + '</b>con stock</div><div class="card"><b>' + unidades + '</b>unidades</div>' +
       (equipo ? '' : '<div class="card"><b>' + money(valor) + '</b>valor a costo</div>') + '<div class="card"><b>' + agotados + '</b>agotados</div>';
@@ -458,10 +462,10 @@
       const g = p.categoria || 'Sin categoría';
       const head = g !== grupo ? '<div class="grupo">' + Core.esc(grupo = g) + '</div>' : '';
       return head + '<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' + money(p.precio) +
-        (p.stock === '' ? '' : ' · stock ' + p.stock) + (p.publicado ? ' · 🛍️ en catálogo' : '') + (p.foto ? ' · 📷' : '') +
-        (p.ops ? '<br>🎨 ' + Core.esc(p.ops) : '') + '</div></div>' +
+        (p.stock === '' ? '' : ' · stock ' + p.stock) + (p.publicado ? ' · ' + IC('carro', 'en') + ' en catálogo' : '') + (p.foto ? ' · ' + IC('camara', 'en') : '') +
+        (p.ops ? '<br>' + IC('paleta', 'en') + ' ' + Core.esc(p.ops) : '') + '</div></div>' +
         '<button class="small alt" data-a="edit" data-id="' + p.id + '">Editar</button>' +
-        '<button class="small danger" data-a="del" data-id="' + p.id + '" aria-label="Eliminar">✕</button></div>';
+        '<button class="small danger" data-a="del" data-id="' + p.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></div>';
     }).join('') : '<p class="empty">Sin productos</p>';
     $('formTitulo').textContent = editId ? 'Editar producto' : 'Nuevo producto (' + productos.length + '/' + LIMITE + ')';
     const sinPublicar = esCliente ? 0 : productos.filter((p) => !p.publicado).length;
@@ -544,7 +548,7 @@
       (x.foto ? '<img src="' + Core.esc(CFX_URL(x.foto)) + '" alt="">' : '<span class="sinF"></span>') +
       '<input data-k="nombre" value="' + Core.esc(x.nombre) + '" maxlength="60" aria-label="Nombre" placeholder="Nombre">' +
       '<input data-k="precio" value="' + (isNaN(x.precio) ? '' : x.precio) + '" inputmode="decimal" aria-label="Precio" placeholder="Precio">' +
-      ((x.categoria || x.ops || x.stock !== '') ? '<small>' + Core.esc([x.categoria, x.ops && '🎨 ' + x.ops, x.stock !== '' && 'stock ' + x.stock].filter(Boolean).join(' · ')) + '</small>' : '') + '</div>').join('');
+      ((x.categoria || x.ops || x.stock !== '') ? '<small>' + [x.categoria && Core.esc(x.categoria), x.ops && (x.categoria ? IC('paleta', 'en') + ' ' : IC('paleta')) + Core.esc(x.ops), x.stock !== '' && 'stock ' + Core.esc(x.stock)].filter(Boolean).join(' · ') + '</small>' : '') + '</div>').join('');
     $('impAgregar').textContent = 'Agregar ' + n + ' producto' + (n === 1 ? '' : 's');
     $('impAgregar').disabled = !n;
   }
@@ -705,12 +709,12 @@
   }
   $('p-ops').addEventListener('input', () => pintarVars());
   // G128 🛒 Venta online del ítem: tipo y forma de pago (la base valida: digital = pagar ahora; servicio/digital sin stock).
-  const VT = { producto: '📦 Producto', servicio: '🛠️ Servicio', digital: '🔑 Digital' }, VC = { ahora: '⚡ Pagar ahora', abono: '💵 Abono', retiro: '💰 Pagar al retirar' };
+  const VT = { producto: IC('caja', 'en') + ' Producto', servicio: IC('herramienta', 'en') + ' Servicio', digital: IC('llave', 'en') + ' Digital' }, VC = { ahora: IC('rayo', 'en') + ' Pagar ahora', abono: IC('billete', 'en') + ' Abono', retiro: IC('billete', 'en') + ' Pagar al retirar' };
   function pintarVenta() {
     const tp = $('p-tipo').value; if (tp === 'digital') $('p-cobro').value = 'ahora';
     $('p-cobro').disabled = tp === 'digital';
     $('rowAbono').classList.toggle('hidden', $('p-cobro').value !== 'abono'); $('rowAcceso').classList.toggle('hidden', tp !== 'digital');
-    $('pVentaRes').textContent = VT[tp] + (tp === 'digital' && $('p-periodo').value !== 'unico' ? ' ' + ($('p-periodo').value === 'anual' ? 'anual' : 'mensual') : '') + ' · ' + VC[$('p-cobro').value] + ($('p-cobro').value === 'abono' ? ' ' + ($('p-abono').value || 50) + '%' : '');
+    $('pVentaRes').innerHTML = VT[tp] + (tp === 'digital' && $('p-periodo').value !== 'unico' ? ' ' + ($('p-periodo').value === 'anual' ? 'anual' : 'mensual') : '') + ' · ' + VC[$('p-cobro').value] + ($('p-cobro').value === 'abono' ? ' ' + ($('p-abono').value || 50) + '%' : '');
   }
   // G160: el tipo usa CFX_TIPO del núcleo (3 botones grandes; automático por nombre/stock hasta que el dueño toque uno).
   if (!window.CFX_TIPO && document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true }));  // pagos.js carga después
@@ -798,7 +802,7 @@
     limpiarForm(); renderProds();
   };
   $('listaProds').onclick = async (e) => {
-    const { a, id } = e.target.dataset;
+    const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     const p = productos.find((x) => x.id === id);
     if (!p) return;
     if (a === 'edit') {
@@ -847,7 +851,8 @@
     if (rango === 'mes') { ini = new Date(y, m - 1, 1).getTime(); fin = new Date(y, m, 1).getTime(); }
     return ventas.filter((v) => v.t >= ini && v.t < fin);
   }
-  const MEDIOS = { efectivo: '💵 Efectivo', tarjeta: '💳 Tarjeta', transferencia: '📲 Transferencia', giftcard: '🎁 Gift card' };
+  const MEDIOS = { efectivo: ['billete', 'Efectivo'], tarjeta: ['tarjeta', 'Tarjeta'], transferencia: ['celular', 'Transferencia'], giftcard: ['regalo', 'Gift card'] };
+  const medioIc = (m, en) => { const x = MEDIOS[m]; return x ? (en ? IC(x[0], 'en') + ' ' : IC(x[0])) + x[1] : ''; };
   function renderReporte() {
     const vs = delDia();
     let ingreso = 0, costo = 0;
@@ -862,7 +867,7 @@
     $('k-ganancia').textContent = money(ingreso - costo) + (ingreso ? ' (' + Math.round((ingreso - costo) / ingreso * 100) + '%)' : '');
     $('k-prom').textContent = money(vs.length ? ingreso / vs.length : 0);
     $('r-medios').innerHTML = Object.keys(MEDIOS).map((m) =>
-      '<li><div class="grow">' + MEDIOS[m] + '</div><b>' + money(porMedio[m] || 0) + '</b></li>').join('');
+      '<li><div class="grow">' + medioIc(m) + '</div><b>' + money(porMedio[m] || 0) + '</b></li>').join('');
     const top = {};
     vs.forEach((v) => v.items.forEach((l) => {
       const t = top[l.nombre] || (top[l.nombre] = { cant: 0, total: 0 });
@@ -874,12 +879,12 @@
         money(t.total) + '</b></li>').join('') || '<li class="empty">Sin ventas</li>';
     $('r-lista').innerHTML = vs.length ? vs.slice().reverse().map((v) =>
       '<li><div class="grow"><b>' + new Date(v.t).toLocaleString('es', rango === 'dia' ? { hour: '2-digit', minute: '2-digit' } : { dateStyle: 'short', timeStyle: 'short' }) +
-      ' · ' + (MEDIOS[v.medio || 'efectivo'] || '') + '</b>' +
+      ' · ' + medioIc(v.medio || 'efectivo', true) + '</b>' +
       '<div class="muted">' + v.items.map((l) => l.cant + '× ' + Core.esc(l.nombre)).join(', ') + (v.boleta && v.boleta.folio ? ' · SII N° ' + Core.esc(v.boleta.folio) : '') + '</div></div>' +
       '<b>' + money(v.items.reduce((s, l) => s + l.precio * l.cant, 0)) + '</b>' +
-      '<button class="small alt" data-comp="' + v.id + '" aria-label="Comprobante">🧾</button>' +
+      '<button class="small alt" data-comp="' + v.id + '" aria-label="Comprobante">' + IC('recibo', 'solo') + '</button>' +
       (!esCliente && !(v.boleta && v.boleta.folio) ? '<button class="small alt" data-bol="' + Core.esc(v.id) + '" aria-label="Boleta SII">SII</button>' : '') +
-      '<button class="small danger" data-id="' + v.id + '" aria-label="Anular venta">✕</button></li>'
+      '<button class="small danger" data-id="' + v.id + '" aria-label="Anular venta">' + IC('cerrar', 'solo') + '</button></li>'
     ).join('') : '<li class="empty">Sin ventas en este período</li>';
   }
   $('r-lista').onclick = async (e) => {
@@ -887,7 +892,7 @@
     if (c) return comprobante(c.dataset.comp);
     const bo = e.target.closest('[data-bol]');
     if (bo) return boletaVenta(bo.dataset.bol, bo);
-    const id = e.target.dataset.id;
+    const id = (e.target.closest('button, a') || e.target).dataset.id;
     if (!id || !await Core.confirmar('¿Anular esta venta?')) return;
     ventas = ventas.filter((v) => v.id !== id);
     db.set('ventas', ventas); renderReporte();
@@ -967,7 +972,7 @@
     $('fMeta').value = meta || '';
     const pct = meta ? Math.min(100, Math.round(ing * 100 / meta)) : 0;
     $('fBarra').style.width = pct + '%';
-    $('fMetaTxt').textContent = meta ? pct + '% de la meta (' + money(ing) + ' de ' + money(meta) + ')' + (pct >= 100 ? ' 🎉 ¡Meta cumplida!' : '') : 'Define una meta para ver tu avance.';
+    $('fMetaTxt').innerHTML = meta ? pct + '% de la meta (' + money(ing) + ' de ' + money(meta) + ')' + (pct >= 100 ? ' ' + IC('chispa', 'en') + ' ¡Meta cumplida!' : '') : 'Define una meta para ver tu avance.';
     // Semana: total, mejor producto y mejor día (últimos 28 días).
     const s7 = ventas.filter((v) => v.t >= Date.now() - 7 * 864e5);
     const porProd = {};
@@ -982,7 +987,7 @@
     const gl = gastos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 60);
     $('fGastos').innerHTML = gl.length ? gl.map((g) => '<li><div class="grow"><b>' + Core.esc(g.concepto) + '</b><div class="muted">' +
       new Date(g.fecha + 'T12:00').toLocaleDateString('es') + '</div></div><b>' + money(g.monto) + '</b>' +
-      '<button class="small danger" data-g="' + g.id + '" aria-label="Eliminar">✕</button></li>').join('') : '<li class="empty">Sin gastos registrados</li>';
+      '<button class="small danger" data-g="' + g.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('') : '<li class="empty">Sin gastos registrados</li>';
   }
   $('bMeta').onclick = () => { const m = num($('fMeta').value); db.set('meta', isNaN(m) ? 0 : m); renderFinanzas(); Core.toast('🎯 Meta guardada'); };
   $('gFecha').value = hoy();
@@ -994,7 +999,7 @@
     renderFinanzas(); Core.toast('Gasto agregado');
   };
   $('fGastos').onclick = async (e) => {
-    const id = e.target.dataset.g;
+    const id = (e.target.closest('button, a') || e.target).dataset.g;
     if (!id || !await Core.confirmar('¿Eliminar este gasto?')) return;
     gastos = gastos.filter((g) => g.id !== id); db.set('gastos', gastos); renderFinanzas();
   };

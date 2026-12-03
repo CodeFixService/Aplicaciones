@@ -15,6 +15,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.4: en el <head>, así CodeFixIconos.ic() existe para app.js -->
 <script src="../../shared/core.js"></script>
 <style>
   main { max-width: 1100px; }
@@ -82,6 +83,8 @@
   .impF small { grid-column: 3 / -1; color: var(--muted); font-size: 12px; margin-top: -4px; }
   .impF.no { opacity: .45; }
   .grupo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; }
+  /* QA 1.4 · Botón chico de solo ícono (✕, recibo, cámara, chat, lápiz) del mismo alto que sus vecinos (38 px): ayuda.js lo deja redondo según su ancho. */
+  button.small:has(> .ic-e.solo:only-child), .btn.small:has(> .ic-e.solo:only-child) { padding: 0 10px; }
 </style>
 </head>
 <body>
@@ -102,11 +105,11 @@
           <button type="button" class="vozBtn" id="bVoz" aria-label="Venta por voz" title="Venta por voz"><span data-ico="microfono"></span></button>
         </div>
         <div class="vozCard hidden" id="vozCard" aria-live="polite">
-          <div class="vozCab"><b>🎤 Venta por voz</b><button type="button" class="alt small" id="vozX" aria-label="Cerrar venta por voz">✕</button></div>
+          <div class="vozCab"><b><span class="ic-e"><svg><use href="#ic-microfono"/></svg></span>Venta por voz</b><button type="button" class="alt small" id="vozX" aria-label="Cerrar venta por voz"><span class="ic-e solo"><svg><use href="#ic-cerrar"/></svg></span></button></div>
           <p class="muted" id="vozEstado">Di o escribe el pedido. Ej: 2 cortinas rojas, 50 globos rojos de 9 pulgadas</p>
           <div class="vozFrase"><input id="vozTxt" placeholder="Lo que dijo el cliente" aria-label="Pedido en palabras" autocomplete="off" data-sin-voz><button type="button" class="alt small" id="vozLeer">Armar</button></div>
           <div id="vozLista"></div>
-          <div class="btns hidden" id="vozBtns"><button id="vozAgregar">Agregar a la venta</button><button class="alt" id="vozOtra">🎤 Otra vez</button></div>
+          <div class="btns hidden" id="vozBtns"><button id="vozAgregar">Agregar a la venta</button><button class="alt" id="vozOtra"><span class="ic-e"><svg><use href="#ic-microfono"/></svg></span>Otra vez</button></div>
         </div>
         <div class="stockBajo hidden" id="stockBajo"></div>
         <div class="cats" id="cats"></div>
@@ -128,13 +131,13 @@
           <button class="alt small" id="bLimpiar" style="flex:none">Vaciar</button>
         </div>
         <div id="ticket"></div>
-        <div id="rowSucursal" hidden><label for="sucursal">🏬 Vendes desde</label><select id="sucursal"></select></div>
+        <div id="rowSucursal" hidden><label for="sucursal"><span class="ic-e"><svg><use href="#ic-tienda"/></svg></span>Vendes desde</label><select id="sucursal"></select></div>
         <div class="pago" id="pago">
-          <button class="on" data-m="efectivo">💵 Efectivo</button>
-          <button data-m="tarjeta">💳 Tarjeta</button>
-          <button data-m="tap" id="mTap">📲 Tarjeta (celular)</button>
-          <button data-m="transferencia">📲 Transfer.</button>
-          <button data-m="giftcard" id="mGift" hidden>🎁 Gift card</button>
+          <button class="on" data-m="efectivo"><span class="ic-e"><svg><use href="#ic-billete"/></svg></span>Efectivo</button>
+          <button data-m="tarjeta"><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>Tarjeta</button>
+          <button data-m="tap" id="mTap"><span class="ic-e"><svg><use href="#ic-celular"/></svg></span>Tarjeta (celular)</button>
+          <button data-m="transferencia"><span class="ic-e"><svg><use href="#ic-celular"/></svg></span>Transfer.</button>
+          <button data-m="giftcard" id="mGift" hidden><span class="ic-e"><svg><use href="#ic-regalo"/></svg></span>Gift card</button>
         </div>
         <div id="rowRecibido">
           <label for="recibido">Recibido (opcional, para calcular el vuelto)</label>
@@ -142,8 +145,8 @@
           <div class="vuelto" id="vuelto"></div>
         </div>
         <button class="ok" id="bCobrar">Cobrar</button>
-        <button class="alt" id="bComp" hidden style="width:100%;margin-top:8px">🧾 Comprobante de la venta</button>
-        <button class="alt" id="bBol" hidden style="width:100%;margin-top:8px">🧾 Boleta SII</button>
+        <button class="alt" id="bComp" hidden style="width:100%;margin-top:8px"><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Comprobante de la venta</button>
+        <button class="alt" id="bBol" hidden style="width:100%;margin-top:8px"><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Boleta SII</button>
       </div>
     </div>
   </section>
@@ -151,15 +154,15 @@
   <!-- PRODUCTOS -->
   <section class="view" id="v-productos">
     <div class="card" id="impCard">
-      <h2>📥 Cargar muchos de una vez</h2>
+      <h2><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Cargar muchos de una vez</h2>
       <p class="muted" style="margin:0 0 10px;font-size:14px">Desde un Excel, tu lista de WhatsApp, tus fotos o una plantilla de tu rubro. Antes de agregarlos los revisas.</p>
       <div class="impBtns">
-        <label class="btn alt small">📄 Excel o CSV<input type="file" id="impArch" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
-        <button type="button" class="alt small" id="impPegar">💬 Pegar lista</button>
-        <label class="btn alt small">📷 Varias fotos<input type="file" id="impFotos" accept="image/*" multiple hidden></label>
-        <button type="button" class="alt small" id="impPlant">✨ Plantilla</button>
+        <label class="btn alt small"><span class="ic-e"><svg><use href="#ic-documento"/></svg></span>Excel o CSV<input type="file" id="impArch" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+        <button type="button" class="alt small" id="impPegar"><span class="ic-e"><svg><use href="#ic-chat"/></svg></span>Pegar lista</button>
+        <label class="btn alt small"><span class="ic-e"><svg><use href="#ic-camara"/></svg></span>Varias fotos<input type="file" id="impFotos" accept="image/*" multiple hidden></label>
+        <button type="button" class="alt small" id="impPlant"><span class="ic-e"><svg><use href="#ic-chispa"/></svg></span>Plantilla</button>
       </div>
-      <details id="impPlanD" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">📊 Planilla única: crear y actualizar precios y stock</summary><div id="impPlanilla" style="margin-top:8px"></div></details>
+      <details id="impPlanD" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700"><span class="ic-e"><svg><use href="#ic-grafico"/></svg></span>Planilla única: crear y actualizar precios y stock</summary><div id="impPlanilla" style="margin-top:8px"></div></details>
       <div id="impTexto" class="hidden" style="margin-top:10px">
         <label for="impTxt">Pega tu lista o el catálogo de WhatsApp (una línea por producto, con su precio)</label>
         <textarea id="impTxt" rows="6" placeholder="Torta de chocolate - $15.000&#10;Kuchen de manzana $8.000&#10;Alfajores (caja de 6) 4500"></textarea>
@@ -185,19 +188,19 @@
       <datalist id="listaCats"></datalist>
       <label for="p-desc">Descripción (opcional)</label><input id="p-desc" maxlength="300" placeholder="Ej: vaso plástico de 300 ml">
       <label for="p-ops">Colores, tallas u opciones (separadas por coma)</label><input id="p-ops" maxlength="300" placeholder="Rojo, Azul, Verde, Amarillo">
-      <details id="pVentaW" class="card" style="padding:10px 12px;margin:10px 0"><summary><b>🛒 Venta online</b> <span class="muted" id="pVentaRes">📦 Producto · ⚡ Pagar ahora</span></summary>
+      <details id="pVentaW" class="card" style="padding:10px 12px;margin:10px 0"><summary><b><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Venta online</b> <span class="muted" id="pVentaRes"><span class="ic-e en"><svg><use href="#ic-caja"/></svg></span> Producto · <span class="ic-e en"><svg><use href="#ic-rayo"/></svg></span> Pagar ahora</span></summary>
         <label for="p-tipo">¿Qué es?</label><select id="p-tipo"><option value="producto">Producto (con stock y envío)</option><option value="servicio">Servicio o asesoría (sin stock ni envío; se coordina por mensaje)</option><option value="digital">Activación digital (link o código: llega al validar el pago)</option></select>
         <label for="p-cobro">¿Cómo te paga el cliente?</label><select id="p-cobro"><option value="ahora">Pagar ahora (todo)</option><option value="abono">Abono % ahora y el resto al entregar</option><option value="retiro">Pagar al retirar</option></select>
         <div id="rowAbono" class="hidden"><label for="p-abono">Abono (%)</label><input id="p-abono" inputmode="numeric" maxlength="2" placeholder="50"></div>
         <div id="rowAcceso" class="hidden"><label for="p-periodo">¿Cada cuánto paga?</label><select id="p-periodo"><option value="unico">Pago único (no vence)</option><option value="mensual">Mensual (la clave dura 30 días)</option><option value="anual">Anual (la clave dura 365 días)</option></select><label for="p-acceso">Lo que recibe al pagar (link, código o instrucciones)</label><textarea id="p-acceso" maxlength="500" placeholder="https://… o el código de acceso"></textarea>
-          <p class="muted" style="font-size:13px;margin:4px 0 0">🔒 Solo lo ve quien pagó, cuando apruebas el pago.</p></div>
+          <p class="muted" style="font-size:13px;margin:4px 0 0"><span class="ic-e"><svg><use href="#ic-candado"/></svg></span>Solo lo ve quien pagó, cuando apruebas el pago.</p></div>
       </details>
-      <details id="p-varsW" class="hidden" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">💲 Precio y stock distinto por opción (opcional)</summary>
+      <details id="p-varsW" class="hidden" style="margin-top:8px"><summary style="cursor:pointer;font-weight:600"><span class="ic-e"><svg><use href="#ic-pesos"/></svg></span>Precio y stock distinto por opción (opcional)</summary>
         <p class="muted" style="margin:6px 0;font-size:13px">Vacío = usa el precio y el stock del producto. Se ve en tu tienda online.</p><div id="p-vars"></div></details>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">💡 Agrupa colores o tallas como <b>opciones</b> de un mismo producto: así no gastas tu cupo
+      <p class="muted" style="margin:6px 0 0;font-size:13px"><span class="ic-e"><svg><use href="#ic-ampolleta"/></svg></span>Agrupa colores o tallas como <b>opciones</b> de un mismo producto: así no gastas tu cupo
         (Free: 50 productos · Pro: 200). El cliente elige la opción al pedir.</p>
       <div id="rowFoto">
-        <label for="p-foto">📷 Foto del producto (opcional, 1 por producto)</label>
+        <label for="p-foto"><span class="ic-e"><svg><use href="#ic-camara"/></svg></span>Foto del producto (opcional, 1 por producto)</label>
         <div class="row" style="align-items:center;flex-wrap:wrap">
           <img id="p-fotoPrev" class="fotoPrev hidden" alt="Foto del producto">
           <input type="file" accept="image/*" id="p-foto" style="flex:2;min-width:180px">
@@ -206,20 +209,20 @@
         <p class="muted" style="margin:4px 0 0;font-size:13px">Se achica sola (~30 KB) y la ven tus clientes en tu tienda. Se guarda al tocar <b>Guardar</b>.</p>
       </div>
       <label class="chk" id="rowPub"><input type="checkbox" id="p-pub" checked> Mostrar en mi catálogo para clientes</label>
-      <label class="chk" id="rowVipProd"><input type="checkbox" id="p-vip"> ⭐ VIP: solo clientes Premium (los demás lo ven en gris)</label>
+      <label class="chk" id="rowVipProd"><input type="checkbox" id="p-vip"><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>VIP: solo clientes Premium (los demás lo ven en gris)</label>
       <div id="rowPrem"><label for="p-prem">Precio para clientes Premium (opcional)</label><input id="p-prem" inputmode="decimal"></div>
       <div class="btns"><button id="bGuardarProd">Guardar</button><button class="alt" id="bCancelarProd">Cancelar</button></div>
     </div>
     <div class="card" id="invCard">
-      <h2>📦 Inventario</h2>
+      <h2><span class="ic-e"><svg><use href="#ic-caja"/></svg></span>Inventario</h2>
       <div class="kpis" id="invKpis"></div>
       <div id="invLista"></div>
-      <p class="muted" style="margin:8px 0 0;font-size:13px">Las ventas de la Caja y los pedidos online descuentan solos (también por color o talla). Usa <b>➕ Entró</b> cuando llegue mercadería.</p>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Las ventas de la Caja y los pedidos online descuentan solos (también por color o talla). Usa <b><span class="ic-e en"><svg><use href="#ic-mas"/></svg></span> Entró</b> cuando llegue mercadería.</p>
     </div>
     <div class="card">
       <div class="hidden" id="rowPublicar" style="margin-bottom:12px">
         <p class="muted" id="txtPublicar" style="margin:0 0 8px"></p>
-        <div class="btns" style="margin:0"><button class="ok small" id="bPublicarTodos">🛍️ Publicar todos</button></div><small class="cfx-nota-btn">Quedan a la vista en tu catálogo.</small>
+        <div class="btns" style="margin:0"><button class="ok small" id="bPublicarTodos"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Publicar todos</button></div><small class="cfx-nota-btn">Quedan a la vista en tu catálogo.</small>
       </div>
       <input id="pq" placeholder="Buscar en mis productos…" aria-label="Buscar en mis productos">
       <div id="listaProds"></div>
@@ -229,13 +232,13 @@
   <!-- FINANZAS (Pro / Premium) -->
   <section class="view" id="v-finanzas">
     <div class="card upsell hidden" id="finLock">
-      <h2>📈 Mis finanzas <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-tendencia"/></svg></span>Mis finanzas <span class="pill pro">PRO</span></h2>
       <p class="muted">Metas de venta, gastos, ganancia real y resumen semanal. Disponible con Pro (empresas) o Premium (clientes).</p>
-      <div class="btns"><a class="btn warn" href="../../#plan">⭐ Ver planes</a></div>
+      <div class="btns"><a class="btn warn" href="../../#plan"><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>Ver planes</a></div>
     </div>
     <div id="finPro">
       <div class="card">
-        <h2>🎯 Meta del mes</h2>
+        <h2><span class="ic-e"><svg><use href="#ic-diana"/></svg></span>Meta del mes</h2>
         <div class="row" style="align-items:flex-end">
           <div style="flex:2"><label for="fMeta">Meta de ventas ($)</label><input id="fMeta" inputmode="numeric" placeholder="500.000"></div>
           <button class="small" id="bMeta" style="flex:none">Guardar</button>
@@ -250,17 +253,17 @@
         <div class="card"><span class="muted">Ganancia real</span><b id="f-gan">$0</b></div>
       </div>
       <div class="card" style="margin-top:14px">
-        <h2>📅 Resumen de la semana</h2>
+        <h2><span class="ic-e"><svg><use href="#ic-calendario"/></svg></span>Resumen de la semana</h2>
         <ul class="list" id="fSemana"></ul>
       </div>
       <div class="card">
-        <h2>🧾 Gastos</h2>
+        <h2><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Gastos</h2>
         <div class="row" style="flex-wrap:wrap">
           <div style="flex:2;min-width:150px"><label for="gConcepto">Concepto</label><input id="gConcepto" maxlength="60" placeholder="Arriendo, luz, mercadería…"></div>
           <div style="min-width:110px"><label for="gMonto">Monto</label><input id="gMonto" inputmode="decimal" placeholder="25.000"></div>
           <div style="min-width:140px"><label for="gFecha">Fecha</label><input type="date" id="gFecha"></div>
         </div>
-        <div class="btns"><button id="bGasto">➕ Agregar gasto</button><button class="alt" id="bFinCSV">⬇️ Excel (CSV) del mes</button></div>
+        <div class="btns"><button id="bGasto">Agregar gasto</button><button class="alt" id="bFinCSV"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Excel (CSV) del mes</button></div>
         <ul class="list" id="fGastos"></ul>
       </div>
     </div>
@@ -288,7 +291,7 @@
       <ul class="list" id="r-medios"></ul>
     </div>
     <div class="card">
-      <h2>🏆 Más vendidos <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e oro"><svg><use href="#ic-trofeo"/></svg></span>Más vendidos <span class="pill pro">PRO</span></h2>
       <ul class="list" id="r-top"></ul>
     </div>
     <div class="card">
@@ -296,10 +299,10 @@
       <ul class="list" id="r-lista"></ul>
       <div id="r-limpiar" class="btns"></div>
       <div class="btns">
-        <button class="alt" id="bCSV">⬇️ CSV</button>
-        <button class="alt" id="bNube">☁️ Nube</button>
-        <button class="alt" id="bBackup">💾 Respaldo</button>
-        <label class="btn alt" style="margin:0">⬆️ Restaurar<input type="file" accept=".json" id="restore" hidden></label>
+        <button class="alt" id="bCSV"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>CSV</button>
+        <button class="alt" id="bNube"><span class="ic-e"><svg><use href="#ic-nube"/></svg></span>Nube</button>
+        <button class="alt" id="bBackup"><span class="ic-e"><svg><use href="#ic-guardar"/></svg></span>Respaldo</button>
+        <label class="btn alt" style="margin:0"><span class="ic-e"><svg><use href="#ic-subir"/></svg></span>Restaurar<input type="file" accept=".json" id="restore" hidden></label>
       </div>
     </div>
   </section>
@@ -311,7 +314,6 @@
 <script src="../../shared/vendor/supabase.js"></script>
 <script src="../../shared/cuenta.js"></script>
 <script src="app.js"></script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>

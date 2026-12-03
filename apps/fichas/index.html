@@ -15,6 +15,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.4: en el <head>, así CodeFixIconos.ic() existe para app.js -->
 <script src="../../shared/core.js"></script>
 <style>
   #lienzo { width: 100%; height: auto; border-radius: 12px; display: block; background: #ddd; }
@@ -62,6 +63,8 @@
   #clientes li { flex-wrap: wrap; }
   #clientes .grow { min-width: 160px; }
   #clientes .muted { overflow-wrap: anywhere; }
+  /* QA 1.4 · Botón chico de solo ícono (✕, recibo, cámara, chat, lápiz) del mismo alto que sus vecinos (38 px): ayuda.js lo deja redondo según su ancho. */
+  button.small:has(> .ic-e.solo:only-child), .btn.small:has(> .ic-e.solo:only-child) { padding: 0 10px; }
 </style>
 </head>
 <body>
@@ -88,7 +91,7 @@
         <canvas id="lienzo" width="1080" height="1350"></canvas>
         <div class="sel hidden" id="sel"></div>
       </div>
-      <p class="muted" style="margin:8px 0 0;font-size:13px;text-align:center">✏️ Toca un texto del diseño para cambiarle el estilo</p>
+      <p class="muted" style="margin:8px 0 0;font-size:13px;text-align:center"><span class="ic-e"><svg><use href="#ic-lapiz"/></svg></span>Toca un texto del diseño para cambiarle el estilo</p>
       <div class="editor" id="editor">
         <div class="elems" id="elems"></div>
         <div class="herr hidden" id="herr">
@@ -120,7 +123,7 @@
       <div id="rowLista" class="hidden">
         <label>Productos y precios (uno por línea: <i>Producto = precio</i>)</label>
         <textarea id="f-lista" placeholder="Hamburguesa clásica = 12.90&#10;Papas grandes = 6.50&#10;Gaseosa 500 ml = 3.00"></textarea>
-        <div class="btns" style="margin-top:6px"><button class="alt small" id="bTraerCaja" type="button">📥 Traer precios de mi Caja</button></div>
+        <div class="btns" style="margin-top:6px"><button class="alt small" id="bTraerCaja" type="button"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Traer precios de mi Caja</button></div>
       </div>
       <label>Llamado a la acción</label><input id="f-cta" maxlength="40" placeholder="¡Pide ya por WhatsApp!">
       <div class="row">
@@ -131,9 +134,9 @@
       <label style="display:flex;gap:8px;align-items:center;color:var(--text)" id="lblQr">
         <input type="checkbox" id="f-qr"> Agregar código QR a mi WhatsApp <span class="pill pro">PRO</span></label>
       <div class="btns"><button class="alt small" id="bQuitarFoto">Quitar foto</button></div>
-      <label class="vipChk"><input type="checkbox" id="f-vip"> <span>⭐ <b>VIP</b>: <span id="vipTxt">solo para clientes Premium</span>
+      <label class="vipChk"><input type="checkbox" id="f-vip"> <span><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span><b>VIP</b>: <span id="vipTxt">solo para clientes Premium</span>
         (los demás la ven en gris con "Hazte Premium")</span></label>
-      <p class="muted" style="margin-bottom:0">💾 Al <b>guardar</b>, el diseño se publica solo en <b id="pubDonde">Ofertas de tus clientes</b> y les llega un aviso.</p>
+      <p class="muted" style="margin-bottom:0"><span class="ic-e"><svg><use href="#ic-guardar"/></svg></span>Al <b>guardar</b>, el diseño se publica solo en <b id="pubDonde">Ofertas de tus clientes</b> y les llega un aviso.</p>
     </div>
   </section>
 
@@ -145,10 +148,10 @@
   <!-- CLIENTES -->
   <section class="view" id="v-clientes">
     <div class="card">
-      <p class="muted hidden" id="c-admin">👑 Como administrador, <b>tus clientes son tus empresas</b> (las ves abajo, con su WhatsApp).
+      <p class="muted hidden" id="c-admin"><span class="ic-e oro"><svg><use href="#ic-corona"/></svg></span>Como administrador, <b>tus clientes son tus empresas</b> (las ves abajo, con su WhatsApp).
         Las empresas se crean en <a href="../admin/">Administración → Usuarios</a>.</p>
       <div id="c-form">
-      <h2>➕ Nuevo cliente</h2>
+      <h2><span class="ic-e"><svg><use href="#ic-mas"/></svg></span>Nuevo cliente</h2>
       <p class="muted">Crea su cuenta en la app y envíale sus datos: verá tus productos y ofertas, y podrá escribirte.
         Si le pones WhatsApp, también te sirve para las campañas por WhatsApp. Solo tú ves a tus clientes.</p>
       <label for="c-nombre">Nombre</label><input id="c-nombre" maxlength="80" autocomplete="off">
@@ -161,22 +164,22 @@
       </div>
       <datalist id="tagsList"></datalist>
       <p class="err" id="c-err"></p>
-      <div class="btns"><button id="bAddCliente">➕ Crear cliente</button></div>
+      <div class="btns"><button id="bAddCliente">Crear cliente</button></div>
       </div>
       <div class="cred hidden" id="c-cred"></div>
-      <div class="btns hidden" id="c-credBtns"><button class="ok small" id="c-wsp">💬 Enviar por WhatsApp</button><button class="alt small" id="c-copiar">Copiar</button></div>
+      <div class="btns hidden" id="c-credBtns"><button class="ok small" id="c-wsp"><span class="ic-e"><svg><use href="#ic-enviar"/></svg></span>Enviar por WhatsApp</button><button class="alt small" id="c-copiar">Copiar</button></div>
       <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Contactos solo de WhatsApp (sin cuenta en la app)</summary>
         <p class="muted">Para enviar campañas por WhatsApp a quien no usa la app: escribe nombre y WhatsApp arriba y toca
           "Agregar solo WhatsApp", o impórtalos. CSV: una línea por cliente → <code>nombre,telefono,etiqueta</code></p>
         <div class="btns">
           <button class="alt small" id="bAddWsp">Agregar solo WhatsApp</button>
-          <button class="alt small" id="bContactos" hidden>📇 Desde contactos</button>
-          <label class="btn alt small" style="margin:0;color:var(--brand)">📄 Importar CSV<input type="file" accept=".csv,text/csv" id="c-csv" hidden></label>
+          <button class="alt small" id="bContactos" hidden><span class="ic-e"><svg><use href="#ic-carnet"/></svg></span>Desde contactos</button>
+          <label class="btn alt small" style="margin:0;color:var(--brand)"><span class="ic-e"><svg><use href="#ic-documento"/></svg></span>Importar CSV<input type="file" accept=".csv,text/csv" id="c-csv" hidden></label>
         </div>
       </details>
     </div>
     <div class="card">
-      <h2>👥 Mis clientes <span class="pill" id="nClientes">0</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-usuarios"/></svg></span>Mis clientes <span class="pill" id="nClientes">0</span></h2>
       <input id="c-buscar" placeholder="Buscar…" aria-label="Buscar cliente">
       <ul class="list" id="clientes"></ul>
     </div>
@@ -185,14 +188,14 @@
   <!-- CAMPAÑAS -->
   <section class="view" id="v-campanas">
     <div class="card" id="cSubs">
-      <h2>🔔 Mis suscriptores <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Mis suscriptores <span class="pill pro">PRO</span></h2>
       <div id="subsPro">
-        <p class="muted">Comparte el enlace o QR de tu tienda. Ahí tocan <b>🔔 Recibir ofertas</b> y les llegan tus campañas
+        <p class="muted">Comparte el enlace o QR de tu tienda. Ahí tocan <b><span class="ic-e en"><svg><use href="#ic-campana"/></svg></span> Recibir ofertas</b> y les llegan tus campañas
           como notificación (y por correo si lo dejan), sin WhatsApp ni cuenta.</p>
         <div style="text-align:center"><img id="subsQr" alt="QR" style="width:180px;height:180px;image-rendering:pixelated;background:#fff;border-radius:10px;padding:6px"></div>
         <input id="subsLink" readonly>
-        <div class="btns"><button class="small" id="bSubsShare">📤 Compartir enlace</button>
-          <button class="small alt" id="bSubsQr">⬇️ Descargar QR</button></div>
+        <div class="btns"><button class="small" id="bSubsShare"><span class="ic-e"><svg><use href="#ic-compartir"/></svg></span>Compartir enlace</button>
+          <button class="small alt" id="bSubsQr"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Descargar QR</button></div>
         <ul class="list" id="subsLista"></ul>
       </div>
       <p class="muted" id="subsFree">Con la versión Pro tus clientes se suscriben con un QR y les llegan tus campañas
@@ -206,24 +209,24 @@
       <label>Mensaje (usa {nombre} para personalizar)</label>
       <textarea id="k-msg">Hola {nombre} 👋 Tenemos una oferta especial para ti.</textarea>
       <label>Fecha y hora</label><input type="datetime-local" id="k-fecha">
-      <p class="muted" id="k-pubTxt">🏷️ Toda campaña se publica en <b>Ofertas</b> de todos tus clientes con cuenta a la hora programada.</p>
+      <p class="muted" id="k-pubTxt"><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Toda campaña se publica en <b>Ofertas</b> de todos tus clientes con cuenta a la hora programada.</p>
       <div id="rowVip">
-      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="k-vip"> ⭐ Exclusiva para clientes Premium</label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="k-vip"><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>Exclusiva para clientes Premium</label>
       <p class="muted" style="margin-top:0">Los demás clientes la ven bloqueada con el botón "Hazte Premium".</p>
       </div>
       <label>Además, enviar automáticamente <span class="pill pro">PRO</span></label>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
-        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="k-push"> 🔔 Notificación push</label>
-        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="k-mail"> ✉️ Correo</label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="k-push"><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Notificación push</label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="k-mail"><span class="ic-e"><svg><use href="#ic-correo"/></svg></span>Correo</label>
       </div>
       <p class="muted">Sin envío automático, la app también te recuerda a la hora para enviarla por WhatsApp.</p>
-      <div class="btns"><button id="bAddCampana">📅 Programar</button></div>
+      <div class="btns"><button id="bAddCampana"><span class="ic-e"><svg><use href="#ic-calendario"/></svg></span>Programar</button></div>
     </div>
     <div class="card"><ul class="list" id="campanas"></ul></div>
     <div class="card" id="envio" hidden>
       <h2 id="envioTitulo"></h2>
-      <p class="muted">Toca cada cliente: <b>📷</b> envía la imagen + mensaje (elige WhatsApp y el contacto),
-        <b>💬</b> abre su chat directo con el mensaje.</p>
+      <p class="muted">Toca cada cliente: <b><span class="ic-e en"><svg><use href="#ic-camara"/></svg></span></b> envía la imagen + mensaje (elige WhatsApp y el contacto),
+        <b><span class="ic-e en"><svg><use href="#ic-chat"/></svg></span></b> abre su chat directo con el mensaje.</p>
       <ul class="list" id="envioLista"></ul>
     </div>
   </section>
@@ -241,7 +244,7 @@
       <h2>Notificaciones</h2>
       <p class="muted">Te avisa cuando llega la hora de una campaña. Funcionan mientras la app esté abierta
         o en segundo plano reciente; al abrirla se revisan las pendientes.</p>
-      <div class="btns"><button id="bNotif">🔔 Activar</button><button class="alt" id="bProbar">Probar</button></div>
+      <div class="btns"><button id="bNotif"><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Activar</button><button class="alt" id="bProbar">Probar</button></div>
     </div>
     <div class="card">
       <h2>Tu plan</h2>
@@ -252,17 +255,17 @@
       </div>
     </div>
     <div class="card">
-      <h2>☁️ Respaldo en la nube <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-nube"/></svg></span>Respaldo en la nube <span class="pill pro">PRO</span></h2>
       <p class="muted" id="nubeEstado">Guarda tus diseños y clientes en tu cuenta para recuperarlos en otro celular.</p>
-      <div class="btns"><button id="bNubeSubir">⬆️ Guardar en la nube</button><button class="alt" id="bNubeBajar">⬇️ Recuperar</button></div>
+      <div class="btns"><button id="bNubeSubir"><span class="ic-e"><svg><use href="#ic-subir"/></svg></span>Guardar en la nube</button><button class="alt" id="bNubeBajar"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Recuperar</button></div>
     </div>
     <div class="card">
       <h2>Copia de seguridad</h2>
       <p class="muted">Todo se guarda solo en este teléfono. Exporta una copia de vez en cuando
         (guárdala en Drive o envíatela por WhatsApp).</p>
       <div class="btns">
-        <button id="bBackup">⬇️ Exportar</button>
-        <label class="btn alt" style="margin:0;color:var(--brand)">⬆️ Restaurar<input type="file" accept=".json" id="restore" hidden></label>
+        <button id="bBackup"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Exportar</button>
+        <label class="btn alt" style="margin:0;color:var(--brand)"><span class="ic-e"><svg><use href="#ic-subir"/></svg></span>Restaurar<input type="file" accept=".json" id="restore" hidden></label>
       </div>
     </div>
   </section>
@@ -275,7 +278,6 @@
 <script src="../../shared/vendor/qrcode.js"></script>
 <script src="../../shared/cuenta.js"></script>
 <script src="app.js"></script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>
