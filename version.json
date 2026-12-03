@@ -1,6 +1,6 @@
 {
-  "version": "7.30",
+  "version": "7.31",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🏪 Vitrina en tablet y PC: productos de 3 por fila (antes 2 gigantes); botones de vista grande / mediana / chica."
+  "notas": "🧾 Caja ya no deja un error 400 en la consola al abrir sin respaldo en la nube."
 }

@@ -56,7 +56,10 @@
     let ya = false; try { ya = !!sessionStorage.getItem('cajaNube'); sessionStorage.setItem('cajaNube', '1'); } catch (e) { /* sin almacenamiento */ }
     if (!ya) {
       try {
-        const { data, error } = await Cuenta.sb.storage.from('respaldos').download(cuenta.id + '/caja.json');
+        // QA 0.13: primero se mira si existe (list responde 200 aunque no haya nada); download de un archivo que no está deja un 400 en la consola.
+        const st = Cuenta.sb.storage.from('respaldos');
+        const { data: hay } = await st.list(cuenta.id, { search: 'caja.json', limit: 10 });
+        const { data, error } = (hay || []).some((f) => f.name === 'caja.json') ? await st.download(cuenta.id + '/caja.json') : { error: 1 };
         const o = !error && data ? JSON.parse(await data.text()) : null;
         if (o && o.datos && Object.keys(o.datos).length) { db.load(o.datos); Core.toast('♻️ Recuperamos tu Caja de la nube'); location.reload(); return; }
       } catch (e) { /* sin respaldo o sin red: sigue normal */ }
