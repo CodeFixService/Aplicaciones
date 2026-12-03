@@ -63,7 +63,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
   ✅ Hecho (Despega 7.28): en `apps/caja` el botón "Otro" usa la misma tarjeta blanca que los productos (solo el título en color marca), todas las tarjetas de una fila igual de altas (`grid-auto-rows: 1fr`), nombre a 2 líneas con "…" (nombre completo en `title`) y precio siempre abajo. Solo Despega; sin núcleo. Probado 360/820/1440 claro/oscuro.
 - [x] **0.11 Vitrina**: espacio ícono–texto y tamaño de letra disparejos ("Ñuñoa" vs "Tienda desde…"). → Mismo gap y tamaño. Núcleo `vitrina.js`.
   ✅ Hecho (G184, núcleo 3.76, Despega 7.29): en `vitrina.js` (`.pf-info`) cada línea 📍 🕒 ✉️ 📅 usa el mismo espacio ícono–texto (8 px, sin margen extra del ícono) y la misma letra (14 px; "Tienda desde" solo en gris). Afecta la tarjeta de vitrina de las apps que la usan, solo estilo. Probado 360/820/1440 claro/oscuro en t/ y apps/catalogo.
-- [ ] **0.12 Tablet (820 px)**: letra muy chica y mucho espacio vacío en Vitrina e Inicio. → Ajustar tamaños/anchos para tablet. Núcleo `tema.css`/`core.css`.
+- [x] **0.12 Tablet (820 px)**: letra muy chica y mucho espacio vacío en Vitrina e Inicio. → Ajustar tamaños/anchos para tablet. Núcleo `tema.css`/`core.css`.
+  ✅ Hecho (núcleo 3.77, Despega 7.30): en `tienda.js` (solo Despega) la grilla de la vitrina desde 600 px muestra grande = 2, mediana = 3, chica = 4 por fila (antes 2 tarjetas de 358 px casi vacías); botones de vista con nombre "Vista grande/mediana/chica". Inicio ya estaba parejo (0.3) y la letra mide lo mismo en 360/820/1440: sin cambios. Celular igual. Probado 360/820/1440 claro/oscuro en t/ y apps/catalogo.
 - [ ] **0.13 Error 400** en consola en cada carga. → Encontrar la consulta que falla y corregirla.
 
 ### Cómo trabajar (cada sesión)

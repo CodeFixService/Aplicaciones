@@ -16,6 +16,8 @@
   .t-vistas button.on{border-color:${B};color:${B};background:color-mix(in srgb,${B} 12%,var(--card))}
   .t-vistas button:active{transform:scale(.9)} .t-vistas svg{width:18px;height:18px}
   #grid.v1{grid-template-columns:1fr!important} #grid.v2{grid-template-columns:repeat(2,minmax(0,1fr))!important} #grid.v3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  /* QA 0.12: en tablet/PC (≥600 px) las tarjetas no quedan gigantes: grande = 2, mediana = 3, chica = 4 por fila. */
+  @media (min-width:600px){#grid.v1{grid-template-columns:repeat(2,minmax(0,1fr))!important}#grid.v2{grid-template-columns:repeat(3,minmax(0,1fr))!important}#grid.v3{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
   #grid .item{padding:0 0 12px!important;overflow:hidden;border-radius:18px;gap:5px;position:relative;
     border:1px solid color-mix(in srgb,${B} 22%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,${B} 6%,var(--card)),var(--card) 40%);
     box-shadow:0 1px 2px rgba(15,10,40,.06),0 8px 22px -12px color-mix(in srgb,${B} 45%,transparent);
@@ -86,7 +88,7 @@
     3: [0, 1, 2].map((y) => [0, 1, 2].map((x) => '<rect x="' + (3 + x * 6.5) + '" y="' + (3 + y * 6.5) + '" width="5" height="5" rx="1"/>').join('')).join('') };
   let v = '2'; try { v = localStorage.getItem('cfx-vista') || '2'; } catch (e) { /* nada */ }
   const bar = d.createElement('div'); bar.className = 't-vistas'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Cómo ver los productos');
-  bar.innerHTML = ['1', '2', '3'].map((n) => '<button type="button" data-v="' + n + '" aria-label="' + n + ' por fila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' + ICO[n] + '</svg></button>').join('');
+  bar.innerHTML = ['1', '2', '3'].map((n) => '<button type="button" data-v="' + n + '" aria-label="Vista ' + ({ 1: 'grande', 2: 'mediana', 3: 'chica' })[n] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' + ICO[n] + '</svg></button>').join('');
   const poner = (n) => { v = n; grid.classList.remove('v1', 'v2', 'v3'); grid.classList.add('v' + n); bar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === n)); try { localStorage.setItem('cfx-vista', n); } catch (e) { /* nada */ } };
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) poner(b.dataset.v); });
   grid.before(bar); poner(v);
