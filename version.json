@@ -1,6 +1,6 @@
 {
-  "version": "7.36",
+  "version": "7.37",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 Íconos: vitrina, carrito, catálogo del cliente y página \"Tu pedido\" con íconos escritos en el código, sin emoji que parpadee."
+  "notas": "🎯 Pestañas y filtros: solo la opción elegida queda pintada con tu color (antes quedaban todas marcadas) y siempre se centra en la tira."
 }
