@@ -1,6 +1,6 @@
 {
-  "version": "7.26",
+  "version": "7.27",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "👋 Inicio: el saludo \"Hola, <tienda>\" ya no deja la mano suelta en otra línea."
+  "notas": "⚠️ Aviso \"sin medios de pago\" (Inicio y Pedidos): texto limpio, sin ícono entre comillas."
 }

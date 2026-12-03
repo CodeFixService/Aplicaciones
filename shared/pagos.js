@@ -631,7 +631,8 @@
     if (!el) return;
     o = o || {};
     // G128 b: o.titulo / o.texto para reservas y arriendos (por defecto, el texto de los pedidos de Despega).
-    el.innerHTML = '<div class="cfx-sinmedio" role="status"><span>⚠️ <b>' + esc(o.titulo || 'Tus clientes no pueden pagar en línea.') + '</b> ' + esc(o.texto != null ? o.texto : 'Sus pedidos quedan "💰 Pagas al retirar".') + '</span>' +
+    // G183: texto por defecto sin emoji ni comillas (QA 0.9 de Despega).
+    el.innerHTML = '<div class="cfx-sinmedio" role="status"><span>⚠️ <b>' + esc(o.titulo || 'Tus clientes no pueden pagar en línea.') + '</b> ' + esc(o.texto != null ? o.texto : 'Sus pedidos quedan para pagar al retirar.') + '</span>' +
       '<a class="btn small" href="' + esc(o.ir || '#') + '" data-cfx-cobro-ir="">Configurar</a></div>';
     const a = el.querySelector('[data-cfx-cobro-ir]');
     if (a && o.alTocar) a.onclick = (e) => { e.preventDefault(); o.alTocar(); };

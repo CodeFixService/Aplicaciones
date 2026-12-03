@@ -57,7 +57,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
   ✅ Hecho (G182, núcleo 3.74, Despega 7.25): sin emojis en las opciones de `<select>`: Rol (Mi equipo), tipo/cobro del producto y rubro (Caja), rubro (Mi tienda), medio de pago (extras.js), "Elige…" de opciones (vitrina/catálogo); núcleo `despacho.js` (Otra comuna, Tarifa Chilexpress) y `recurrente.js` (Escribir…, Retiro/Despacho). Datos del usuario no se tocan. Probado 360/820/1440 claro/oscuro; g162 y g102b OK.
 - [x] **0.8 Mano ✋ suelta** bajo "Hola, Tienda…" en celular (Inicio). → Junto al nombre (no en línea aparte) o quitarla.
   ✅ Hecho (Despega 7.26): en `index.html` el saludo `#hola` ya no lleva 👋 (se veía como ✋ suelta en otra línea). Solo Despega; sin núcleo. Probado 360/820/1440 claro/oscuro.
-- [ ] **0.9 Ícono entre comillas** en aviso `Sus pedidos quedan "💵 Pagas al retirar"` (Inicio y Pedidos). → Texto limpio sin ícono.
+- [x] **0.9 Ícono entre comillas** en aviso `Sus pedidos quedan "💵 Pagas al retirar"` (Inicio y Pedidos). → Texto limpio sin ícono.
+  ✅ Hecho (G183, núcleo 3.75, Despega 7.27): en `pagos.js` (`sinMedios`) el texto por defecto ahora es "Sus pedidos quedan para pagar al retirar." (sin emoji ni comillas). Solo Despega usa ese texto por defecto. Probado 360/820/1440 claro/oscuro en Inicio y Pedidos.
 - [ ] **0.10 Caja**: cuadro "Otro / sin registrar" con estilo distinto; tarjetas de producto de alto disparejo. → Mismo estilo, alto parejo, nombre a 2 líneas con "…". `apps/caja`.
 - [ ] **0.11 Vitrina**: espacio ícono–texto y tamaño de letra disparejos ("Ñuñoa" vs "Tienda desde…"). → Mismo gap y tamaño. Núcleo `vitrina.js`.
 - [ ] **0.12 Tablet (820 px)**: letra muy chica y mucho espacio vacío en Vitrina e Inicio. → Ajustar tamaños/anchos para tablet. Núcleo `tema.css`/`core.css`.
