@@ -1,6 +1,6 @@
 {
-  "version": "7.20",
+  "version": "7.21",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "⬆️ G180 (núcleo 3.72): las pestañas y filtros que no caben muestran un difuminado más notorio en el borde (se nota que hay más al deslizar) y la pestaña que tocas se corre para quedar entera a la vista."
+  "notas": "🏠 Inicio: las tarjetas de números quedan parejas (2 columnas en celular, 3 en tablet y PC) y el número siempre a la misma altura."
 }

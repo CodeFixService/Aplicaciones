@@ -103,6 +103,12 @@
   .app.bloq { opacity: .55; filter: grayscale(1); }
   .danger-zone { border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
   .anual { margin-top: 12px; padding: 12px; border-radius: var(--radius-sm); border: 2px dashed var(--premium); }
+  /* QA 0.3: tarjetas de Inicio parejas: 2 columnas en celular, 3 en tablet/PC; texto en 2 líneas fijas y número siempre abajo. */
+  #hoyStats.stats { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  @media (min-width: 600px) { #hoyStats.stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; } }
+  #hoyStats > .card { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  #hoyStats > .card > .muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; min-height: 2.6em; }
+  #hoyStats > .card > b { margin-top: auto; line-height: 1.1; }
 </style>
 </head>
 <body>
