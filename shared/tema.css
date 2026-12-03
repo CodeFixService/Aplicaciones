@@ -324,9 +324,11 @@ input::placeholder, textarea::placeholder { text-overflow: ellipsis; opacity: .7
 .cfx-desliza { overflow-x: auto !important; flex-wrap: nowrap !important; scrollbar-width: none; scroll-snap-type: x proximity; }
 .cfx-desliza::-webkit-scrollbar { display: none; }
 .cfx-desliza > * { flex: none !important; scroll-snap-align: start; }
-.cfx-desliza.cfx-d-der { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
-.cfx-desliza.cfx-d-izq { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px); mask-image: linear-gradient(90deg, transparent, #000 22px); }
-.cfx-desliza.cfx-d-izq.cfx-d-der { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+/* G180 (QA 0.2): difuminado más ancho (44 px) para que se note que la tira sigue; la pestaña tocada se corre fuera de él (ayuda.js verEntera). */
+.cfx-desliza { --cfx-difu: 44px; }
+.cfx-desliza.cfx-d-der { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--cfx-difu)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--cfx-difu)), transparent); }
+.cfx-desliza.cfx-d-izq { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--cfx-difu)); mask-image: linear-gradient(90deg, transparent, #000 var(--cfx-difu)); }
+.cfx-desliza.cfx-d-izq.cfx-d-der { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--cfx-difu), #000 calc(100% - var(--cfx-difu)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--cfx-difu), #000 calc(100% - var(--cfx-difu)), transparent); }
 /* Botones: el texto en una línea y el ícono al centro con el texto. */
 button, .btn, a.btn, .chip { align-items: center; }
 .chip, .seg > button, .tabs > button, .cp-tabs > button { white-space: nowrap; }

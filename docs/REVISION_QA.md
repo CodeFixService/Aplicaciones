@@ -1,6 +1,6 @@
 # 🚀 Despega Pyme · Revisión QA paso a paso
 
-Repo `CodeFixService/Aplicaciones` · app 7.18 · bd 6.06 · núcleo 3.70
+Repo `CodeFixService/Aplicaciones` · app 7.20 · bd 6.06 · núcleo 3.72
 Regla: **un paso a la vez**. Cada paso = revisar → lista de fallas → corregir → probar en 3 tamaños (celular 390 px, tablet 820 px, PC 1440 px) → tu visto bueno → siguiente.
 
 ## Lo que encontré al revisar
@@ -43,7 +43,8 @@ Marca `[x]` al terminar cada una. La sesión que termina crea sola la siguiente 
 
 - [x] **0.1 Botón ↑ (volver arriba)** tapa contenido en celular: flecha de "Cambios…", "Compartir tienda", "Vaciar" (Caja), tarjeta Calificación, "Guardar/Compartir" (Diseños). → Que aparezca solo tras bajar bastante y que no tape botones (margen inferior/derecho reservado o se oculta sobre zonas con botones). Núcleo (`cfx-subir`).
   ✅ Hecho (G179, núcleo 3.71, Despega 7.19): ↑ aparece recién tras bajar más de una pantalla y se esconde si quedaría sobre algo tocable (botón, link, campo, tarjeta). Probado 360/820/1440 claro/oscuro + g146.js OK.
-- [ ] **0.2 Pestañas cortadas** sin señal de que hay más ("Esperan…" en Pedidos, "Vender m…" en Más, "Poler…" en Caja, 4ª pestaña en Diseños) a 360 px. → Degradado en el borde que desliza + pestaña activa siempre visible (scrollIntoView). Núcleo.
+- [x] **0.2 Pestañas cortadas** sin señal de que hay más ("Esperan…" en Pedidos, "Vender m…" en Más, "Poler…" en Caja, 4ª pestaña en Diseños) a 360 px. → Degradado en el borde que desliza + pestaña activa siempre visible (scrollIntoView). Núcleo.
+  ✅ Hecho (G180, núcleo 3.72, Despega 7.20): difuminado del borde más notorio (44 px) y la pestaña/filtro que tocas se corre hasta quedar entera (Pedidos, Más, Caja, Diseños). Probado 360/820/1440 claro/oscuro; 820/1440 sin cambios.
 - [ ] **0.3 Tarjetas de Inicio disparejas**: "Comprobantes por revisar" en 2 líneas, números a distinta altura; en PC "Calificación" queda sola en otra fila. → Grilla pareja (2 col celular, 3 tablet/PC), número siempre abajo. Despega (`index.html`).
 - [ ] **0.4 Botones de una misma fila con alto distinto** ("Detalle de compra", "Chat del pedido" en 2 líneas) en la tarjeta de pedido, todos los tamaños. → Mismo alto por fila, textos cortos. `apps/pedidos`.
 - [ ] **0.5 Casilla "Tengo retiro en tienda"** lejos de su texto (casilla izq., texto a la der.). → Casilla pegada al texto. Despacho (núcleo `despacho.js` o estilo de label con checkbox en `tema.css`).

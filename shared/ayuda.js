@@ -1898,8 +1898,30 @@
     if (!on) return;
     x.dataset.cfxVista = '1';
     const r = on.getBoundingClientRect(), rx = x.getBoundingClientRect();
-    if (r.right > rx.right - 8 || r.left < rx.left + 8) { x.scrollLeft += r.left - rx.left - (rx.width - r.width) / 2; marcarTira(x); }
+    if (r.right > rx.right - DIFU || r.left < rx.left + DIFU) { x.scrollLeft += r.left - rx.left - (rx.width - r.width) / 2; marcarTira(x); }
   }
+  // G180 (QA 0.2) · La pestaña que tocas queda ENTERA a la vista, fuera del difuminado de la orilla (antes "Esperan…" seguía cortada).
+  //   Si la tira se volvió a dibujar al tocar, se muestra la elegida de cada tira visible. Solo se corre la tira, nunca la página.
+  const DIFU = 44;
+  function verEntera(x, b, suave) {
+    const r = b.getBoundingClientRect(), rx = x.getBoundingClientRect();
+    if (!rx.width || x.scrollWidth <= x.clientWidth + 4) return;
+    const m = r.width + 2 * DIFU > rx.width ? Math.max(0, (rx.width - r.width) / 2) : DIFU;
+    const d = r.left < rx.left + m ? r.left - rx.left - m : r.right > rx.right - m ? r.right - rx.right + m : 0;
+    if (Math.abs(d) < 2) return;
+    x.scrollTo({ left: x.scrollLeft + d, behavior: suave ? 'smooth' : 'auto' });
+    setTimeout(() => marcarTira(x), suave ? 400 : 0);
+  }
+  document.addEventListener('click', (e) => {
+    // composedPath: la app pudo redibujar la tira en su onclick (el botón ya no está en la página, p. ej. Caja → categorías).
+    const ruta = e.composedPath ? e.composedPath() : [], i = ruta.findIndex((n) => n.classList && n.classList.contains('cfx-desliza'));
+    if (i < 1) return;
+    const x = ruta[i], b = ruta[i - 1];
+    setTimeout(() => {
+      if (b.isConnected && b.parentElement === x && b.offsetParent) return verEntera(x, b, true);
+      (x.isConnected ? [x] : document.querySelectorAll('.cfx-desliza')).forEach((t) => { if (!t.offsetParent) return; const on = [...t.children].find((h) => h.matches(PEST_ON)); if (on) verEntera(t, on, true); });
+    }, 60);
+  });
   // ---------- Avisos: se borran deslizando hacia el lado (sin ✕) y se juntan los de abajo ----------
   // Cada app deja su botón "Borrar aviso" (aria-label) con su propia lógica: aquí se esconde y el deslizar lo toca.
   // Así cada persona sigue viendo y borrando solo SUS avisos, igual que antes.
