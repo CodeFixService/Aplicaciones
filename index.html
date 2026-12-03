@@ -699,6 +699,8 @@ try {
 
   const cliente = (acc) => acc.role === 'client';
   const probarMod = (k) => window.CFX_MODULOS_TIENDA && CFX_MODULOS_TIENDA.probar(k, { rpc: (f, a) => Cuenta.rpc(f, a), alCambiar: () => setTimeout(() => location.reload(), 1200) });
+  // QA 0.6: cada línea de la lista del plan lleva solo el ✓ (CSS); se quitan los emojis del texto para no tener dos íconos.
+  const featLi = (t) => '<li>' + Core.esc(String(t).replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D\u20E3]/gu, '').replace(/\s+/g, ' ').trim()) + '</li>';
   function pintarPro(acc) {
     if (!acc) return;
     const cliente = acc.role === 'client';
@@ -726,12 +728,12 @@ try {
          '⚠️ Aviso de stock bajo (quedan 2 o menos)', 'Hasta 200 productos, 300 clientes y 60 diseños publicados (Free: 50, 50 y 10)',
          'Cupones de descuento, tarjeta de sellos y equipo de hasta 5 personas', '📊 Estadísticas: vistas, productos más pedidos y mejores clientes',
          'Push y correos automáticos, y respaldo diario en la nube']
-    ).map((t) => '<li>' + t + '</li>').join('');
-    if (plan && plan.beneficios && plan.beneficios.length) $('proFeat').innerHTML = plan.beneficios.map((t) => '<li>' + Core.esc(t) + '</li>').join('');
+    ).map(featLi).join('');
+    if (plan && plan.beneficios && plan.beneficios.length) $('proFeat').innerHTML = plan.beneficios.map(featLi).join('');
     // G19: con módulos a la venta, el Pro es capacidad y extras; las funciones van en 🧩 Módulos (con descuento para Premium).
     if (!cliente && acc.mods) $('proFeat').innerHTML = ['⭐ Hasta 200 productos, 300 clientes y 60 diseños publicados (Free: 50, 50 y 10)', '📊 Reporte semanal automático y ⚠️ aviso de stock bajo',
       '🎨 Todas las plantillas, tus colores y respaldo diario en la nube', '🧩 Pagas menos en todos los módulos (chat, cupones, estadísticas, equipo…)']
-      .map((t) => '<li>' + t + '</li>').join('');
+      .map(featLi).join('');
   }
 
 
