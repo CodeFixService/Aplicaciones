@@ -1,6 +1,6 @@
 {
-  "version": "7.18",
+  "version": "7.19",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 G178 (núcleo 3.70): en computador el botón + del menú vuelve a ser el círculo del color de la app (el + con el color del ajuste), limpio: sin la sombra difuminada ni el recuadro. En celular sigue igual."
+  "notas": "⬆️ G179 (núcleo 3.71): el botón ↑ (volver arriba) aparece recién después de bajar más de una pantalla y se esconde si quedaría encima de un botón, link, campo o tarjeta; vuelve apenas queda libre."
 }
