@@ -1,6 +1,6 @@
 {
-  "version": "7.33",
+  "version": "7.34",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 Íconos (núcleo 3.79): Inicio y Más con íconos escritos en el código (sin emoji que parpadee) y un solo juego de íconos en toda la app."
+  "notas": "🎨 Íconos: Pedidos (lista, estados, cupones y estadísticas) con íconos escritos en el código, sin emoji que parpadee."
 }

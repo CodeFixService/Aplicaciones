@@ -15,6 +15,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.3: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../../shared/core.js"></script>
 <style>
   .filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
@@ -76,11 +77,11 @@
   <!-- PEDIDOS -->
   <section class="view on" id="v-pedidos">
     <div class="filtros" id="filtros">
-      <button class="small on" data-f="revisar">🧾 Por revisar</button>
-      <button class="small alt" data-f="activos">📦 Activos</button>
-      <button class="small alt" data-f="pagando">⏳ Esperando pago</button>
-      <button class="small alt" data-f="devolver">💸 Por devolver</button>
-      <button class="small alt" data-f="historial">📚 Historial</button>
+      <button class="small on" data-f="revisar"><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Por revisar</button>
+      <button class="small alt" data-f="activos"><span class="ic-e"><svg><use href="#ic-caja"/></svg></span>Activos</button>
+      <button class="small alt" data-f="pagando"><span class="ic-e"><svg><use href="#ic-arena"/></svg></span>Esperando pago</button>
+      <button class="small alt" data-f="devolver"><span class="ic-e"><svg><use href="#ic-billete"/></svg></span>Por devolver</button>
+      <button class="small alt" data-f="historial"><span class="ic-e"><svg><use href="#ic-libro"/></svg></span>Historial</button>
     </div>
     <div id="sinMedio"></div>
     <input id="buscar" placeholder="Buscar por nombre o WhatsApp…" aria-label="Buscar" style="margin-bottom:12px">
@@ -90,13 +91,13 @@
   <!-- CUPONES -->
   <section class="view" id="v-cupones">
     <div class="m-cupones"><div class="card upsell hidden" id="cupLock">
-      <h2>🎟️ Cupones de descuento <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Cupones de descuento <span class="pill pro">PRO</span></h2>
       <p class="muted">Crea códigos como VERANO10 (−10%) para que tus clientes los usen en el carrito.</p>
-      <div class="btns"><a class="btn warn" href="../../#plan">⭐ Pásate a Pro</a></div>
+      <div class="btns"><a class="btn warn" href="../../#plan"><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>Pásate a Pro</a></div>
     </div>
     <div id="cupPro">
       <div class="card">
-        <h2>🎟️ Nuevo cupón</h2>
+        <h2><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Nuevo cupón</h2>
         <div class="row" style="flex-wrap:wrap">
           <div style="min-width:140px"><label for="cCodigo">Código</label><input id="cCodigo" maxlength="20" autocapitalize="characters" placeholder="VERANO10"></div>
           <div style="min-width:100px"><label for="cPct">Descuento %</label><input id="cPct" inputmode="numeric" placeholder="10"></div>
@@ -107,7 +108,7 @@
       <div class="card"><ul class="list" id="cupones"></ul></div>
     </div></div>
     <div class="card m-sellos" id="cSellos">
-      <h2>🎟️ Tarjeta de sellos <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Tarjeta de sellos <span class="pill pro">PRO</span></h2>
       <div class="row" style="flex-wrap:wrap">
         <div style="min-width:120px"><label for="tSellos">N° de sellos</label><input id="tSellos" inputmode="numeric" placeholder="10 (vacío = sin tarjeta)"></div>
         <div style="min-width:160px"><label for="tPremio">Premio</label><input id="tPremio" maxlength="80" placeholder="Un café gratis"></div>
@@ -120,9 +121,9 @@
   <!-- ESTADÍSTICAS -->
   <section class="view" id="v-stats">
     <div class="card upsell hidden" id="stLock">
-      <h2>📊 Estadísticas de tu tienda <span class="pill pro">PRO</span></h2>
+      <h2><span class="ic-e"><svg><use href="#ic-grafico"/></svg></span>Estadísticas de tu tienda <span class="pill pro">PRO</span></h2>
       <p class="muted">Cuántos clientes vieron cada diseño, tus productos más pedidos y tus mejores clientes.</p>
-      <div class="btns"><a class="btn warn" href="../../#plan">⭐ Pásate a Pro</a></div>
+      <div class="btns"><a class="btn warn" href="../../#plan"><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>Pásate a Pro</a></div>
     </div>
     <div id="stPro">
       <div class="card vivo"><div class="row" style="align-items:center"><h2 class="grow" style="margin:0">Hoy</h2><span class="muted" id="sVivo"><i class="punto"></i> En vivo</span></div>
@@ -133,16 +134,16 @@
         <div class="card"><span class="muted">Ventas entregadas</span><b id="sVen">$0</b></div>
         <div class="card"><span class="muted">Clientes</span><b id="sCli">0</b></div>
       </div>
-      <div class="card"><h2>📈 Ventas por día</h2><p class="muted lee" id="gDiasL">Toca una barra para ver el día.</p><div id="gDias" class="graf"></div>
+      <div class="card"><h2><span class="ic-e"><svg><use href="#ic-tendencia"/></svg></span>Ventas por día</h2><p class="muted lee" id="gDiasL">Toca una barra para ver el día.</p><div id="gDias" class="graf"></div>
         <div class="row muted eje"><span>hace 30 días</span><span>hoy</span></div></div>
-      <div class="card"><h2>🕐 ¿A qué hora te compran?</h2><p class="muted lee" id="gHorasL">Toca una barra para ver la hora.</p><div id="gHoras" class="graf"></div>
+      <div class="card"><h2><span class="ic-e"><svg><use href="#ic-reloj"/></svg></span>¿A qué hora te compran?</h2><p class="muted lee" id="gHorasL">Toca una barra para ver la hora.</p><div id="gHoras" class="graf"></div>
         <div class="row muted eje"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>
-      <div class="card hidden" id="sSemana"><h2>🔮 Esta semana</h2><p class="muted" id="sSemanaC" style="margin-top:-4px"></p><div id="sSemanaL"></div></div>
-      <div class="card hidden" id="sSeg"><h2>👥 Tus clientes</h2><p class="muted" style="margin-top:-4px">Toca un grupo para ver a quiénes y qué mandarles.</p>
+      <div class="card hidden" id="sSemana"><h2><span class="ic-e"><svg><use href="#ic-bola"/></svg></span>Esta semana</h2><p class="muted" id="sSemanaC" style="margin-top:-4px"></p><div id="sSemanaL"></div></div>
+      <div class="card hidden" id="sSeg"><h2><span class="ic-e"><svg><use href="#ic-usuarios"/></svg></span>Tus clientes</h2><p class="muted" style="margin-top:-4px">Toca un grupo para ver a quiénes y qué mandarles.</p>
         <div class="segs" id="sSegB"></div><div id="sSegL"></div></div>
-      <div class="card"><h2>🏆 Productos más pedidos</h2><ul class="list" id="sTop"></ul></div>
-      <div class="card"><h2>💎 Mejores clientes</h2><ul class="list" id="sMejores"></ul></div>
-      <div class="card"><h2>👁️ Vistas de tus diseños</h2><ul class="list" id="sVistas"></ul></div>
+      <div class="card"><h2><span class="ic-e oro"><svg><use href="#ic-trofeo"/></svg></span>Productos más pedidos</h2><ul class="list" id="sTop"></ul></div>
+      <div class="card"><h2><span class="ic-e"><svg><use href="#ic-diamante"/></svg></span>Mejores clientes</h2><ul class="list" id="sMejores"></ul></div>
+      <div class="card"><h2><span class="ic-e"><svg><use href="#ic-ojo"/></svg></span>Vistas de tus diseños</h2><ul class="list" id="sVistas"></ul></div>
     </div>
   </section>
 </main>
@@ -153,6 +154,13 @@
 <script>
 (async function () {
   const $ = (id) => document.getElementById(id);
+  // QA 1.3 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast), mensajes de WhatsApp, motivos que le llegan al cliente y el comprobante siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
+  // Estados que vienen como texto con emoji (ESTADOS y núcleo CFX_COBRO.estado, hasta QA 1.7) → ícono escrito + texto escapado.
+  const COLOR = { ok: 'verde', no: 'rojo', alerta: 'ambar', estrella: 'oro' };
+  const icTx = (s) => { s = String(s || ''); const m = /^\s*(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)\uFE0F?\s*/u.exec(s), n = m && CodeFixIconos.deEmoji(m[1]);
+    return n ? IC(n, COLOR[n]) + Core.esc(s.slice(m[0].length)) : Core.esc(s); };
   Core.registerSW('../../');
   Core.marca();
   const yo = await Cuenta.require('../../', { empresa: true });
@@ -161,8 +169,8 @@
   // G19: cupones y estadísticas pueden ser módulos; el aviso de bloqueo lleva a 🧩 Módulos.
   const puedeCup = Cuenta.puede('cupones'), puedeSt = Cuenta.puede('estadisticas');
   if (yo.mods) document.querySelectorAll('#cupLock, #stLock').forEach((c) => {
-    c.querySelector('.pill').textContent = '🧩 MÓDULO';
-    const b = c.querySelector('a.btn'); b.href = '../../#modulos'; b.textContent = '▶️ Probar módulo'; b.classList.remove('warn');
+    c.querySelector('.pill').innerHTML = IC('apps') + 'MÓDULO';
+    const b = c.querySelector('a.btn'); b.href = '../../#modulos'; b.innerHTML = IC('play') + 'Probar módulo'; b.classList.remove('warn');
     // G24: abre la demo animada (con prueba gratis y Comprar); si no se vende, va a 🧩 Módulos.
     b.onclick = async (ev) => {
       if (!window.CFX_MODULOS_TIENDA) return;
@@ -219,7 +227,7 @@
       hilos = {};
       try { (await Cuenta.rpc('cfx_hilos_sin_leer', { p_refs: pedidos.filter((p) => p.cliente_id).map((p) => 'pedido:' + p.id) }) || []).forEach((x) => { hilos[x.ref] = x.n; }); } catch (e) { /* sin chat */ }
     }
-    catch (e) { $('lista').innerHTML = '<p class="empty">⚠️ ' + Core.esc(e.message) + '</p>'; return; }
+    catch (e) { $('lista').innerHTML = '<p class="empty">' + IC('alerta', 'ambar') + Core.esc(e.message) + '</p>'; return; }
     const nuevos = vistos && ultFiltro === filtro ? pedidos.filter((p) => !vistos.has(p.id) && ['pagando', 'en_revision', 'recibido'].includes(p.estado)) : [];
     vistos = vistos || new Set(); ultFiltro = filtro; pedidos.forEach((p) => vistos.add(p.id));
     pintar();
@@ -250,57 +258,57 @@
       const abierto = ['pagando', 'en_revision', 'recibido', 'preparando', 'listo', 'en_camino'].includes(p.estado);
       const tel = String(p.telefono || '').replace(/\D/g, '');
       return '<div class="card' + (p.premium && abierto ? ' prem' : '') + '" data-ped="' + p.id + '"><div class="cab"><div><b>' + Core.esc(p.cliente) + '</b>' +
-        (p.premium ? ' <span class="pill pro">⭐ Premium</span>' : '') + (p.invitado ? ' <span class="pill">Sin cuenta</span>' : '') +
-        (p.cliente_estrellas ? ' <span class="estrellas5">★ ' + p.cliente_estrellas + '</span>' : '') +
+        (p.premium ? ' <span class="pill pro">' + IC('estrella', 'oro') + 'Premium</span>' : '') + (p.invitado ? ' <span class="pill">Sin cuenta</span>' : '') +
+        (p.cliente_estrellas ? ' <span class="estrellas5">' + IC('estrellaLlena', 'oro') + p.cliente_estrellas + '</span>' : '') +
         '<div class="muted">' + new Date(p.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) +
         (p.estado === 'pagando' && p.retenido_hasta ? ' · apartado ' + quedan(p.retenido_hasta) : '') + '</div></div>' +
-        '<span class="pill est-' + p.estado + '">' + Core.esc(est(p)) + '</span></div>' +
+        '<span class="pill est-' + p.estado + '">' + icTx(est(p)) + '</span></div>' +
         '<pre>' + Core.esc(p.lineas.map((x) => x.cant + ' × ' + x.nombre + ' — ' + precio(x.subtotal)).join('\n')) + '</pre>' +
         (p.descuento - (p.desc_premium || 0) > 0 ? '<div class="muted">Cupón ' + Core.esc(p.cupon || '') + ': −' + precio(p.descuento - (p.desc_premium || 0)) + '</div>' : '') +
-        (p.desc_premium > 0 ? '<div class="muted">⭐ Descuento Premium: −' + precio(p.desc_premium) + '</div>' : '') +
+        (p.desc_premium > 0 ? '<div class="muted">' + IC('estrella', 'oro') + 'Descuento Premium: −' + precio(p.desc_premium) + '</div>' : '') +
         '<div class="total">Total ' + precio(p.total) + '</div>' +
-        (p.cobro === 'abono' ? '<div class="aviso">💵 Abono ' + precio(p.a_pagar) + (p.abonado || p.pagado ? ' ✅ pagado' : ' por pagar') + ' · 💰 ' + (p.pagado ? 'resto pagado ✅' : '<b>cobra ' + precio(p.total - p.a_pagar) + ' al entregar</b>') + '</div>'
-          : p.cobro === 'retiro' && !p.pagado && !['cancelado', 'rechazado', 'expirado'].includes(p.estado) ? '<div class="aviso">💰 <b>Cobra ' + precio(p.total) + ' al entregar</b> (paga al retirar)</div>' : '') +
-        '<div class="muted">' + (p.servicio ? '🛠️ Servicio (sin envío)' : p.digital ? '🔑 Acceso digital: se entrega al aprobar el pago' : p.entrega === 'despacho' ? '🚚 Despacho a ' + Core.esc(p.direccion || '') + (p.envio && p.envio.por_pagar ? ' · <b>📦 envío por pagar</b> (lo paga el cliente al courier)' : '') : '🏪 Retiro en tienda') + '</div>' +
-        (p.envio && (p.envio.codigo || p.envio.link) ? '<div class="muted">📍 ' + Core.esc(p.envio.nombre) + (p.envio.codigo ? ' · ' + Core.esc(p.envio.codigo) : '') +
+        (p.cobro === 'abono' ? '<div class="aviso">' + IC('billete') + 'Abono ' + precio(p.a_pagar) + (p.abonado || p.pagado ? ' ' + IC('ok', 'verde en') + ' pagado' : ' por pagar') + ' · ' + IC('billete', 'en') + ' ' + (p.pagado ? 'resto pagado ' + IC('ok', 'verde en') : '<b>cobra ' + precio(p.total - p.a_pagar) + ' al entregar</b>') + '</div>'
+          : p.cobro === 'retiro' && !p.pagado && !['cancelado', 'rechazado', 'expirado'].includes(p.estado) ? '<div class="aviso">' + IC('billete') + '<b>Cobra ' + precio(p.total) + ' al entregar</b> (paga al retirar)</div>' : '') +
+        '<div class="muted">' + (p.servicio ? IC('herramienta') + 'Servicio (sin envío)' : p.digital ? IC('llave') + 'Acceso digital: se entrega al aprobar el pago' : p.entrega === 'despacho' ? IC('camion') + 'Despacho a ' + Core.esc(p.direccion || '') + (p.envio && p.envio.por_pagar ? ' · <b>' + IC('caja', 'en') + ' envío por pagar</b> (lo paga el cliente al courier)' : '') : IC('tienda') + 'Retiro en tienda') + '</div>' +
+        (p.envio && (p.envio.codigo || p.envio.link) ? '<div class="muted">' + IC('pin') + Core.esc(p.envio.nombre) + (p.envio.codigo ? ' · ' + Core.esc(p.envio.codigo) : '') +
           (p.envio.link ? ' · <a target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(p.envio.link)) + '">Seguir</a>' : '') + '</div>' : '') +
-        (p.nota ? '<div class="muted">📝 ' + Core.esc(p.nota) + '</div>' : '') +
-        (p.rechazos > 0 && ['pagando', 'en_revision'].includes(p.estado) ? '<div class="aviso">🔁 Comprobante rechazado ' + p.rechazos + (p.rechazos === 1 ? ' vez' : ' veces') +
+        (p.nota ? '<div class="muted">' + IC('lapiz') + Core.esc(p.nota) + '</div>' : '') +
+        (p.rechazos > 0 && ['pagando', 'en_revision'].includes(p.estado) ? '<div class="aviso">' + IC('repetir') + 'Comprobante rechazado ' + p.rechazos + (p.rechazos === 1 ? ' vez' : ' veces') +
           (p.estado === 'pagando' && p.motivo ? ' (' + Core.esc(p.motivo) + ')' : '') + (p.estado === 'en_revision' ? ': este es el reintento' : ': esperando otro comprobante') + '</div>' : '') +
-        (p.estado === 'rechazado' && p.motivo ? '<div class="muted">❌ ' + Core.esc(p.motivo) + '</div>' : '') +
-        (p.devolucion === 'pendiente' ? '<div class="aviso">💸 <b>Devuelve el pago</b>: canceló a tiempo.</div>' : p.devolucion === 'hecha' ? '<div class="muted">💸 Devuelto</div>' : '') +
+        (p.estado === 'rechazado' && p.motivo ? '<div class="muted">' + IC('no', 'rojo') + Core.esc(p.motivo) + '</div>' : '') +
+        (p.devolucion === 'pendiente' ? '<div class="aviso">' + IC('billete') + '<b>Devuelve el pago</b>: canceló a tiempo.</div>' : p.devolucion === 'hecha' ? '<div class="muted">' + IC('billete') + 'Devuelto</div>' : '') +
         // G38 🧾 el cliente pidió FACTURA: la tienda la emite con estos datos (en vez de boleta).
-        (p.boleta && p.boleta.factura && !p.boleta.folio ? '<div class="aviso">🧾 Pide <b>factura</b>: ' + Core.esc(p.boleta.factura.razon) + ' · RUT ' + Core.esc(p.boleta.factura.rut) + '</div>' : '') +
-        (p.boleta && p.boleta.folio ? '<div class="muted">🧾 ' + (p.boleta.tipo === 33 ? 'Factura' : 'Boleta') + ' N° ' + Core.esc(p.boleta.folio) + (p.boleta.url ? ' · <a target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(p.boleta.url)) + '">Ver</a>' : '') + '</div>'
-          : p.boleta && p.boleta.error && PAGADO.includes(p.estado) ? '<div class="aviso">🧾 ' + (p.boleta.factura ? 'Factura' : 'Boleta') + ' no emitida: ' + Core.esc(p.boleta.error) + '</div>' : '') +
+        (p.boleta && p.boleta.factura && !p.boleta.folio ? '<div class="aviso">' + IC('recibo') + 'Pide <b>factura</b>: ' + Core.esc(p.boleta.factura.razon) + ' · RUT ' + Core.esc(p.boleta.factura.rut) + '</div>' : '') +
+        (p.boleta && p.boleta.folio ? '<div class="muted">' + IC('recibo') + (p.boleta.tipo === 33 ? 'Factura' : 'Boleta') + ' N° ' + Core.esc(p.boleta.folio) + (p.boleta.url ? ' · <a target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(p.boleta.url)) + '">Ver</a>' : '') + '</div>'
+          : p.boleta && p.boleta.error && PAGADO.includes(p.estado) ? '<div class="aviso">' + IC('recibo') + (p.boleta.factura ? 'Factura' : 'Boleta') + ' no emitida: ' + Core.esc(p.boleta.error) + '</div>' : '') +
         '<div data-img="' + p.id + '"></div>' +
         '<div class="acc">' +
-        (COMPRADO.includes(p.estado) ? '<button class="alt small" data-recibo="' + p.id + '" title="Detalle de compra">🧾 Detalle</button>' : '') +
-        (p.tiene_comprobante ? '<button class="alt small" data-comp="' + p.id + '">📷 Foto del pago</button>' : '') +
-        (p.estado === 'en_revision' ? '<button class="ok small" data-rev="' + p.id + '" data-si="1">✅ Aprobar pago</button><button class="danger small" data-rev="' + p.id + '" data-si="0">Rechazar</button>' : '') +
-        sig.map((e) => '<button class="ok small" data-id="' + p.id + '" data-e="' + e + '">' + btnE(e, p) + '</button>').join('') +
+        (COMPRADO.includes(p.estado) ? '<button class="alt small" data-recibo="' + p.id + '" title="Detalle de compra">' + IC('recibo') + 'Detalle</button>' : '') +
+        (p.tiene_comprobante ? '<button class="alt small" data-comp="' + p.id + '">' + IC('camara') + 'Foto del pago</button>' : '') +
+        (p.estado === 'en_revision' ? '<button class="ok small" data-rev="' + p.id + '" data-si="1">' + IC('ok', 'verde') + 'Aprobar pago</button><button class="danger small" data-rev="' + p.id + '" data-si="0">Rechazar</button>' : '') +
+        sig.map((e) => '<button class="ok small" data-id="' + p.id + '" data-e="' + e + '">' + icTx(btnE(e, p)) + '</button>').join('') +
         (abierto && p.estado !== 'en_revision' ? '<button class="alt small" data-id="' + p.id + '" data-e="cancelado">Cancelar</button>' : '') +
-        (BOL.conectado && PAGADO.includes(p.estado) && !(p.boleta && p.boleta.folio) ? '<button class="small alt" data-bol="' + p.id + '">🧾 ' + (BOL.modo === 'openfactura' ? 'Emitir ' : 'Anotar N° ') + (p.boleta && p.boleta.factura ? 'factura SII' : 'boleta SII') + '</button>' : '') +
-        (BOL.conectado && !(p.boleta && p.boleta.folio) && !['cancelado', 'rechazado', 'expirado'].includes(p.estado) ? '<button class="small alt" data-fac="' + p.id + '">🧾 ' + (p.boleta && p.boleta.factura ? 'Datos de factura' : 'Dar factura') + '</button>' : '') +
-        (p.devolucion === 'pendiente' ? '<button class="small" data-dev="' + p.id + '">💸 Ya devolví</button>' : '') +
-        (p.entrega === 'despacho' && ['recibido', 'preparando', 'listo', 'en_camino'].includes(p.estado) ? '<button class="small alt" data-env="' + p.id + '">🚚 ' + (p.envio && p.envio.codigo ? 'Cambiar seguimiento' : 'Seguimiento') + '</button>' : '') +
-        (etiq.has(p.id) ? '<button class="small alt" data-etv="' + p.id + '">🖨️ Etiqueta</button>'
-          : p.entrega === 'despacho' && Cuenta.puede('courier') && ['recibido', 'preparando', 'listo'].includes(p.estado) ? '<button class="small alt" data-etq="' + p.id + '">🏷️ Etiqueta Chilexpress</button>' : '') +
+        (BOL.conectado && PAGADO.includes(p.estado) && !(p.boleta && p.boleta.folio) ? '<button class="small alt" data-bol="' + p.id + '">' + IC('recibo') + (BOL.modo === 'openfactura' ? 'Emitir ' : 'Anotar N° ') + (p.boleta && p.boleta.factura ? 'factura SII' : 'boleta SII') + '</button>' : '') +
+        (BOL.conectado && !(p.boleta && p.boleta.folio) && !['cancelado', 'rechazado', 'expirado'].includes(p.estado) ? '<button class="small alt" data-fac="' + p.id + '">' + IC('recibo') + (p.boleta && p.boleta.factura ? 'Datos de factura' : 'Dar factura') + '</button>' : '') +
+        (p.devolucion === 'pendiente' ? '<button class="small" data-dev="' + p.id + '">' + IC('billete') + 'Ya devolví</button>' : '') +
+        (p.entrega === 'despacho' && ['recibido', 'preparando', 'listo', 'en_camino'].includes(p.estado) ? '<button class="small alt" data-env="' + p.id + '">' + IC('camion') + (p.envio && p.envio.codigo ? 'Cambiar seguimiento' : 'Seguimiento') + '</button>' : '') +
+        (etiq.has(p.id) ? '<button class="small alt" data-etv="' + p.id + '">' + IC('impresora') + 'Etiqueta</button>'
+          : p.entrega === 'despacho' && Cuenta.puede('courier') && ['recibido', 'preparando', 'listo'].includes(p.estado) ? '<button class="small alt" data-etq="' + p.id + '">' + IC('etiqueta') + 'Etiqueta Chilexpress</button>' : '') +
         // G160 🔑 claves de un solo uso: a quién se entregó cada una y 🔄 reponer.
-        ((p.lineas || []).some((x) => x.tipo === 'digital') && yo.role !== 'equipo' ? '<button class="small alt" data-claves="' + p.id + '">🔑 Claves</button>' : '') +
-        (p.cliente_id ? '<button class="small alt" data-hilo="' + p.id + '" title="Chat del pedido">💬 Chat' + (hilos['pedido:' + p.id] ? ' (' + hilos['pedido:' + p.id] + ')' : '') + '</button>' : '') +
+        ((p.lineas || []).some((x) => x.tipo === 'digital') && yo.role !== 'equipo' ? '<button class="small alt" data-claves="' + p.id + '">' + IC('llave') + 'Claves</button>' : '') +
+        (p.cliente_id ? '<button class="small alt" data-hilo="' + p.id + '" title="Chat del pedido">' + IC('chat') + 'Chat' + (hilos['pedido:' + p.id] ? ' (' + hilos['pedido:' + p.id] + ')' : '') + '</button>' : '') +
         (tel && p.invitado && p.token && window.CFX_COBRO ? '<a class="btn small alt" target="_blank" rel="noopener" href="' + Core.esc(CFX_COBRO.wa(tel, 'Hola ' + (p.cliente || '') + ' 👋 Este es el enlace de tu pedido en ' + ((yo.role === 'equipo' ? yo.negocio : yo.empresa) || 'la tienda') +
-          ': ahí ves el estado' + (p.estado === 'pagando' ? ', pagas y subes el comprobante' : '') + '.\n' + Core.rootUrl() + 'r/?t=' + p.token)) + '">📲 Enviar enlace al cliente</a>' : '') +
+          ': ahí ves el estado' + (p.estado === 'pagando' ? ', pagas y subes el comprobante' : '') + '.\n' + Core.rootUrl() + 'r/?t=' + p.token)) + '">' + IC('enviar') + 'Enviar enlace al cliente</a>' : '') +
         // G139 📲 Avisar el estado por WhatsApp (además del 🔔 que ya le llega al cliente con cuenta).
         (tel && window.CFX_COBRO && CFX_COBRO.waEstado && ['preparando', 'listo', 'en_camino'].includes(p.estado) ? '<a class="btn small ok" target="_blank" rel="noopener" data-wa-estado="' + p.id + '" href="' +
-          Core.esc(CFX_COBRO.waEstado(tel, p, (yo.role === 'equipo' ? yo.negocio : yo.empresa) || '', p.token ? Core.rootUrl() + 'r/?t=' + p.token : '')) + '">📲 Avisar: ' + ({ preparando: '👩‍🍳 preparando', listo: '✅ listo', en_camino: '🚚 en camino' }[p.estado]) + '</a>' : '') +
+          Core.esc(CFX_COBRO.waEstado(tel, p, (yo.role === 'equipo' ? yo.negocio : yo.empresa) || '', p.token ? Core.rootUrl() + 'r/?t=' + p.token : '')) + '">' + IC('celular') + 'Avisar: ' + ({ preparando: IC('usuarios', 'en') + ' preparando', listo: IC('ok', 'verde en') + ' listo', en_camino: IC('camion', 'en') + ' en camino' }[p.estado]) + '</a>' : '') +
         (tel ? '<a class="btn small alt" target="_blank" rel="noopener" href="https://wa.me/' + tel + '">WhatsApp</a>' : '') + '</div>' +
         (p.cliente_id ? '<div class="hidden" data-hilo-de="' + p.id + '"></div>' : '') +
         '<div class="hidden" data-claves-de="' + p.id + '"></div>' +
         (p.estado === 'entregado' && !p.calificado ? '<div class="row" style="align-items:center;margin-top:10px"><span class="muted" style="flex:none">Califica al cliente:</span><span class="califica">' +
-          [1, 2, 3, 4, 5].map((n) => '<button type="button" data-cal="' + p.id + '" data-n="' + n + '" aria-label="' + n + ' estrellas">★</button>').join('') + '</span></div>' : '') +
+          [1, 2, 3, 4, 5].map((n) => '<button type="button" data-cal="' + p.id + '" data-n="' + n + '" aria-label="' + n + ' estrellas">' + IC('estrellaLlena', 'solo') + '</button>').join('') + '</span></div>' : '') +
         '</div>';
-    }).join('') : '<p class="empty">' + ({ revisar: 'No hay comprobantes por revisar 🎉', activos: 'No tienes pedidos pendientes 🎉', pagando: 'Nadie está pagando ahora', devolver: 'Sin devoluciones pendientes' }[filtro] || 'Sin pedidos') + '</p>';
+    }).join('') : '<p class="empty">' + ({ revisar: 'No hay comprobantes por revisar ' + IC('chispa', 'en'), activos: 'No tienes pedidos pendientes ' + IC('chispa', 'en'), pagando: 'Nadie está pagando ahora', devolver: 'Sin devoluciones pendientes' }[filtro] || 'Sin pedidos') + '</p>';
   }
   $('filtros').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; cargar(); } };
   $('lista').onclick = async (e) => {
@@ -324,7 +332,7 @@
         const img = await Cuenta.rpc('comprobante_pedido', { p_id: b.dataset.comp });
         const box = $('lista').querySelector('[data-img="' + b.dataset.comp + '"]');
         box.innerHTML = img ? '<img src="' + Core.esc(window.CFX_URL(img)) + '" alt="Comprobante" style="max-width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--line)">' +
-          '<div class="btns"><button class="small alt" type="button" id="dl' + b.dataset.comp + '">⬇️ Descargar</button></div>' : '<p class="muted">El comprobante ya se borró.</p>';
+          '<div class="btns"><button class="small alt" type="button" id="dl' + b.dataset.comp + '">' + IC('bajar') + 'Descargar</button></div>' : '<p class="muted">El comprobante ya se borró.</p>';
         const dl = document.getElementById('dl' + b.dataset.comp);
         if (dl) dl.onclick = () => fetch(img).then((r) => r.blob()).then((bl) => Core.download('comprobante.jpg', bl));
         return;
@@ -348,8 +356,8 @@
         const l = await Cuenta.rpc('cfx_clave_lista', { p_negocio: yo.id, p_pedido: id });
         if (!box) return; box.classList.remove('hidden');
         box.innerHTML = l.length ? l.map((c) => '<div class="row" style="align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px"><span style="flex:1;min-width:160px"><b>' + Core.esc(c.nombre) + '</b> · <code>' + Core.esc(c.clave) + '</code><br><small class="muted">' +
-          (c.anulada ? '❌ Anulada' : c.canjeado_at ? '✅ Canjeada por ' + Core.esc(c.quien || '') + ' · ' + new Date(c.canjeado_at).toLocaleString('es-CL') + (c.vence ? ' · 📅 vale hasta ' + new Date(c.vence).toLocaleDateString('es-CL') : '') : '⏳ Sin canjear' + (c.dias ? ' · dura ' + (c.dias >= 365 ? '1 año' : c.dias + ' días') : '')) + '</small></span>' +
-          (c.anulada ? '' : '<button class="small alt" data-reponer="' + c.id + '" data-ped="' + id + '">🔄 Reponer</button>') + '</div>').join('') : '<p class="muted">Aún no hay claves: se crean al aprobar el pago.</p>';
+          (c.anulada ? IC('no', 'rojo') + 'Anulada' : c.canjeado_at ? IC('ok', 'verde') + 'Canjeada por ' + Core.esc(c.quien || '') + ' · ' + new Date(c.canjeado_at).toLocaleString('es-CL') + (c.vence ? ' · ' + IC('calendario', 'en') + ' vale hasta ' + new Date(c.vence).toLocaleDateString('es-CL') : '') : IC('arena') + 'Sin canjear' + (c.dias ? ' · dura ' + (c.dias >= 365 ? '1 año' : c.dias + ' días') : '')) + '</small></span>' +
+          (c.anulada ? '' : '<button class="small alt" data-reponer="' + c.id + '" data-ped="' + id + '">' + IC('refrescar') + 'Reponer</button>') + '</div>').join('') : '<p class="muted">Aún no hay claves: se crean al aprobar el pago.</p>';
         return;
       }
       if (b.dataset.e) {
@@ -416,8 +424,8 @@
       const l = await Cuenta.rpc('cfx_desc_lista');
       $('cupones').innerHTML = l.length ? l.map((c) => '<li><div class="grow"><b>' + Core.esc(c.codigo) + '</b> · −' + c.porcentaje + '%<div class="muted">' +
         (c.hasta ? 'Hasta el ' + new Date(c.hasta + 'T12:00').toLocaleDateString('es') : 'Sin vencimiento') + ' · usado ' + c.usos + ' vez/veces</div></div>' +
-        '<button class="small danger" data-c="' + c.id + '" aria-label="Eliminar">✕</button></li>').join('') : '<li class="empty">Aún no creas cupones</li>';
-    } catch (e) { $('cupones').innerHTML = '<li class="empty">⚠️ ' + Core.esc(e.message) + '</li>'; }
+        '<button class="small danger" data-c="' + c.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('') : '<li class="empty">Aún no creas cupones</li>';
+    } catch (e) { $('cupones').innerHTML = '<li class="empty">' + IC('alerta', 'ambar') + Core.esc(e.message) + '</li>'; }
   }
   $('bCupon').onclick = async () => {
     // Se revisa aquí antes de ir al servidor (antes salía un error 400 al tocar Guardar vacío).
@@ -437,14 +445,14 @@
     const sin = !Cuenta.puede('sellos'), c = $('cSellos');
     c.classList.toggle('bloqueado', sin);
     if (sin && !c.querySelector('.mod-probar')) {
-      const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'small mod-probar'; nb.textContent = yo.mods ? '▶️ Probar módulo' : '⭐ Pásate a Pro';
+      const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'small mod-probar'; nb.innerHTML = yo.mods ? IC('play') + 'Probar módulo' : IC('estrella', 'oro') + 'Pásate a Pro';
       nb.onclick = async () => {
         if (!yo.mods) { location.href = '../../#plan'; return; }
         if (!window.CFX_MODULOS_TIENDA || !await CFX_MODULOS_TIENDA.probar('sellos', { rpc: (f, a) => Cuenta.rpc(f, a), alCambiar: () => setTimeout(() => location.reload(), 1200) })) location.href = '../../#modulos';
       };
       c.querySelector('h2').after(nb);
     }
-    if (yo.mods) c.querySelector('.pill').textContent = '🧩 MÓDULO';
+    if (yo.mods) c.querySelector('.pill').innerHTML = IC('apps') + 'MÓDULO';
     try { TIENDA = await Cuenta.rpc('tienda_info', { p_negocio: yo.id }); } catch (e) { TIENDA = null; }
     if (TIENDA) { $('tSellos').value = TIENDA.sellos_meta || ''; $('tPremio').value = TIENDA.sellos_premio || ''; }
   }
@@ -491,7 +499,7 @@
       const fila = (a, b) => '<li><span class="grow">' + a + '</span><b>' + b + '</b></li>';
       $('sTop').innerHTML = s.top_productos.length ? s.top_productos.map((p) => fila(Core.esc(p.nombre), p.cant + ' · ' + precio(p.monto))).join('') : '<li class="empty">Sin pedidos aún</li>';
       $('sMejores').innerHTML = s.mejores_clientes.length ? s.mejores_clientes.map((c) => fila(Core.esc(c.nombre), c.pedidos + ' pedidos · ' + precio(c.monto))).join('') : '<li class="empty">Sin pedidos aún</li>';
-      $('sVistas').innerHTML = s.vistas.length ? s.vistas.map((v) => fila(Core.esc(v.titulo), '👁️ ' + v.vistas)).join('') : '<li class="empty">Aún no publicas diseños</li>';
+      $('sVistas').innerHTML = s.vistas.length ? s.vistas.map((v) => fila(Core.esc(v.titulo), IC('ojo') + v.vistas)).join('') : '<li class="empty">Aún no publicas diseños</li>';
     } catch (e) { Core.toast(e.message); }
   }
 
@@ -512,11 +520,11 @@
 
   /* ---------- 🔮 E28 esta semana + 👥 E29 segmentos con campañas (lo calcula el análisis de cada noche: cfx_analisis_mio) ---------- */
   const SEG = {
-    vip: ['💎', 'VIP', 'Tus mejores clientes', 10, 'GRACIAS', (n, t, c) => 'Hola ' + n + ' 💛 Eres de nuestros mejores clientes en ' + t + '. ' + (c ? 'Te regalamos ' + c + '.' : '¡Gracias por preferirnos!')],
-    frecuentes: ['🔁', 'Frecuentes', 'Compran seguido', 0, '', (n, t) => 'Hola ' + n + ' 🙌 Gracias por comprar siempre en ' + t + '. Mira lo nuevo que llegó'],
-    nuevos: ['🌱', 'Nuevos', 'Primera compra este mes', 10, 'SEGUNDA', (n, t, c) => 'Hola ' + n + ' 👋 ¡Gracias por tu primera compra en ' + t + '! ' + (c ? 'Para la próxima tienes ' + c + '.' : 'Te esperamos de vuelta.')],
-    riesgo: ['⚠️', 'En riesgo', 'Compraban seguido y no vuelven', 15, 'VUELVE', (n, t, c) => 'Hola ' + n + ' 👋 ¡Te extrañamos en ' + t + '! ' + (c ? 'Vuelve con ' + c + '.' : 'Tenemos novedades para ti.')],
-    perdidos: ['💤', 'Perdidos', 'Sin comprar hace meses', 20, 'VUELVE', (n, t, c) => 'Hola ' + n + ' 👋 Hace tiempo que no te vemos en ' + t + '. ' + (c ? 'Te dejamos ' + c + ' para volver.' : '¡Te esperamos!')]
+    vip: [IC('diamante'), 'VIP', 'Tus mejores clientes', 10, 'GRACIAS', (n, t, c) => 'Hola ' + n + ' 💛 Eres de nuestros mejores clientes en ' + t + '. ' + (c ? 'Te regalamos ' + c + '.' : '¡Gracias por preferirnos!')],
+    frecuentes: [IC('repetir'), 'Frecuentes', 'Compran seguido', 0, '', (n, t) => 'Hola ' + n + ' 🙌 Gracias por comprar siempre en ' + t + '. Mira lo nuevo que llegó'],
+    nuevos: [IC('planta', 'verde'), 'Nuevos', 'Primera compra este mes', 10, 'SEGUNDA', (n, t, c) => 'Hola ' + n + ' 👋 ¡Gracias por tu primera compra en ' + t + '! ' + (c ? 'Para la próxima tienes ' + c + '.' : 'Te esperamos de vuelta.')],
+    riesgo: [IC('alerta', 'ambar'), 'En riesgo', 'Compraban seguido y no vuelven', 15, 'VUELVE', (n, t, c) => 'Hola ' + n + ' 👋 ¡Te extrañamos en ' + t + '! ' + (c ? 'Vuelve con ' + c + '.' : 'Tenemos novedades para ti.')],
+    perdidos: [IC('sueno'), 'Perdidos', 'Sin comprar hace meses', 20, 'VUELVE', (n, t, c) => 'Hola ' + n + ' 👋 Hace tiempo que no te vemos en ' + t + '. ' + (c ? 'Te dejamos ' + c + ' para volver.' : '¡Te esperamos!')]
   };
   const cuponesHechos = {};
   const wa = (t) => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; else if (d.length === 8) d = '569' + d; return /^\d{10,15}$/.test(d) ? d : ''; };
@@ -530,15 +538,15 @@
       $('sSemanaL').innerHTML = (se ? '<div class="kpis sem"><div class="card"><span class="muted">Venderías</span><b>~' + precio(se.monto) + '</b></div>' +
           '<div class="card"><span class="muted">Semana pasada</span><b>' + precio(se.pasada) + '</b></div>' +
           '<div class="card"><span class="muted">Tu mejor día</span><b>' + Core.esc(se.mejor_dia) + '</b></div></div>' : '') +
-        (ac.length ? '<h3 style="margin:8px 0 4px">⏳ Se acaba pronto</h3><ul class="list">' + ac.map((a) => '<li><span class="grow">' + Core.esc(a.nombre) +
+        (ac.length ? '<h3 style="margin:8px 0 4px">' + IC('arena') + 'Se acaba pronto</h3><ul class="list">' + ac.map((a) => '<li><span class="grow">' + Core.esc(a.nombre) +
           '<br><small class="muted">Quedan ' + a.stock + ' · vendes ~' + String(a.semana).replace('.', ',') + ' por semana</small></span><b>' + (a.dias < 1 ? 'hoy' : a.dias + (a.dias === 1 ? ' día' : ' días')) + '</b></li>').join('') + '</ul>' +
-          '<div class="btns"><a class="btn small alt" href="../caja/#productos">📦 Reponer stock</a></div>' : '');
+          '<div class="btns"><a class="btn small alt" href="../caja/#productos">' + IC('caja') + 'Reponer stock</a></div>' : '');
     }
     const sg = an && an.segmentos;
     const hay = sg && Object.keys(SEG).some((k) => sg[k] && sg[k].total);
     $('sSeg').classList.toggle('hidden', !hay);
     if (!hay) return;
-    $('sSegB').innerHTML = Object.keys(SEG).map((k) => '<button type="button" class="alt" data-seg="' + k + '"><span>' + SEG[k][0] + ' ' + SEG[k][1] + '</span><b>' + ((sg[k] && sg[k].total) || 0) + '</b><small class="muted">' + SEG[k][2] + '</small></button>').join('');
+    $('sSegB').innerHTML = Object.keys(SEG).map((k) => '<button type="button" class="alt" data-seg="' + k + '"><span>' + SEG[k][0] + SEG[k][1] + '</span><b>' + ((sg[k] && sg[k].total) || 0) + '</b><small class="muted">' + SEG[k][2] + '</small></button>').join('');
     $('sSegB').onclick = (ev) => { const b = ev.target.closest('[data-seg]'); if (b) verSeg(b.dataset.seg); };
     const pri = ['riesgo', 'nuevos', 'vip', 'perdidos', 'frecuentes'].find((k) => sg[k] && sg[k].total);
     verSeg(pri);
@@ -552,14 +560,14 @@
     const tienda = (dueno ? yo.empresa : yo.negocio) || yo.empresa || 'nuestra tienda', link = yo.slug ? Core.rootUrl() + 't/?s=' + encodeURIComponent(yo.slug) : '';
     const regalo = hecho ? pct + '% de descuento con el código ' + codigo + ' (hasta el ' + hecho + ')' : '';
     $('sSegL').innerHTML = !sg.total ? '<p class="empty">Nadie en este grupo por ahora.</p>' :
-      '<div class="camp"><b>💡 Campaña sugerida</b><p style="margin:4px 0">' + Core.esc(msg('{nombre}', tienda, pct ? pct + '% de descuento con el código ' + codigo : '')) + '</p>' +
-      (puedeCupon ? (hecho ? '<p class="muted" style="margin:0">✅ Cupón ' + codigo + ' listo: ya va en cada mensaje.</p>'
-        : '<button class="small" id="bCampCupon">🏷️ Crear cupón ' + codigo + '</button><small class="cfx-nota-btn">' + pct + '% de descuento, dura 14 días.</small>') : '') + '</div>' +
+      '<div class="camp"><b>' + IC('ampolleta') + 'Campaña sugerida</b><p style="margin:4px 0">' + Core.esc(msg('{nombre}', tienda, pct ? pct + '% de descuento con el código ' + codigo : '')) + '</p>' +
+      (puedeCupon ? (hecho ? '<p class="muted" style="margin:0">' + IC('ok', 'verde') + 'Cupón ' + codigo + ' listo: ya va en cada mensaje.</p>'
+        : '<button class="small" id="bCampCupon">' + IC('etiqueta') + 'Crear cupón ' + codigo + '</button><small class="cfx-nota-btn">' + pct + '% de descuento, dura 14 días.</small>') : '') + '</div>' +
       '<ul class="list">' + sg.lista.map((c) => {
         const t = wa(c.tel), m = msg(c.nombre, tienda, regalo) + (link ? ' ' + link : '');
         return '<li class="row" style="align-items:center;gap:8px"><div style="flex:3;min-width:0"><b>' + Core.esc(c.nombre) + '</b><br><small class="muted">' + c.compras + (c.compras === 1 ? ' compra' : ' compras') +
           ', ' + precio(c.total) + ' · última hace ' + c.dias + (c.dias === 1 ? ' día' : ' días') + '</small></div>' +
-          (t ? '<a class="btn small ok" style="flex:none" target="_blank" rel="noopener" data-wa href="https://wa.me/' + t + '?text=' + encodeURIComponent(m) + '">💬 Escribir</a>' : '<small class="muted" style="flex:none">sin teléfono</small>') + '</li>';
+          (t ? '<a class="btn small ok" style="flex:none" target="_blank" rel="noopener" data-wa href="https://wa.me/' + t + '?text=' + encodeURIComponent(m) + '">' + IC('chat') + 'Escribir</a>' : '<small class="muted" style="flex:none">sin teléfono</small>') + '</li>';
       }).join('') + '</ul>' + (sg.total > sg.lista.length ? '<p class="muted">y ' + (sg.total - sg.lista.length) + ' más</p>' : '');
     const b = $('bCampCupon');
     if (b) b.onclick = async () => {
@@ -589,7 +597,6 @@
   setInterval(() => { if (!document.hidden && ['revisar', 'activos', 'pagando'].includes(filtro)) cargar(); }, 20000);
 })();
 </script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>
