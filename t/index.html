@@ -14,6 +14,7 @@
 <script src="../shared/seguro.js"></script>
 <script src="../shared/carga.js"></script>
 <script src="../shared/humano.js"></script>
+<script src="../shared/iconos.js"></script><!-- QA 1.5: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../shared/core.js"></script>
 <script src="../shared/despacho.js"></script>
 <style>
@@ -56,41 +57,41 @@
   <div class="card hidden" id="noExiste"><h2>Tienda no encontrada</h2><p class="muted">Revisa el link o pídeselo de nuevo a la tienda.</p></div>
   <div id="tienda" class="hidden">
     <div id="perfil"></div>
-    <div class="card hidden" id="misPed"><h2>🧾 Tus pedidos en esta tienda</h2><ul class="list" id="misPedL"></ul></div>
-    <div class="seg"><button class="on" data-t="productos">🛍️ Productos</button><button data-t="ofertas">🏷️ Ofertas</button><button data-t="pedido">🛒 Pedido</button></div>
+    <div class="card hidden" id="misPed"><h2><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Tus pedidos en esta tienda</h2><ul class="list" id="misPedL"></ul></div>
+    <div class="seg"><button class="on" data-t="productos"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Productos</button><button data-t="ofertas"><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Ofertas</button><button data-t="pedido"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Pedido</button></div>
     <section id="v-productos">
       <input id="buscar" placeholder="Buscar producto…" aria-label="Buscar producto" style="margin-bottom:12px">
       <div class="grid" id="grid"></div>
     </section>
     <section id="v-ofertas" class="hidden"><div id="ofertas"></div></section>
     <section id="v-pedido" class="hidden">
-      <div class="card"><h2>🛒 Tu pedido</h2><div id="lineas"></div>
+      <div class="card"><h2><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Tu pedido</h2><div id="lineas"></div>
         <div class="row" style="justify-content:space-between;font-size:20px;font-weight:800;margin:10px 0"><span>Total</span><span id="total">$0</span></div>
         <label for="nom">Tu nombre</label><input id="nom" maxlength="60" autocomplete="name">
         <label for="tel">Tu WhatsApp (con código de país)</label><input id="tel" inputmode="tel" placeholder="56912345678" autocomplete="tel">
         <label for="mail">Tu correo (opcional)</label><input id="mail" type="email" maxlength="120" autocomplete="email" placeholder="para el comprobante y el seguimiento">
-        <label id="cobroL">💳 ¿Cómo pagas?</label><div id="cobroOps"></div>
+        <label id="cobroL"><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>¿Cómo pagas?</label><div id="cobroOps"></div>
         <label id="entregaL">¿Cómo lo recibes?</label>
-        <div class="entrega" id="entrega"><button class="on" data-e="retiro" type="button">🏪 Retiro</button><button data-e="despacho" type="button">🚚 Despacho</button></div>
-        <div id="rowDir" class="hidden"><p class="muted" style="font-size:13px">⚠️ El despacho tiene un costo según la distancia; la tienda te lo confirma.</p>
+        <div class="entrega" id="entrega"><button class="on" data-e="retiro" type="button"><span class="ic-e"><svg><use href="#ic-tienda"/></svg></span>Retiro</button><button data-e="despacho" type="button"><span class="ic-e"><svg><use href="#ic-camion"/></svg></span>Despacho</button></div>
+        <div id="rowDir" class="hidden"><p class="muted" style="font-size:13px"><span class="ic-e ambar"><svg><use href="#ic-alerta"/></svg></span>El despacho tiene un costo según la distancia; la tienda te lo confirma.</p>
           <label for="dir">Dirección</label><input id="dir" maxlength="200" placeholder="Calle, número, comuna"></div>
         <label for="nota">Nota (opcional)</label><textarea id="nota" maxlength="200"></textarea>
         <div id="facWrap" class="hidden"></div>
         <p class="muted" id="pagoTip" style="font-size:13px"></p>
-        <div class="btns"><button id="bPedir" style="flex:1">📨 Enviar pedido</button></div>
+        <div class="btns"><button id="bPedir" style="flex:1"><span class="ic-e"><svg><use href="#ic-enviar"/></svg></span>Enviar pedido</button></div>
         <p class="muted" id="cobroNota" style="margin:4px 0 0"></p>
         <p class="muted" style="font-size:12.5px;margin:8px 0 0">Al enviar aceptas las <a href="#politicas" id="lPol">políticas de la tienda</a> (cambios, retracto y garantía).</p>
       </div>
     </section>
-    <div class="card hidden" id="cAvisos" style="margin-top:16px"><h2>🔔 Recibe las ofertas</h2>
+    <div class="card hidden" id="cAvisos" style="margin-top:16px"><h2><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Recibe las ofertas</h2>
       <p class="muted" style="margin-top:0">Sin cuenta: te llegan como notificación (o por correo) cuando la tienda publique ofertas.</p>
       <details><summary class="muted" style="cursor:pointer">Quiero recibir ofertas</summary>
         <label for="sNom">Tu nombre</label><input id="sNom" maxlength="60" autocomplete="given-name">
         <label for="sMail">Correo (opcional)</label><input id="sMail" type="email" autocomplete="email" placeholder="para recibirlas también por correo">
         <p class="muted hidden" id="sIos" style="font-size:13px">En iPhone: toca Compartir → <b>Agregar a inicio</b>, abre desde ahí y vuelve a tocar el botón. O deja tu correo.</p>
-        <div class="btns"><button id="bAvisos">🔔 Recibir ofertas</button></div></details>
+        <div class="btns"><button id="bAvisos"><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Recibir ofertas</button></div></details>
     </div>
-    <div class="card" id="cCuenta" style="margin-top:16px"><h2>✨ ¿Quieres tu cuenta?</h2>
+    <div class="card" id="cCuenta" style="margin-top:16px"><h2><span class="ic-e"><svg><use href="#ic-chispa"/></svg></span>¿Quieres tu cuenta?</h2>
       <p class="muted" style="margin-top:0">Con cuenta guardas tus pedidos, tus favoritos y recibes avisos de ofertas. Es gratis y quedas con esta tienda.</p>
       <details><summary class="muted" style="cursor:pointer">Crear mi cuenta</summary>
         <label for="rNom">Tu nombre</label><input id="rNom" maxlength="60" autocomplete="name">
@@ -101,13 +102,16 @@
     </div>
   </div>
 </main>
-<div class="carro hidden" id="barra"><button class="ok" id="bVer"><span id="barTxt">🛒 Ver pedido</span><span id="barTotal"></span></button></div>
+<div class="carro hidden" id="barra"><button class="ok" id="bVer"><span id="barTxt"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Ver pedido</span><span id="barTotal"></span></button></div>
 <script src="../shared/config.js"></script>
 <script src="../shared/vendor/supabase.js"></script>
 <script src="../shared/cuenta.js"></script>
 <script>
 (async function () {
   const $ = (id) => document.getElementById(id);
+  // QA 1.5 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast) y mensajes de WhatsApp siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
   Core.registerSW('../');
   Core.marca();
   const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
@@ -146,8 +150,8 @@
   const medir = (ev, d) => { try { if (window.fbq) fbq('track', ev, d); if (window.gtag) gtag('event', ({ AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout' })[ev] || ev, d); } catch (e) { /* sin medición */ } };
   if (window.CodeFixVitrina) pf(); else addEventListener('load', pf);
   // G128 d) sin ningún medio de pago: "💰 Pagas al retirar" (la tienda te contacta por WhatsApp).
-  $('pagoTip').textContent = t.cobra_online ? '💳 Al enviar, tu pedido queda apartado ' + t.retencion_min + ' min para que pagues y subas el comprobante (o pagues en línea).'
-    : '💰 Pagas al retirar: la tienda te contactará por WhatsApp.';
+  $('pagoTip').innerHTML = t.cobra_online ? IC('tarjeta') + 'Al enviar, tu pedido queda apartado ' + t.retencion_min + ' min para que pagues y subas el comprobante (o pagues en línea).'
+    : IC('billete') + 'Pagas al retirar: la tienda te contactará por WhatsApp.';
 
   // Mis pedidos sin cuenta (guardados en este celular)
   const KEY = 'pub:' + slug, mem = Core.store(KEY);
@@ -166,7 +170,7 @@
   const ventaDe = (k) => { const v = venta[k], i = items.find((x) => x.clave === k);
     const tipo = v && v.tipo !== 'producto' ? v.tipo : window.CFX_TIPO && i ? CFX_TIPO.de(Object.assign({}, i, { tipo: v ? v.tipo : '' })) : 'producto';
     return Object.assign({ cobro: 'ahora' }, v || {}, { tipo }); };
-  const chipVenta = (k) => { const v = ventaDe(k); return v.tipo === 'servicio' ? '🛠️ Servicio' : v.tipo === 'digital' ? '🔑 Digital: llega al pagar' : v.cobro === 'abono' ? '💵 Abono ' + (v.abono || 50) + '%' : v.cobro === 'retiro' ? '💰 Pagas al retirar' : ''; };
+  const chipVenta = (k) => { const v = ventaDe(k); return v.tipo === 'servicio' ? IC('herramienta') + 'Servicio' : v.tipo === 'digital' ? IC('llave') + 'Digital: llega al pagar' : v.cobro === 'abono' ? IC('billete') + 'Abono ' + (v.abono || 50) + '%' : v.cobro === 'retiro' ? IC('billete') + 'Pagas al retirar' : ''; };
   const fotos = {};
   function pintar() {
     const q = $('buscar').value.toLowerCase();
@@ -178,8 +182,8 @@
         i.opciones.split(',').map((o) => o.trim()).filter(Boolean).map((o) => '<option>' + Core.esc(o) + '</option>').join('') + '</select>' : '') +
       '<span class="p">' + precio(i.precio) + '</span>' + (chipVenta(i.clave) ? '<span class="pill" style="align-self:flex-start">' + chipVenta(i.clave) + '</span>' : '') +
       (i.disponible != null && i.disponible <= 3 ? '<span class="pill ' + (i.disponible ? 'warn' : 'bad') + '" style="align-self:flex-start">' + (i.disponible ? 'Quedan ' + i.disponible : 'Agotado') + '</span>' : '') +
-      '<div class="acc">' + (i.disponible === 0 ? '<button class="alt" disabled style="width:100%">Agotado</button>' : '<button class="ok" style="width:100%" data-add="' + Core.esc(i.clave) + '">➕ Agregar</button>') +
-      '<a class="btn alt" href="../apps/mensajes/?con=' + encodeURIComponent(t.id) + '&txt=' + encodeURIComponent('Hola, me interesa: ' + i.nombre) + '">💬 Preguntar</a>' + '</div></div>').join('')
+      '<div class="acc">' + (i.disponible === 0 ? '<button class="alt" disabled style="width:100%">Agotado</button>' : '<button class="ok" style="width:100%" data-add="' + Core.esc(i.clave) + '">' + IC('mas') + 'Agregar</button>') +
+      '<a class="btn alt" href="../apps/mensajes/?con=' + encodeURIComponent(t.id) + '&txt=' + encodeURIComponent('Hola, me interesa: ' + i.nombre) + '">' + IC('chat') + 'Preguntar</a>' + '</div></div>').join('')
       : '<p class="empty" style="grid-column:1/-1">' + (items.length ? 'Sin resultados' : 'La tienda aún no publica productos.') + '</p>';
   }
   $('buscar').oninput = pintar;
@@ -218,7 +222,7 @@
     $('ofertas').innerHTML = ofertas.length ? ofertas.map((o) => '<article class="oferta">' + (/^(https:|data:image\/)/.test(o.imagen || '') ? '<img src="' + Core.esc(o.imagen) + '" alt="" loading="lazy">' : '') +
       '<div class="txt"><b>' + Core.esc(o.titulo) + '</b>' + (o.precio ? '<div style="font-size:20px;font-weight:800">' + Core.esc(Core.precioTxt(o.precio)) + '</div>' : '') +
       (o.detalle ? '<p class="muted" style="white-space:pre-line">' + Core.esc(o.detalle) + '</p>' : '') +
-      (o.precio_num != null ? '<button class="ok small" data-pub="' + o.id + '">🛒 Agregar</button>' : '') + '</div></article>').join('') : '<p class="empty">Sin ofertas por ahora.</p>';
+      (o.precio_num != null ? '<button class="ok small" data-pub="' + o.id + '">' + IC('carro') + 'Agregar</button>' : '') + '</div></article>').join('') : '<p class="empty">Sin ofertas por ahora.</p>';
   }
 
   /* ---------- Pestañas ---------- */
@@ -248,11 +252,11 @@
     mem.set('carro', carro);
     const n = carro.reduce((s, l) => s + l.cant, 0);
     $('barra').classList.toggle('hidden', !n || !$('v-pedido').classList.contains('hidden'));
-    $('barTxt').textContent = '🛒 Ver pedido (' + n + ')'; $('barTotal').textContent = precio(total());
+    $('barTxt').innerHTML = IC('carro') + 'Ver pedido (' + n + ')'; $('barTotal').textContent = precio(total());
     carroFlotante((!$('v-pedido').classList.contains('hidden')) ? 0 : n, precio(total()));  // G146 🛒 flotante del núcleo (la barra vieja quedaba bajo el menú)
     $('lineas').innerHTML = lineas().map(({ l, i }, k) => '<div class="linea"><div class="grow"><b>' + Core.esc(i.nombre) + (l.opcion ? ' (' + Core.esc(l.opcion) + ')' : '') +
       '</b><div class="muted">' + precio(i.precio) + ' c/u</div></div><div class="qty"><button class="alt" data-k="' + k + '" data-d="-1" aria-label="Quitar uno">−</button><b>' + l.cant +
-      '</b><button class="alt" data-k="' + k + '" data-d="1" aria-label="Agregar uno">+</button></div></div>').join('') || '<p class="muted">Agrega productos con ➕.</p>';
+      '</b><button class="alt" data-k="' + k + '" data-d="1" aria-label="Agregar uno">+</button></div></div>').join('') || '<p class="muted">Agrega productos con ' + IC('mas', 'en') + '.</p>';
     $('total').textContent = precio(total());
     pintarCobro();
   }
@@ -346,7 +350,7 @@
       const r = await Cuenta.rpc('subscribe_negocio', { p_negocio: t.id, p_nombre: $('sNom').value.trim(), p_email: email || null,
         p_endpoint: sub ? sub.endpoint : null, p_p256dh: sub ? sub.keys.p256dh : null, p_auth: sub ? sub.keys.auth : null });
       if (!r.ok) throw new Error(r.error);
-      $('cAvisos').innerHTML = '<h2>✅ ¡Listo!</h2><p class="muted" style="margin:0">' + (sub ? 'Te avisaremos con una notificación' : 'Te escribiremos') +
+      $('cAvisos').innerHTML = '<h2>' + IC('ok', 'verde') + '¡Listo!</h2><p class="muted" style="margin:0">' + (sub ? 'Te avisaremos con una notificación' : 'Te escribiremos') +
         (sub && email ? ' y por correo' : '') + ' cuando haya ofertas de ' + Core.esc(t.empresa) + '.</p>';
     } catch (err) { Core.toast(err.message); } finally { const b = $('bAvisos'); if (b) b.disabled = false; }
   };
@@ -369,7 +373,6 @@
   pintarCarro();
 })();
 </script>
-<script src="../shared/iconos.js"></script>
 <script src="../shared/instalar.js"></script>
 <script src="../shared/barra.js"></script>
 <script src="../shared/auto.js"></script>

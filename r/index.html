@@ -15,6 +15,7 @@
 <script src="../shared/seguro.js"></script>
 <script src="../shared/carga.js"></script>
 <script src="../shared/humano.js"></script>
+<script src="../shared/iconos.js"></script><!-- QA 1.5: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../shared/core.js"></script>
 <style>
   body { padding-bottom: 40px; }
@@ -33,25 +34,25 @@
   <div class="card hidden" id="noExiste"><h2>Pedido no encontrado</h2><p class="muted">Revisa el enlace que te quedó al pedir.</p></div>
   <div id="ped" class="hidden">
     <div class="card"><div class="grande" id="estado"></div><p class="muted" id="estadoTxt" style="margin:4px 0 0"></p></div>
-    <div class="card hidden" id="cPagar"><h2 id="pagarT">💳 Paga y sube tu comprobante</h2>
+    <div class="card hidden" id="cPagar"><h2 id="pagarT"><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>Paga y sube tu comprobante</h2>
       <p class="aviso hidden" id="rechazo"></p>
       <span class="muted">Monto a pagar</span>
-      <div class="montoPagar"><b id="monto"></b><button class="small alt" id="bCopiarMonto" type="button">📋 Copiar monto</button></div>
+      <div class="montoPagar"><b id="monto"></b><button class="small alt" id="bCopiarMonto" type="button"><span class="ic-e"><svg><use href="#ic-portapapeles"/></svg></span>Copiar monto</button></div>
       <p class="muted" style="margin-top:0">Tu pedido y su stock quedan apartados por:</p><div class="reloj" id="reloj"></div>
-      <div class="btns hidden" id="rowMp" style="flex-wrap:wrap"><button class="ok" id="bMp" data-medio="mp" type="button" style="flex:1 1 140px">⚡ Pagar con Mercado Pago</button><button class="ok hidden" id="bFlow" data-medio="flow" type="button" style="flex:1 1 140px">💳 Pagar con Webpay</button></div>
-      <div class="btns"><a class="btn ok" id="bPagar" target="_blank" rel="noopener" style="flex:1">💳 Pagar</a></div>
-      <div class="btns" id="rowComp"><label class="btn" for="fComp" style="flex:1">📷 Subir foto del comprobante</label><input type="file" accept="image/*" id="fComp" class="hidden"></div>
+      <div class="btns hidden" id="rowMp" style="flex-wrap:wrap"><button class="ok" id="bMp" data-medio="mp" type="button" style="flex:1 1 140px"><span class="ic-e"><svg><use href="#ic-rayo"/></svg></span>Pagar con Mercado Pago</button><button class="ok hidden" id="bFlow" data-medio="flow" type="button" style="flex:1 1 140px"><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>Pagar con Webpay</button></div>
+      <div class="btns"><a class="btn ok" id="bPagar" target="_blank" rel="noopener" style="flex:1"><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>Pagar</a></div>
+      <div class="btns" id="rowComp"><label class="btn" for="fComp" style="flex:1"><span class="ic-e"><svg><use href="#ic-camara"/></svg></span>Subir foto del comprobante</label><input type="file" accept="image/*" id="fComp" class="hidden"></div>
     </div>
     <div class="card hidden" id="cEnlace"></div>
-    <div class="card hidden" id="cAcceso"><h2>🔑 Tu acceso</h2><div id="accesos"></div></div>
-    <div class="card hidden" id="cDatos"><h2>🏦 Datos de la tienda</h2><pre id="datos"></pre><button type="button" class="small alt" id="bCopDatos" data-cfx-copiar="">📋 Copiar todo</button></div>
-    <div class="card"><h2>🧾 Detalle</h2><pre id="detalle"></pre><div class="row" style="justify-content:space-between" ><b>Total</b><b id="total"></b></div><p class="muted hidden" id="boleta" style="margin:8px 0 0"></p></div>
-    <div class="card hidden" id="cEnvio"><h2>🚚 Tu envío</h2><div id="envio"></div></div>
-    <div class="card hidden" id="cCorreo"><h2>✉️ Avisos por correo</h2><p class="muted" style="margin-top:0">Te mandamos el estado de tu pedido y el código de seguimiento.</p>
+    <div class="card hidden" id="cAcceso"><h2><span class="ic-e"><svg><use href="#ic-llave"/></svg></span>Tu acceso</h2><div id="accesos"></div></div>
+    <div class="card hidden" id="cDatos"><h2><span class="ic-e"><svg><use href="#ic-banco"/></svg></span>Datos de la tienda</h2><pre id="datos"></pre><button type="button" class="small alt" id="bCopDatos" data-cfx-copiar=""><span class="ic-e"><svg><use href="#ic-portapapeles"/></svg></span>Copiar todo</button></div>
+    <div class="card"><h2><span class="ic-e"><svg><use href="#ic-recibo"/></svg></span>Detalle</h2><pre id="detalle"></pre><div class="row" style="justify-content:space-between" ><b>Total</b><b id="total"></b></div><p class="muted hidden" id="boleta" style="margin:8px 0 0"></p></div>
+    <div class="card hidden" id="cEnvio"><h2><span class="ic-e"><svg><use href="#ic-camion"/></svg></span>Tu envío</h2><div id="envio"></div></div>
+    <div class="card hidden" id="cCorreo"><h2><span class="ic-e"><svg><use href="#ic-correo"/></svg></span>Avisos por correo</h2><p class="muted" style="margin-top:0">Te mandamos el estado de tu pedido y el código de seguimiento.</p>
       <div class="row" style="gap:6px"><input id="rMail" type="email" maxlength="120" autocomplete="email" placeholder="tu@correo.cl" style="flex:1;min-width:0"><button class="small" id="bMail" style="flex:none">Guardar</button></div></div>
-    <div class="card hidden" id="cChat"><h2>💬 Chat del pedido</h2><p class="muted" style="margin:0 0 8px">Escríbele a la tienda desde tu cuenta, dentro del pedido.</p><a class="btn alt" href="../apps/catalogo/?v=pedidos">Abrir mis pedidos</a></div>
-    <div class="card hidden" id="cCalif"><h2>⭐ ¿Cómo te fue?</h2><span class="califica" id="calif"></span></div>
-    <div class="btns"><a class="btn alt" id="bWsp" target="_blank" rel="noopener">💬 WhatsApp de la tienda</a><a class="btn alt" id="bTienda">🛍️ Volver a la tienda</a>
+    <div class="card hidden" id="cChat"><h2><span class="ic-e"><svg><use href="#ic-chat"/></svg></span>Chat del pedido</h2><p class="muted" style="margin:0 0 8px">Escríbele a la tienda desde tu cuenta, dentro del pedido.</p><a class="btn alt" href="../apps/catalogo/?v=pedidos">Abrir mis pedidos</a></div>
+    <div class="card hidden" id="cCalif"><h2><span class="ic-e oro"><svg><use href="#ic-estrella"/></svg></span>¿Cómo te fue?</h2><span class="califica" id="calif"></span></div>
+    <div class="btns"><a class="btn alt" id="bWsp" target="_blank" rel="noopener"><span class="ic-e"><svg><use href="#ic-chat"/></svg></span>WhatsApp de la tienda</a><a class="btn alt" id="bTienda"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Volver a la tienda</a>
       <button class="danger hidden" id="bCancelar">Cancelar pedido</button></div>
     <p class="muted" style="font-size:13px" id="guarda">Guarda este enlace para ver tu pedido cuando quieras.</p>
   </div>
@@ -64,6 +65,13 @@
   const $ = (id) => document.getElementById(id);
   Core.registerSW('../');
   Core.marca();
+  // QA 1.5 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast), mensaje de WhatsApp y el detalle del pedido (<pre>, se lee como comprobante) siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
+  // Estados que vienen como texto con emoji (E y núcleo CFX_COBRO.estado, hasta QA 1.7) → ícono escrito + texto escapado.
+  const COLOR = { ok: 'verde', no: 'rojo', alerta: 'ambar', estrella: 'oro' };
+  const icTx = (s) => { s = String(s || ''); const m = /^\s*(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}️?)*)️?\s*/u.exec(s), n = m && CodeFixIconos.deEmoji(m[1]);
+    return n ? IC(n, COLOR[n]) + Core.esc(s.slice(m[0].length)) : Core.esc(s); };
   const tk = new URLSearchParams(location.search).get('t') || '';
   const precio = (n) => '$' + Math.round(Number(n)).toLocaleString('es-CL');
   const E = { pagando: ['⏳ Esperando tu pago', 'Paga con el link y sube la foto del comprobante antes de que se acabe el tiempo.'],
@@ -88,7 +96,7 @@
       Cuenta.marcaLista.then((m) => { if (Cuenta.esLogo(m.logo)) { $('lg').textContent = ''; $('lg').style.background = '#fff url("' + m.logo + '") center / cover no-repeat'; } });
     }
     const ce = window.CFX_COBRO ? CFX_COBRO.estado(p) : null;  // G128 estados claros (núcleo)
-    $('estado').textContent = ce ? ce.e : (E[p.estado] || [p.estado])[0];
+    $('estado').innerHTML = icTx(ce ? ce.e : (E[p.estado] || [p.estado])[0]);
     $('estadoTxt').textContent = (p.motivo && p.estado !== 'pagando' ? p.motivo + ' · ' : '') + (ce ? ce.t : (E[p.estado] || [])[1] || '') +
       (p.devolucion === 'pendiente' ? ' La tienda te devolverá el pago.' : p.devolucion === 'hecha' ? ' Pago devuelto.' : '');
     $('detalle').textContent = p.lineas.map((l) => l.cant + ' × ' + l.nombre + ' — ' + precio(l.subtotal)).join('\n') + '\n' +
@@ -101,8 +109,8 @@
     // G160: con clave de un solo uso → CFX_TIPO.acceso (canjea en el servidor, amarrada al token de este pedido o a la cuenta).
     if (window.CFX_TIPO) CFX_TIPO.rpc = (f, a) => Cuenta.rpc(f, a);
     $('accesos').innerHTML = (p.accesos || []).map((a) => a.clave && window.CFX_TIPO ? CFX_TIPO.acceso(a, tk) : '<p style="margin:0 0 8px"><b>' + Core.esc(a.nombre) + '</b></p><pre>' + Core.esc(a.acceso) + '</pre>' +
-      (/^https:\/\/\S+$/.test(a.acceso) ? '<a class="btn ok" target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(a.acceso)) + '">🔑 Abrir</a> ' : '') +
-      '<button type="button" class="small alt" data-cfx-copiar="' + Core.esc(a.acceso) + '">📋 Copiar</button>').join('<hr>');
+      (/^https:\/\/\S+$/.test(a.acceso) ? '<a class="btn ok" target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(a.acceso)) + '">' + IC('llave') + 'Abrir</a> ' : '') +
+      '<button type="button" class="small alt" data-cfx-copiar="' + Core.esc(a.acceso) + '">' + IC('portapapeles') + 'Copiar</button>').join('<hr>');
     // 🔗 Sin cuenta: guarda el enlace (📋 / 📲) · Con cuenta: el chat del pedido está en su app.
     const cerrado = ['entregado', 'cancelado', 'rechazado', 'expirado'].includes(p.estado);
     $('cEnlace').classList.toggle('hidden', p.con_cuenta || cerrado || !window.CFX_COBRO);
@@ -113,30 +121,30 @@
     const ev = p.envio;
     $('cEnvio').classList.toggle('hidden', !(ev && (ev.codigo || ev.link)));
     if (ev && (ev.codigo || ev.link)) $('envio').innerHTML = '<p style="margin:0 0 8px"><b>' + Core.esc(ev.nombre) + '</b>' + (ev.codigo ? ' · código <b>' + Core.esc(ev.codigo) + '</b>' : '') + '</p>' +
-      '<div class="btns">' + (ev.link ? '<a class="btn ok" target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(ev.link)) + '">📍 Seguir mi envío</a>' : '') +
-      (ev.codigo ? '<button type="button" class="alt" data-copiar="' + Core.esc(ev.codigo) + '">📋 Copiar código</button>' : '') + '</div>';
+      '<div class="btns">' + (ev.link ? '<a class="btn ok" target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(ev.link)) + '">' + IC('pin') + 'Seguir mi envío</a>' : '') +
+      (ev.codigo ? '<button type="button" class="alt" data-copiar="' + Core.esc(ev.codigo) + '">' + IC('portapapeles') + 'Copiar código</button>' : '') + '</div>';
     $('cCorreo').classList.toggle('hidden', !!p.con_correo || ['entregado', 'cancelado', 'rechazado', 'expirado'].includes(p.estado));
     $('total').textContent = precio(p.total);
     // 🧾 Boleta electrónica que entregó la tienda.
     const bo = p.boleta;
     $('boleta').classList.toggle('hidden', !(bo && bo.folio));
-    if (bo && bo.folio) $('boleta').innerHTML = '🧾 ' + (bo.tipo === 33 ? 'Factura' : 'Boleta') + ' electrónica N° <b>' + Core.esc(bo.folio) + '</b>' + (bo.razon ? ' · ' + Core.esc(bo.razon) + ' (' + Core.esc(bo.rut || '') + ')' : '') +
+    if (bo && bo.folio) $('boleta').innerHTML = IC('recibo') + (bo.tipo === 33 ? 'Factura' : 'Boleta') + ' electrónica N° <b>' + Core.esc(bo.folio) + '</b>' + (bo.razon ? ' · ' + Core.esc(bo.razon) + ' (' + Core.esc(bo.rut || '') + ')' : '') +
       (bo.url ? ' · <a target="_blank" rel="noopener" href="' + Core.esc(CFX_URL(bo.url)) + '">Ver boleta</a>' : '');
     $('cPagar').classList.toggle('hidden', p.estado !== 'pagando');
     $('monto').textContent = precio(p.a_pagar != null ? p.a_pagar : p.total);
     // Comprobante rechazado: el pedido sigue apartado y se puede subir otro.
     $('rechazo').classList.toggle('hidden', !(p.estado === 'pagando' && p.motivo));
-    $('rechazo').innerHTML = '❌ <b>La tienda rechazó tu comprobante</b>: ' + Core.esc(p.motivo || '') + '. Revisa el pago y sube otro.';
+    $('rechazo').innerHTML = IC('no', 'rojo') + '<b>La tienda rechazó tu comprobante</b>: ' + Core.esc(p.motivo || '') + '. Revisa el pago y sube otro.';
     // ⚡ Mercado Pago automático: paga ahí y el pedido se aprueba solo (sin comprobante si la tienda no tiene otro link).
     const mp = !!(p.link && p.link.mp), soloMp = mp && !p.link.url;
     $('rowMp').classList.toggle('hidden', !mp);
     const md = (p.link && p.link.medios) || { mp: true };  // G107 ⚡ MP / 💳 Webpay (Flow)
     $('bMp').classList.toggle('hidden', !md.mp); $('bFlow').classList.toggle('hidden', !md.flow);
     $('rowComp').classList.toggle('hidden', soloMp);
-    $('pagarT').textContent = (p.cobro === 'abono' ? '💵 Paga tu abono' : '💳 Paga tu pedido') + (soloMp ? '' : ' y sube tu comprobante');
+    $('pagarT').innerHTML = (p.cobro === 'abono' ? IC('billete') + 'Paga tu abono' : IC('tarjeta') + 'Paga tu pedido') + (soloMp ? '' : ' y sube tu comprobante');
     if (p.estado === 'pagando' && mp) $('estadoTxt').textContent = soloMp ? 'Paga en línea antes de que se acabe el tiempo: el pedido se confirma solo.' : 'Paga en línea (se confirma solo) o con el link y sube la foto del comprobante.';
     $('bPagar').classList.toggle('hidden', !(p.link && p.link.url));
-    if (p.link && p.link.url) { $('bPagar').href = CFX_URL(p.link.url); $('bPagar').textContent = '💳 Pagar ' + precio(p.a_pagar != null ? p.a_pagar : p.total) + (p.link.titulo ? ' · ' + p.link.titulo : ''); }
+    if (p.link && p.link.url) { $('bPagar').href = CFX_URL(p.link.url); $('bPagar').innerHTML = IC('tarjeta') + 'Pagar ' + precio(p.a_pagar != null ? p.a_pagar : p.total) + (p.link.titulo ? ' · ' + Core.esc(p.link.titulo) : ''); }
     $('cDatos').classList.toggle('hidden', !t.datos_pago || !['pagando', 'recibido'].includes(p.estado));
     $('datos').textContent = t.datos_pago || '';
     $('bCopDatos').setAttribute('data-cfx-copiar', t.datos_pago || '');  // G117 b (núcleo vitrina.js)
@@ -146,7 +154,7 @@
     $('bTienda').href = '../t/?s=' + encodeURIComponent(t.slug);
     $('bCancelar').classList.toggle('hidden', !['pagando', 'en_revision', 'recibido', 'preparando'].includes(p.estado) || !!(p.accesos && p.accesos.length));
     $('cCalif').classList.toggle('hidden', p.estado !== 'entregado' || p.calificado);
-    $('calif').innerHTML = [1, 2, 3, 4, 5].map((n) => '<button type="button" data-n="' + n + '" aria-label="' + n + ' estrellas">★</button>').join('');
+    $('calif').innerHTML = [1, 2, 3, 4, 5].map((n) => '<button type="button" data-n="' + n + '" aria-label="' + n + ' estrellas">' + IC('estrellaLlena', 'solo') + '</button>').join('');
     clearInterval(timer);
     if (p.estado === 'pagando') {
       const tic = () => { const s = Math.max(0, Math.round((new Date(p.retenido_hasta) - Date.now()) / 1000)); $('reloj').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (!s) cargar(); };
@@ -189,7 +197,7 @@
     } catch (err) { Core.toast(err.message); }
   };
   $('calif').onclick = async (e) => {
-    const n = e.target.dataset.n; if (!n) return;
+    const b = e.target.closest('[data-n]'), n = b && b.dataset.n; if (!n) return;
     try { const r = await Cuenta.rpc('cfx_calificar', { p_ref: tk, p_estrellas: +n }); if (!r.ok) throw new Error(r.error); Core.toast('⭐ ¡Gracias!'); cargar(); }
     catch (err) { Core.toast(err.message); }
   };
@@ -208,7 +216,6 @@
   setInterval(() => { if (!document.hidden && p && (p.link && p.link.mp && p.estado === 'pagando' || ['en_revision', 'recibido', 'preparando', 'listo', 'en_camino'].includes(p.estado))) cargar(); }, 30000);
 })();
 </script>
-<script src="../shared/iconos.js"></script>
 <script src="../shared/instalar.js"></script>
 <script src="../shared/barra.js"></script>
 <script src="../shared/auto.js"></script>
