@@ -25,7 +25,7 @@
   .ped pre { white-space: pre-wrap; font: inherit; font-size: 14px; margin: 8px 0; }
   .ped .total { font-size: 20px; font-weight: 800; }
   .ped .acc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .ped .acc > * { flex: 1 1 120px; }
+  .ped .acc > * { flex: 1 1 120px; white-space: nowrap; }  /* 0.4: todos de una línea → mismo alto */
   .est-recibido { background: color-mix(in srgb, #3b82f6 16%, transparent); color: #2563eb; border-color: transparent; }
   .est-preparando, .est-listo, .est-en_camino { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #d97706; border-color: transparent; }
   .est-entregado { background: color-mix(in srgb, #10b981 16%, transparent); color: #059669; border-color: transparent; }
@@ -275,7 +275,7 @@
           : p.boleta && p.boleta.error && PAGADO.includes(p.estado) ? '<div class="aviso">🧾 ' + (p.boleta.factura ? 'Factura' : 'Boleta') + ' no emitida: ' + Core.esc(p.boleta.error) + '</div>' : '') +
         '<div data-img="' + p.id + '"></div>' +
         '<div class="acc">' +
-        (COMPRADO.includes(p.estado) ? '<button class="alt small" data-recibo="' + p.id + '">🧾 Detalle de compra</button>' : '') +
+        (COMPRADO.includes(p.estado) ? '<button class="alt small" data-recibo="' + p.id + '" title="Detalle de compra">🧾 Detalle</button>' : '') +
         (p.tiene_comprobante ? '<button class="alt small" data-comp="' + p.id + '">📷 Foto del pago</button>' : '') +
         (p.estado === 'en_revision' ? '<button class="ok small" data-rev="' + p.id + '" data-si="1">✅ Aprobar pago</button><button class="danger small" data-rev="' + p.id + '" data-si="0">Rechazar</button>' : '') +
         sig.map((e) => '<button class="ok small" data-id="' + p.id + '" data-e="' + e + '">' + btnE(e, p) + '</button>').join('') +
@@ -288,7 +288,7 @@
           : p.entrega === 'despacho' && Cuenta.puede('courier') && ['recibido', 'preparando', 'listo'].includes(p.estado) ? '<button class="small alt" data-etq="' + p.id + '">🏷️ Etiqueta Chilexpress</button>' : '') +
         // G160 🔑 claves de un solo uso: a quién se entregó cada una y 🔄 reponer.
         ((p.lineas || []).some((x) => x.tipo === 'digital') && yo.role !== 'equipo' ? '<button class="small alt" data-claves="' + p.id + '">🔑 Claves</button>' : '') +
-        (p.cliente_id ? '<button class="small alt" data-hilo="' + p.id + '">💬 Chat del pedido' + (hilos['pedido:' + p.id] ? ' (' + hilos['pedido:' + p.id] + ')' : '') + '</button>' : '') +
+        (p.cliente_id ? '<button class="small alt" data-hilo="' + p.id + '" title="Chat del pedido">💬 Chat' + (hilos['pedido:' + p.id] ? ' (' + hilos['pedido:' + p.id] + ')' : '') + '</button>' : '') +
         (tel && p.invitado && p.token && window.CFX_COBRO ? '<a class="btn small alt" target="_blank" rel="noopener" href="' + Core.esc(CFX_COBRO.wa(tel, 'Hola ' + (p.cliente || '') + ' 👋 Este es el enlace de tu pedido en ' + ((yo.role === 'equipo' ? yo.negocio : yo.empresa) || 'la tienda') +
           ': ahí ves el estado' + (p.estado === 'pagando' ? ', pagas y subes el comprobante' : '') + '.\n' + Core.rootUrl() + 'r/?t=' + p.token)) + '">📲 Enviar enlace al cliente</a>' : '') +
         // G139 📲 Avisar el estado por WhatsApp (además del 🔔 que ya le llega al cliente con cuenta).

@@ -1,6 +1,6 @@
 {
-  "version": "7.21",
+  "version": "7.22",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🏠 Inicio: las tarjetas de números quedan parejas (2 columnas en celular, 3 en tablet y PC) y el número siempre a la misma altura."
+  "notas": "📦 Pedidos: los botones de cada pedido quedan del mismo alto, en una sola línea y con textos cortos."
 }
