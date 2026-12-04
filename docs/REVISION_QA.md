@@ -91,57 +91,90 @@ Ojo: `shared/core.js` (solo Despega) tiene otro juego `CFX.ico()` / `data-ico` c
 - [x] **1.7 Archivos del núcleo** (`shared/*` desde `SaaS/nucleo`: modulos, pagos, extras, estudio, vitrina, recurrente, ui, cuenta…; afecta a las 6 apps).
   ✅ Hecho (núcleo 3.81, Despega 7.39): cada archivo del núcleo define `IC(emoji, nombre, clases)` (= `CodeFixIconos.ic` o el emoji si iconos.js aún no cargó) y cientos de emojis pasan a íconos escritos con el nombre/color del mapa M (modulos, pagos, extras, cuenta, core, estudio, est-links, vitrina, recurrente, ui, respaldo, qr, tienda, despacho, equipos, ingreso, tap, boleta, limpiar, auto, verificar, premium); ✕ → `cerrar`, ✓ → `check`. Nuevo `CodeFixIconos.txt(s)`: textos que llegan como dato con emoji (producto/estado de pagos, regla, chips, objetivos de Estudio) se escapan y se dibujan con íconos. La demo de módulos se arma al abrirla (`DEMO()`), ya con iconos.js cargado. Quedan como emoji (dato o se envía tal cual): toasts y `avisar`, WhatsApp/correo, comprobante, tabla de estados `CFX_COBRO.estado`/E, RUBROS de core, ESTADOS de ingreso, ICONOS de cuenta, comentarios CSS y ayuda.js. Pedido extra: el ingreso y la cabecera de las 6 apps muestran el ícono nuevo de la app (`icons/icon-192.png`) cuando el negocio no subió logo (con logo, su logo); la franja "¿Conoces las otras apps?" de ayuda.js muestra el ícono real de cada app (letra si no carga). Barbería 3.90, BiciTaller 3.81, Estaciona 2.69, Billetera 1.21.153, CM 6.06 (solo se tocaron esos archivos, sin sincronizar todo el núcleo). celular.js 360/820/1440 claro/oscuro (copia local limitada a las páginas afectadas): informe antes = después (solo los 3 de Más ya conocidos), sin errores; capturas iguales salvo el ícono de cabecera/login, versión, puerto y el botón ↑.
 
-## Paso 1.8 · Buscar y filtrar en todas las apps (PROPUESTO 2026-12-04 · espera OK)
+## Paso 1.8 · Buscar y filtrar en todas las apps (APROBADO 2026-12-04 · HECHO 2026-12-04)
 Diagnóstico: `filtro.js` (G157) se carga en las 6 apps pero solo lo usa el CM (Mensajes: fallas y conversaciones). El resto tiene buscadores sueltos (un `<input>` que busca solo nombre/teléfono) y botones de filtro propios con estilos distintos.
 Error de ejemplo (CM → Fallas): el grupo Estado no trae `op`, así que solo ofrece los estados de lo cargado; y por defecto se cargan solo las abiertas (`cfx_fallas_lista` `p_estado 'abiertos'` = nuevo + revisando + listo): "Revisada" y "No es falla" nunca aparecen y "Revisando" se mezcla con lo que espera tu revisión.
 Reglas para todas: barra arriba de la lista · cada grupo con TODAS sus categorías y nombre legible (fijas, + "auto" si llega algo nuevo) · fecha y orden cuando sirven · contador "N de M" · recuerda lo elegido (`clave`) · vacío claro · la barra sale solo si la lista tiene 6 o más elementos (o hay filtros activos). Las colas de trabajo que ya existen ("Por revisar / Activos / Esperando pago / Historial") **se quedan** como pestañas: son la bandeja del día; la barra filtra dentro y, si eliges un estado que no está en esa bandeja, trae los datos que faltan.
 No llevan barra (cortas o visuales): Inicio y sus tarjetas, menús Más, Agenda/calendario (Barbería, BiciTaller), "Más vendidos", "Por medio de pago", resumen de la semana, lista negra, Equipo (≤ 3), vitrina pública y catálogo (su buscador es el Paso 9-B), keys y campañas de anuncios del CM.
 
-- [ ] **1.8.1 Núcleo `filtro.js`** (núcleo 3.82; sin romper G157): a) `op` fijas + `auto: true` (suma lo que traigan los elementos y no esté en la lista); un grupo con `op` fijas se muestra aunque lo cargado tenga una sola categoría. b) opción que agrupa varias: `['porrevisar', 'Por revisar', ['nuevo', 'listo']]` (sirve en pantalla y datos). c) `alElegir(k, v, estado)` → la app puede traer más datos (promesa) y la barra muestra "Cargando…" y vuelve a filtrar. d) `inicial` (lo elegido por defecto si no hay nada recordado). e) `fecha: 'futuro'` → Hoy · Mañana · 7 días · Este mes hacia adelante (horas, reservas, cuotas). f) `ordenes` extra: `[['monto', 'Mayor monto']]` (orden por `data-cfx-monto`; en datos `acc.monto`). g) `min: 6` (oculta la barra si hay menos y nada elegido). h) `refrescar()` no vuelve a dibujar el campo de texto (hoy, si la lista se recarga cada 20 s mientras escribes, pierde el foco). Se copia con `sincronizar.py` (solo `filtro.js`) a las 6 apps; `pruebas/g157.js` debe seguir OK.
+- [x] **1.8.1 Núcleo `filtro.js`** (núcleo 3.82; sin romper G157): a) `op` fijas + `auto: true` (suma lo que traigan los elementos y no esté en la lista); un grupo con `op` fijas se muestra aunque lo cargado tenga una sola categoría. b) opción que agrupa varias: `['porrevisar', 'Por revisar', ['nuevo', 'listo']]` (sirve en pantalla y datos). c) `alElegir(k, v, estado)` → la app puede traer más datos (promesa) y la barra muestra "Cargando…" y vuelve a filtrar. d) `inicial` (lo elegido por defecto si no hay nada recordado). e) `fecha: 'futuro'` → Hoy · Mañana · 7 días · Este mes hacia adelante (horas, reservas, cuotas). f) `ordenes` extra: `[['monto', 'Mayor monto']]` (orden por `data-cfx-monto`; en datos `acc.monto`). g) `min: 6` (oculta la barra si hay menos y nada elegido). h) `refrescar()` no vuelve a dibujar el campo de texto (hoy, si la lista se recarga cada 20 s mientras escribes, pierde el foco). Se copia con `sincronizar.py` (solo `filtro.js`) a las 6 apps; `pruebas/g157.js` debe seguir OK.
+  ✔ filtro.js con op fijas + auto, opciones que agrupan, alElegir con "Cargando…", inicial, fecha futuro, ordenes extra (y asc), min 6 y refrescar sin perder el foco; copiado a las 6 apps (núcleo 3.82); g157.js OK.
 
 **CM (SaaS 6.07)**
-- [ ] **1.8.2 Mensajes → 🐞 Fallas** (`admin/mensajes.js`, pantalla): Estado = Todas · **Por revisar** (Nuevo + Lista para revisar, por defecto) · Nuevo · Revisando · Lista para revisar · Revisada · No es falla (op fijas de `EST`). Elegir Revisada / No es falla / Todas → `alElegir` carga `p_estado 'todos'` (sin tocar el SQL). Sale el botón "Ver también las respondidas" (lo reemplaza el filtro). App = las 6 apps de `M().APPS` (fijas, no solo las que trajeron fallas). Fecha + orden.
-- [ ] **1.8.3 Mensajes → 💬 Conversaciones** (mismo archivo): App fija (las 6) + Sin leer / Leídas; fecha y orden (igual que hoy, ya funciona).
-- [ ] **1.8.4 Paneles de cada app** (`admin/panel-despega.js`, `panel-barberia.js`, `panel-bicitaller.js`, `panel-estaciona.js`, `panel-billetera.js`; pantalla): el buscador + botones propios de negocios/talleres/barberías/lugares/usuarios pasan a la barra: Plan (Premium/Pro · Gratis · En prueba · Por vencer) · Actividad (Activos · Inactivos · Suspendidos · Sin equipo/solos) · Verificación (Estaciona) · Taller/Barbería del cliente (listas de clientes) · Comuna (lugares de Estaciona) · fecha de registro · orden. Denuncias de Estaciona: Estado = Abierta · Resuelta · Descartada.
-- [ ] **1.8.5 Control → Negocios/Clientes** (`admin/control.js`, datos: busca en el servidor con `p_q`): la barra reemplaza el campo + "Negocios/Clientes" (Rol como grupo; elegirlo vuelve a pedir `cfx_negocios`), + Plan y orden A–Z/recientes sobre lo que llega.
+- [x] **1.8.2 Mensajes → 🐞 Fallas** (`admin/mensajes.js`, pantalla): Estado = Todas · **Por revisar** (Nuevo + Lista para revisar, por defecto) · Nuevo · Revisando · Lista para revisar · Revisada · No es falla (op fijas de `EST`). Elegir Revisada / No es falla / Todas → `alElegir` carga `p_estado 'todos'` (sin tocar el SQL). Sale el botón "Ver también las respondidas" (lo reemplaza el filtro). App = las 6 apps de `M().APPS` (fijas, no solo las que trajeron fallas). Fecha + orden.
+  ✔ Fallas: Estado con los 6 + Por revisar (Nuevo + Lista para revisar) por defecto; Revisada/No es falla/Todas cargan el resto; App con las 6; sin el botón "Ver también las respondidas".
+- [x] **1.8.3 Mensajes → 💬 Conversaciones** (mismo archivo): App fija (las 6) + Sin leer / Leídas; fecha y orden (igual que hoy, ya funciona).
+  ✔ Conversaciones: App fija (las 6) + Sin leer/Leídas, fecha y orden.
+- [x] **1.8.4 Paneles de cada app** (`admin/panel-despega.js`, `panel-barberia.js`, `panel-bicitaller.js`, `panel-estaciona.js`, `panel-billetera.js`; pantalla): el buscador + botones propios de negocios/talleres/barberías/lugares/usuarios pasan a la barra: Plan (Premium/Pro · Gratis · En prueba · Por vencer) · Actividad (Activos · Inactivos · Suspendidos · Sin equipo/solos) · Verificación (Estaciona) · Taller/Barbería del cliente (listas de clientes) · Comuna (lugares de Estaciona) · fecha de registro · orden. Denuncias de Estaciona: Estado = Abierta · Resuelta · Descartada.
+  ✔ Los 5 paneles pasan a la barra (Plan, Actividad, Cuenta, Origen, Cobro, Comuna, Barbería/Taller/Negocio del cliente, Denuncias Abierta/Resuelta/Descartada), fecha y orden.
+- [x] **1.8.5 Control → Negocios/Clientes** (`admin/control.js`, datos: busca en el servidor con `p_q`): la barra reemplaza el campo + "Negocios/Clientes" (Rol como grupo; elegirlo vuelve a pedir `cfx_negocios`), + Plan y orden A–Z/recientes sobre lo que llega.
+  ✔ Control → Negocios/Clientes: texto y Tipo al servidor (p_q, p_rol); Plan, Cuenta, fecha y orden sobre lo que llega.
 
 **Despega (7.40)**
-- [ ] **1.8.6 Pedidos → lista** (`apps/pedidos`, pantalla): reemplaza "Buscar por nombre o WhatsApp" (busca también producto, n° de pedido, cupón, dirección, seguimiento). Estado = los 10 de `ESTADOS` (si no está en la bandeja actual, `alElegir` pasa a Historial/`p_estado` de ese estado) · Entrega (Retiro · Despacho · Servicio · Digital) · Cómo pagó (todos los medios: transferencia, Mercado Pago, Webpay, paga al retirar, abono) · Cliente (Premium · Sin cuenta) · fecha · orden (+ Mayor monto).
-- [ ] **1.8.7 Pedidos → Cupones** (pantalla, min 6): Estado (Vigente · Vencido · Sin fecha) · orden A–Z / % mayor.
-- [ ] **1.8.8 Caja → Vender** (`apps/caja`): el buscador + botones de categoría de la grilla pasan a la barra (Categoría con TODAS las categorías, sin fecha ni orden) para que se vea igual que en las otras pantallas.
-- [ ] **1.8.9 Caja → Productos** (`#pq`, pantalla): Categoría (todas) · En catálogo (Publicado · No publicado) · Tipo (Físico · Digital · Servicio) · Stock (Agotado · Bajo · Con stock · Sin control) · Foto (Con · Sin) · orden A–Z / precio.
-- [ ] **1.8.10 Caja → Inventario** (pantalla, min 6): Stock (Agotado · Bajo · OK).
-- [ ] **1.8.11 Caja → Reporte → Detalle** (pantalla): Medio (Efectivo · Tarjeta · Transferencia · Gift card, de `MEDIOS`) · Boleta (Con folio SII · Sin) · buscar producto/folio · orden (+ Mayor monto). Sin fecha (ya está Día/7/30/Mes arriba).
-- [ ] **1.8.12 Caja → Finanzas → Gastos** (pantalla, min 6): buscar concepto · orden (+ Mayor monto). Sin fecha (es del mes).
-- [ ] **1.8.13 Mensajes** (`apps/mensajes`, pantalla): reemplaza "Buscar conversación…": Sin leer · Leídas · fecha · orden.
-- [ ] **1.8.14 Contactos** (`apps/contactos`, pantalla, min 6): Estado (Aceptado · Te pidió · Enviada) · A–Z.
-- [ ] **1.8.15 Diseños → Clientes** (`apps/fichas`, pantalla): reemplaza "Buscar…": Tipo (App · Solo WhatsApp) · Etiqueta (todas las etiquetas) · WhatsApp (Con · Sin) · A–Z. Campañas y suscriptores: min 6, Estado de la campaña.
+- [x] **1.8.6 Pedidos → lista** (`apps/pedidos`, pantalla): reemplaza "Buscar por nombre o WhatsApp" (busca también producto, n° de pedido, cupón, dirección, seguimiento). Estado = los 10 de `ESTADOS` (si no está en la bandeja actual, `alElegir` pasa a Historial/`p_estado` de ese estado) · Entrega (Retiro · Despacho · Servicio · Digital) · Cómo pagó (todos los medios: transferencia, Mercado Pago, Webpay, paga al retirar, abono) · Cliente (Premium · Sin cuenta) · fecha · orden (+ Mayor monto).
+  ✔ Pedidos: los 10 estados (fuera de la bandeja se abre la que lo tiene; tocar una bandeja suelta el estado ajeno), Entrega, Cómo paga, Cliente, fecha, orden + Mayor monto; busca n°, cupón, dirección, seguimiento y folio. Webpay no existe como medio en pedidos: no se ofrece.
+- [x] **1.8.7 Pedidos → Cupones** (pantalla, min 6): Estado (Vigente · Vencido · Sin fecha) · orden A–Z / % mayor.
+  ✔ Cupones: Vigente · Vencido · Sin vencimiento; orden Recientes, A–Z, Mayor descuento, Más usados.
+- [x] **1.8.8 Caja → Vender** (`apps/caja`): el buscador + botones de categoría de la grilla pasan a la barra (Categoría con TODAS las categorías, sin fecha ni orden) para que se vea igual que en las otras pantallas.
+  ✔ Vender: buscador + Categoría (todas) en la barra; los botones viejos de categoría se fueron; "Otro" sigue tomando el texto buscado.
+- [x] **1.8.9 Caja → Productos** (`#pq`, pantalla): Categoría (todas) · En catálogo (Publicado · No publicado) · Tipo (Físico · Digital · Servicio) · Stock (Agotado · Bajo · Con stock · Sin control) · Foto (Con · Sin) · orden A–Z / precio.
+  ✔ Productos: Categoría, En catálogo, Tipo (Producto · Servicio · Digital), Stock (Agotado · Bajo · Con stock · Sin control), Foto; orden por categoría, A–Z, precio mayor/menor.
+- [x] **1.8.10 Caja → Inventario** (pantalla, min 6): Stock (Agotado · Bajo · OK).
+  ✔ Inventario: Stock (Agotado · Bajo · Con stock), min 6; los totales de arriba no cambian al filtrar.
+- [x] **1.8.11 Caja → Reporte → Detalle** (pantalla): Medio (Efectivo · Tarjeta · Transferencia · Gift card, de `MEDIOS`) · Boleta (Con folio SII · Sin) · buscar producto/folio · orden (+ Mayor monto). Sin fecha (ya está Día/7/30/Mes arriba).
+  ✔ Reporte → Detalle: Medio (de MEDIOS + auto), Boleta SII, busca producto/folio, orden + Mayor monto.
+- [x] **1.8.12 Caja → Finanzas → Gastos** (pantalla, min 6): buscar concepto · orden (+ Mayor monto). Sin fecha (es del mes).
+  ✔ Gastos: buscar concepto, orden Recientes/Antiguos/Mayor monto/A–Z, min 6.
+- [x] **1.8.13 Mensajes** (`apps/mensajes`, pantalla): reemplaza "Buscar conversación…": Sin leer · Leídas · fecha · orden.
+  ✔ Mensajes: Sin leer · Leídas + Con (tipo de contacto), fecha y orden.
+- [x] **1.8.14 Contactos** (`apps/contactos`, pantalla, min 6): Estado (Aceptado · Te pidió · Enviada) · A–Z.
+  ✔ Contactos: la lista solo muestra aceptados (las solicitudes tienen su propia tarjeta), así que el grupo es Tienda (todas) + A–Z, min 6.
+- [x] **1.8.15 Diseños → Clientes** (`apps/fichas`, pantalla): reemplaza "Buscar…": Tipo (App · Solo WhatsApp) · Etiqueta (todas las etiquetas) · WhatsApp (Con · Sin) · A–Z. Campañas y suscriptores: min 6, Estado de la campaña.
+  ✔ Fichas: Clientes (Tipo, Etiqueta con todas, WhatsApp, A–Z); Campañas (Estado de 6, Para VIP/Todos, fecha) y Suscriptores (Notificaciones, Correo, fecha), min 6.
 
 **Barbería (3.91)**
-- [ ] **1.8.16 Equipo → Clientes** (`equipo/equipo.js`, pantalla): reemplaza "Todos / Con cuenta / Sin cuenta" + buscador: Cuenta (Con · Sin) · Marca (Premium · Lista negra · Bloqueado) · Último barbero (todos los barberos) · orden (Recientes · A–Z · Más visitas).
-- [ ] **1.8.17 Caja → Movimientos** (pantalla): Medio (Efectivo · Transferencia · Con abono) · Barbero (todos; solo dueño) · Tipo (Corte · Producto · Gift card) · buscar servicio/cliente · orden (+ Mayor monto). El rango Hoy/Semana/Mes queda arriba.
-- [ ] **1.8.18 Más → Productos, Gift cards, Servicios, Calificaciones** (pantalla, min 6): Productos: Stock (Agotado · Bajo · OK); Gift cards: Estado (Vigente · Usada · Vencida); Servicios: Visible · Oculto; Calificaciones: Estrellas (5 … 1) · De (Cliente · Barbero).
-- [ ] **1.8.19 Cliente → Mis horas** (`cliente/cliente.js`, min 6): Estado (Próximas · Pasadas · Anuladas) · Barbero · `fecha: 'futuro'`.
-- [ ] **1.8.20 Admin de Barbería** (`admin/admin.js`): barberías y usuarios: igual que 1.8.4.
+- [x] **1.8.16 Equipo → Clientes** (`equipo/equipo.js`, pantalla): reemplaza "Todos / Con cuenta / Sin cuenta" + buscador: Cuenta (Con · Sin) · Marca (Premium · Lista negra · Bloqueado) · Último barbero (todos los barberos) · orden (Recientes · A–Z · Más visitas).
+  ✔ Clientes: Cuenta, Marca (Próxima hora, Premium, Nuevo, No vino, Lista negra, Bloqueado), Último barbero, fecha; orden Recientes/Antiguos/A–Z/Más visitas.
+- [x] **1.8.17 Caja → Movimientos** (pantalla): Medio (Efectivo · Transferencia · Con abono) · Barbero (todos; solo dueño) · Tipo (Corte · Producto · Gift card) · buscar servicio/cliente · orden (+ Mayor monto). El rango Hoy/Semana/Mes queda arriba.
+  ✔ Caja: Medio (+ Con abono, dueño), Tipo (Corte · Producto · Gift card · Membresía), Barbero (viendo a todos), orden + Mayor monto; el rango queda arriba.
+- [x] **1.8.18 Más → Productos, Gift cards, Servicios, Calificaciones** (pantalla, min 6): Productos: Stock (Agotado · Bajo · OK); Gift cards: Estado (Vigente · Usada · Vencida); Servicios: Visible · Oculto; Calificaciones: Estrellas (5 … 1) · De (Cliente · Barbero).
+  ✔ Productos (Stock + Visible), Gift cards (Vigente · Usada · Vencida · Anulada), Servicios (Visible + Categoría; orden precio), Calificaciones (Estrellas + Con comentario; Mejores/Peores). Sin "De": solo hay calificaciones de clientes.
+- [x] **1.8.19 Cliente → Mis horas** (`cliente/cliente.js`, min 6): Estado (Próximas · Pasadas · Anuladas) · Barbero · `fecha: 'futuro'`.
+  ✔ Mis horas: Estado (Próximas · Pasadas · Anuladas) · Barbero · fecha futuro, min 6; esconde la sección que queda vacía.
+- [x] **1.8.20 Admin de Barbería** (`admin/admin.js`): barberías y usuarios: igual que 1.8.4.
+  ✔ Admin Barbería (socios): barberías (Plan, Actividad, Origen, Cobro; orden ventas/reservas/clientes) y usuarios (Plan, Tipo, Cuenta, Barbería).
 
 **BiciTaller (3.82)**
-- [ ] **1.8.21 Reservas** (`taller/taller.js`, pantalla): reemplaza `#rBuscar`: Estado = los 12 de `ESTADOS` (fuera de la bandeja → `alElegir` carga Historial) · Servicio (todos los del taller) · Abono (todos los de `ABONO`) · fecha (futuro en Próximas) · orden.
-- [ ] **1.8.22 Clientes** (pantalla): Cuenta (Con app · Sin app) · orden A–Z / recientes.
-- [ ] **1.8.23 Más → Órdenes, Caja, Repuestos, Usadas, Pasaportes, Garantías, Planes** (pantalla, min 6): Órdenes: Estado (Recibida · En reparación · Esperando repuesto · Lista) + Servicio; Caja: Medio (`CAJA_M`) + Tipo (Orden · Mostrador); Repuestos: Stock (Por pedir · OK · Sin stock) + En tienda; Usadas: Borrador · Publicada · Vendida; Pasaportes: buscar bici/serie/dueño; Garantías y Planes: Vigente · Vencida.
-- [ ] **1.8.24 Admin de BiciTaller** (`admin/`): talleres (`tSeg` + buscador) y clientes (buscador + selector de taller) → barra como 1.8.4.
+- [x] **1.8.21 Reservas** (`taller/taller.js`, pantalla): reemplaza `#rBuscar`: Estado = los 12 de `ESTADOS` (fuera de la bandeja → `alElegir` carga Historial) · Servicio (todos los del taller) · Abono (todos los de `ABONO`) · fecha (futuro en Próximas) · orden.
+  ✔ Reservas: los 12 estados (fuera de la bandeja abre la que lo tiene), Servicio, Abono (los 11), fecha y orden.
+- [x] **1.8.22 Clientes** (pantalla): Cuenta (Con app · Sin app) · orden A–Z / recientes.
+  ✔ Clientes: Cuenta + Marca, orden A–Z / recientes.
+- [x] **1.8.23 Más → Órdenes, Caja, Repuestos, Usadas, Pasaportes, Garantías, Planes** (pantalla, min 6): Órdenes: Estado (Recibida · En reparación · Esperando repuesto · Lista) + Servicio; Caja: Medio (`CAJA_M`) + Tipo (Orden · Mostrador); Repuestos: Stock (Por pedir · OK · Sin stock) + En tienda; Usadas: Borrador · Publicada · Vendida; Pasaportes: buscar bici/serie/dueño; Garantías y Planes: Vigente · Vencida.
+  ✔ Más: Órdenes, Caja (Medio + Tipo), Repuestos (Stock, Tienda, Proveedor), Usadas, Pasaportes, Planes y Garantías (Estado + Cubre), min 6; esconde secciones vacías al filtrar.
+- [x] **1.8.24 Admin de BiciTaller** (`admin/`): talleres (`tSeg` + buscador) y clientes (buscador + selector de taller) → barra como 1.8.4.
+  ✔ Admin BiciTaller (socios): talleres (Plan, Actividad, Origen, Cobro, Comuna) y clientes (Tipo, Plan, Cuenta, Taller).
 
 **Estaciona (2.70)**
-- [ ] **1.8.25 Reservas** (`js/app.js`, pantalla): las bandejas quedan; barra: Estado (todos de `ESTADO_ARR`; fuera de la bandeja → Historial) · Pago (`PAGO`) · Rol (Soy dueño · Arriendo) · Lugar (mis estacionamientos) · Modalidad (Por hora · Por día · Mensual) · fecha · orden (+ Mayor monto).
-- [ ] **1.8.26 Mis publicados y Chat** (min 6): Publicados: Estado (`ESTADO_EST`); Chat: Sin leer · Leídas · orden.
-- [ ] **1.8.27 Admin de Estaciona** (`js/admin.js`): usuarios (buscador + selector) y lugares → barra (Plan · Verificación · Comuna · Estado).
+- [x] **1.8.25 Reservas** (`js/app.js`, pantalla): las bandejas quedan; barra: Estado (todos de `ESTADO_ARR`; fuera de la bandeja → Historial) · Pago (`PAGO`) · Rol (Soy dueño · Arriendo) · Lugar (mis estacionamientos) · Modalidad (Por hora · Por día · Mensual) · fecha · orden (+ Mayor monto).
+  ✔ Reservas: bandejas quedan; Estado (8, fuera de la bandeja la cambia), Pago (5), Rol, Lugar, Modalidad, fecha, orden + Mayor monto.
+- [x] **1.8.26 Mis publicados y Chat** (min 6): Publicados: Estado (`ESTADO_EST`); Chat: Sin leer · Leídas · orden.
+  ✔ Publicados (Estado) y Chat (Sin leer · Leídas, orden), min 6.
+- [x] **1.8.27 Admin de Estaciona** (`js/admin.js`): usuarios (buscador + selector) y lugares → barra (Plan · Verificación · Comuna · Estado).
+  ✔ Admin Estaciona: usuarios (texto y filtro al servidor) y lugares (texto al servidor; Estado, Comuna, fecha y orden locales).
 
 **Billetera (1.21.154)**
-- [ ] **1.8.28 Clientes** (`js/app.js`, **datos**: se arma con `el()` y muestra hasta 300): reemplaza buscador + chips + selector de orden: Estado = los 9 de `FILTROS` ("Con reclamo" usa `alElegir` para traer los reclamados) · orden propio (Mayor deuda · Más atrasado · Nombre · Último movimiento).
-- [ ] **1.8.29 Cliente → Movimientos** (datos): Tipo (Fiado · Venta en cuotas · Abono · Ajuste) · Medio · Estado (Vigente · Anulado · Con reclamo) · fecha.
-- [ ] **1.8.30 Caja del mes** (datos): Tipo (Ingreso · Gasto · Cobro de deuda) · Categoría (todas las de `categoriasDe`) · Medio · orden (+ Mayor monto). El mes queda arriba.
-- [ ] **1.8.31 Comprobantes, Cobranza, Productos, Cuentas por pagar** (min 6): Comprobantes: Por revisar · Aprobado · Rechazado; Cobranza: Atrasado · Vence pronto; Productos: A–Z / precio; Por pagar: Pendiente · Pagada.
-- [ ] **1.8.32 Admin de Billetera** (`js/admin.js`): buscador + chips (Pro · En prueba · Free · Por vencer · Inactivos…) → barra.
+- [x] **1.8.28 Clientes** (`js/app.js`, **datos**: se arma con `el()` y muestra hasta 300): reemplaza buscador + chips + selector de orden: Estado = los 9 de `FILTROS` ("Con reclamo" usa `alElegir` para traer los reclamados) · orden propio (Mayor deuda · Más atrasado · Nombre · Último movimiento).
+  ✔ Clientes (datos): Estado con los 8 de FILTROS (Con reclamo trae los reclamados al elegirlo), orden Mayor deuda/Más atrasado/Nombre/Último movimiento; Todos sin archivados.
+- [x] **1.8.29 Cliente → Movimientos** (datos): Tipo (Fiado · Venta en cuotas · Abono · Ajuste) · Medio · Estado (Vigente · Anulado · Con reclamo) · fecha.
+  ✔ Movimientos: Tipo (Fiado · Venta · Abono · Ajuste), Medio, Estado (Vigente · Anulado · Con reclamo), fecha, orden.
+- [x] **1.8.30 Caja del mes** (datos): Tipo (Ingreso · Gasto · Cobro de deuda) · Categoría (todas las de `categoriasDe`) · Medio · orden (+ Mayor monto). El mes queda arriba.
+  ✔ Caja del mes: Tipo, Categoría (todas), Medio, orden + Mayor monto; el mes queda arriba.
+- [x] **1.8.31 Comprobantes, Cobranza, Productos, Cuentas por pagar** (min 6): Comprobantes: Por revisar · Aprobado · Rechazado; Cobranza: Atrasado · Vence pronto; Productos: A–Z / precio; Por pagar: Pendiente · Pagada.
+  ✔ Comprobantes (Estado; ir a Todos), Cobranza (secciones vacías se esconden), Productos (Stock; precio) y Por pagar (Vence: atrasada/pronto/después + Mensual, porque la lista solo trae pendientes), min 6.
+- [x] **1.8.32 Admin de Billetera** (`js/admin.js`): buscador + chips (Pro · En prueba · Free · Por vencer · Inactivos…) → barra.
+  ✔ Admin Billetera: texto y Mostrar al servidor; Rubro, fecha y orden locales.
 
+Pruebas hechas: `pruebas/qa18_{cm,apl,bar,tal,est,emp}.js` (cada categoría y combinaciones, 360/820/1440) + capturas antes/después claro/oscuro en copia local (worktree de HEAD, no subida) · g157.js OK.
 Pruebas por app: `celular.js` 360/820/1440 claro/oscuro en copia local limitada a las páginas tocadas (antes = worktree de HEAD), capturas antes/después, y un script que elige cada categoría de cada grupo y combina dos grupos + texto (cuenta esperada = filtro hecho a mano sobre los datos). Un commit por app (o por grupo de ítems) directo a `main`.
 
 ### Cómo trabajar (cada sesión)

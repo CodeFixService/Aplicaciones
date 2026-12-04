@@ -16,6 +16,7 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/iconos.js"></script><!-- QA 1.4: en el <head>, así CodeFixIconos.ic() existe para app.js -->
+<script src="../../shared/filtro.js"></script><!-- QA 1.8: barra 🔎 universal (CFX_FILTRO) lista para app.js -->
 <script src="../../shared/core.js"></script>
 <style>
   main { max-width: 1100px; }
@@ -24,7 +25,9 @@
   .vender { display: grid; gap: 14px; grid-template-columns: 1fr; }
   @media (min-width: 900px) { .vender { grid-template-columns: 1fr 380px; align-items: start; } .ticketCard { position: sticky; top: 80px; } }
   .vender > * { min-width: 0; }
-  .buscar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .buscar { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+  .buscar .cfx-fx { margin: 0; }
+  .buscar .vozBtn { margin-top: 0; }
   .buscar input { flex: 1; min-width: 0; }
   .vozBtn { flex: none; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
   .vozBtn.on { animation: vozLate 1s ease-in-out infinite; background: #dc2626; border-color: #dc2626; color: #fff; }
@@ -101,7 +104,7 @@
     <div class="vender">
       <div>
         <div class="buscar">
-          <input id="q" placeholder="Buscar producto…" aria-label="Buscar producto" autocomplete="off">
+          <div id="fxVen" style="flex:1;min-width:0"></div>
           <button type="button" class="vozBtn" id="bVoz" aria-label="Venta por voz" title="Venta por voz"><span data-ico="microfono"></span></button>
         </div>
         <div class="vozCard hidden" id="vozCard" aria-live="polite">
@@ -112,7 +115,6 @@
           <div class="btns hidden" id="vozBtns"><button id="vozAgregar">Agregar a la venta</button><button class="alt" id="vozOtra"><span class="ic-e"><svg><use href="#ic-microfono"/></svg></span>Otra vez</button></div>
         </div>
         <div class="stockBajo hidden" id="stockBajo"></div>
-        <div class="cats" id="cats"></div>
         <div class="otroForm hidden" id="otroForm">
           <div class="row">
             <div style="flex:2"><label for="oNombre">Producto</label><input id="oNombre" placeholder="Ej: Polera de remate" maxlength="60"></div>
@@ -216,7 +218,7 @@
     <div class="card" id="invCard">
       <h2><span class="ic-e"><svg><use href="#ic-caja"/></svg></span>Inventario</h2>
       <div class="kpis" id="invKpis"></div>
-      <div id="invLista"></div>
+      <div id="fxInv"></div><div id="invLista"></div>
       <p class="muted" style="margin:8px 0 0;font-size:13px">Las ventas de la Caja y los pedidos online descuentan solos (también por color o talla). Usa <b><span class="ic-e en"><svg><use href="#ic-mas"/></svg></span> Entró</b> cuando llegue mercadería.</p>
     </div>
     <div class="card">
@@ -224,7 +226,7 @@
         <p class="muted" id="txtPublicar" style="margin:0 0 8px"></p>
         <div class="btns" style="margin:0"><button class="ok small" id="bPublicarTodos"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Publicar todos</button></div><small class="cfx-nota-btn">Quedan a la vista en tu catálogo.</small>
       </div>
-      <input id="pq" placeholder="Buscar en mis productos…" aria-label="Buscar en mis productos">
+      <div id="fxProd"></div>
       <div id="listaProds"></div>
     </div>
   </section>
@@ -264,7 +266,7 @@
           <div style="min-width:140px"><label for="gFecha">Fecha</label><input type="date" id="gFecha"></div>
         </div>
         <div class="btns"><button id="bGasto">Agregar gasto</button><button class="alt" id="bFinCSV"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Excel (CSV) del mes</button></div>
-        <ul class="list" id="fGastos"></ul>
+        <div id="fxGas"></div><ul class="list" id="fGastos"></ul>
       </div>
     </div>
   </section>
@@ -296,7 +298,7 @@
     </div>
     <div class="card">
       <h2>Detalle</h2>
-      <ul class="list" id="r-lista"></ul>
+      <div id="fxRep"></div><ul class="list" id="r-lista"></ul>
       <div id="r-limpiar" class="btns"></div>
       <div class="btns">
         <button class="alt" id="bCSV"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>CSV</button>
@@ -330,7 +332,6 @@
 <script src="../../shared/impresora.js"></script>
 <script src="../../shared/tap.js"></script>
 <script src="../../shared/ui.js"></script>
-<script src="../../shared/filtro.js"></script>
 <script src="../../shared/limpiar.js"></script>
 </body>
 </html>

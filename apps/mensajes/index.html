@@ -16,6 +16,7 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
+<script src="../../shared/filtro.js"></script><!-- QA 1.8: barra 🔎 universal (CFX_FILTRO) -->
 <script src="../../shared/core.js"></script>
 <style>
   body { padding-bottom: 0; }
@@ -25,7 +26,9 @@
   body.con-nav .wrap { height: calc(100dvh - 133px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
   html.cfx-teclado body.con-nav .wrap { height: calc(100dvh - 61px - env(safe-area-inset-top)); }  /* G138: escribiendo, la barra de abajo no está */
   .lista { overflow-y: auto; background: var(--card); border-right: 1px solid var(--line); min-width: 0; }
-  .lista .top2 { display: flex; gap: 8px; padding: 12px; position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--line); z-index: 1; }
+  .lista .top2 .cfx-fx { margin: 0; }
+  .lista .top2 #bNuevo { height: 44px; }
+  .lista .top2 { display: flex; align-items: flex-start; gap: 8px; padding: 12px; position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--line); z-index: 1; }
   .conv { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .conv:hover, .conv.on { background: var(--brand-soft); }
   .av { width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; font-weight: 800;
@@ -68,7 +71,7 @@
   <div class="wrap" id="wrap">
     <aside class="lista">
       <div class="top2">
-        <input id="buscar" placeholder="Buscar conversación…" aria-label="Buscar conversación">
+        <div id="fxMsg" style="flex:1;min-width:0"></div>
         <button class="small" id="bNuevo">＋ Nuevo</button>
       </div>
       <p class="muted" style="font-size:12px;margin:8px 14px 0"><span class="ic-e"><svg><use href="#ic-reloj"/></svg></span>Los mensajes se borran solos a los 30 días (te avisamos antes).</p>
@@ -142,16 +145,21 @@
     try { convs = await Cuenta.rpc('cfx_msg_lista'); } catch (e) { return; }
     pintarLista();
   }
-  $('buscar').oninput = pintarLista;
+  // QA 1.8 🔎 barra universal (modo pantalla): Sin leer / Leídas, tipo de contacto, fecha y orden.
+  let fx = null;
   function pintarLista() {
-    const q = $('buscar').value.toLowerCase();
-    const l = convs.filter((c) => !q || (c.nombre || '').toLowerCase().includes(q));
+    const l = convs;
     $('convs').innerHTML = l.length ? l.map((c) =>
-      '<div class="conv' + (actual && actual.id === c.otro ? ' on' : '') + '" data-id="' + c.otro + '">' +
+      '<div class="conv' + (actual && actual.id === c.otro ? ' on' : '') + '" data-id="' + c.otro + '" data-cfx-leido="' + (c.no_leidos ? 'no' : 'si') + '" data-cfx-rol="' + Core.esc(c.rol || '') +
+      '" data-cfx-fecha="' + Core.esc(c.ultimo_at || '') + '" data-cfx-nombre="' + Core.esc(c.nombre || '') + '">' +
       '<div class="av">' + Core.esc((c.nombre || '?').charAt(0).toUpperCase()) + '</div>' +
       '<div class="grow"><b>' + Core.esc(c.nombre) + '</b><div class="last">' + (c.mio ? 'Tú: ' : '') + Core.esc(c.ultimo) + '</div></div>' +
       (c.no_leidos ? '<span class="n">' + c.no_leidos + '</span>' : '<small class="muted">' + hora(c.ultimo_at) + '</small>') + '</div>'
-    ).join('') : '<p class="empty">' + (q ? 'Sin resultados' : 'Aún no tienes conversaciones') + '</p>';
+    ).join('') : '<p class="empty">Aún no tienes conversaciones</p>';
+    if (!fx && window.CFX_FILTRO) fx = CFX_FILTRO.montar($('fxMsg'), { en: $('convs'), items: '.conv', buscar: 'Buscar conversación…', clave: 'dp-mensajes',
+      grupos: [{ k: 'leido', t: 'Estado', todos: 'Todas', op: [['no', 'Sin leer'], ['si', 'Leídas']] }, { k: 'rol', t: 'Con', op: Object.keys(ROL).map((k) => [k, ROL[k]]) }],
+      fecha: true, orden: true, vacio: 'Ninguna conversación coincide' });
+    else if (fx) fx.refrescar();
   }
   $('convs').onclick = (e) => {
     const el = e.target.closest('.conv');
@@ -361,7 +369,6 @@
 <script src="../../shared/datos.js"></script>
 <script src="../../shared/vitrina.js"></script>
 <script src="../../shared/ui.js"></script>
-<script src="../../shared/filtro.js"></script>
 <script src="../../shared/limpiar.js"></script>
 </body>
 </html>

@@ -5,6 +5,8 @@
   // QA 1.4 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('carro') → <span class="ic-e"><svg>…</svg></span>.
   // Avisos (toast), el dibujo del diseño (canvas), las notificaciones y lo que se comparte siguen con emoji.
   const IC = (n, c) => CodeFixIconos.ic(n, c);
+  let fxCli = null, fxCamp = null, fxSubs = null;  // QA 1.8 🔎 barras (Clientes, Campañas, Suscriptores)
+  const opTags = [];
 
   Core.registerSW('../../');
   Core.marca();
@@ -655,21 +657,26 @@
     e.target.value = '';
   };
 
-  $('c-buscar').oninput = renderClientes;
+  // QA 1.8 🔎 barras universales (núcleo CFX_FILTRO, modo pantalla): Clientes, Campañas y Suscriptores.
+  const barra = (fx, id, lista, cfg) => { if (fx) { fx.refrescar(); return fx; } return window.CFX_FILTRO ? CFX_FILTRO.montar($(id), Object.assign({ en: $(lista) }, cfg)) : null; };
   function renderClientes() {
     $('tagsList').innerHTML = tags().map((t) => '<option value="' + Core.esc(t) + '">').join('');
-    const q = $('c-buscar').value.toLowerCase();
+    opTags.length = 0; tags().forEach((t) => opTags.push([t, t]));
     const all = todos();
     $('nClientes').textContent = all.length;
-    const list = all.filter((c) => !q || (c.nombre + c.tel + c.tag + (c.email || '')).toLowerCase().includes(q));
+    const list = all;
     $('clientes').innerHTML = list.length ? list.map((c) =>
-      '<li><div class="grow"><b>' + Core.esc(c.nombre) + '</b> ' + (c.app ? '<span class="pill pro">' + IC('celular', 'en') + ' App</span>' : '<span class="pill">Solo WhatsApp</span>') +
+      '<li data-cli data-cfx-tipo="' + (c.app ? 'app' : 'wsp') + '" data-cfx-tag="' + Core.esc(c.tag || '') + '" data-cfx-wsp="' + (c.tel ? 'si' : 'no') + '" data-cfx-nombre="' + Core.esc(c.nombre || '') +
+      '" data-cfx-buscar="' + Core.esc((c.tel || '') + ' ' + (c.email || '')) + '"><div class="grow"><b>' + Core.esc(c.nombre) + '</b> ' + (c.app ? '<span class="pill pro">' + IC('celular', 'en') + ' App</span>' : '<span class="pill">Solo WhatsApp</span>') +
       '<div class="muted">' + (c.tel ? '+' + c.tel : 'Sin WhatsApp') + (c.email ? ' · <span class="correo" title="' + Core.esc(c.email) + '">' + Core.esc(c.email) + '</span>' : '') + '</div></div>' +
       (c.tag ? '<span class="pill">' + Core.esc(c.tag) + '</span>' : '') +
       (c.app ? '<a class="btn small alt" href="../mensajes/?con=' + c.id + '" aria-label="Chat">' + IC('chat', 'solo') + '</a>' +
                '<button class="small alt" data-a="edit" data-id="' + c.id + '" aria-label="Editar">' + IC('lapiz', 'solo') + '</button>'
              : '<button class="small danger" data-a="del" data-id="' + c.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button>') + '</li>'
-    ).join('') : '<li class="empty">' + (all.length ? 'Sin resultados' : 'Aún no tienes clientes. Crea el primero arriba.') + '</li>';
+    ).join('') : '<li class="empty">Aún no tienes clientes. Crea el primero arriba.</li>';
+    fxCli = barra(fxCli, 'fxCli', 'clientes', { items: '[data-cli]', buscar: 'Buscar cliente…', clave: 'dp-fichas-clientes',
+      grupos: [{ k: 'tipo', t: 'Tipo', op: [['app', 'Con la app'], ['wsp', 'Solo WhatsApp']] }, { k: 'tag', t: 'Etiqueta', todos: 'Todas', op: opTags, auto: true }, { k: 'wsp', t: 'WhatsApp', op: [['si', 'Con WhatsApp'], ['no', 'Sin WhatsApp']] }],
+      orden: [['', 'Como vienen'], ['az', 'A–Z']], vacio: 'Ningún cliente coincide' });
   }
   $('clientes').onclick = async (e) => {
     const { a, id } = (e.target.closest('button, a') || e.target).dataset;
@@ -717,12 +724,17 @@
           : publicada ? 'Publicada en Ofertas' + (canales.length && n.status === 'sent' ? ' · ' + n.push_sent + ' notificaciones, ' + n.email_sent + ' correos' : '') +
             ' · ' + IC('ojo', 'en') + ' ' + (n.vistos || 0) + ' vistos'
           : 'Programada') + '</div>' : '';
-      return '<li>' + (f ? '<img class="thumb" src="' + f.thumb + '" alt="">' : '') +
+      const est = !k.notifId ? 'wsp' : !n ? 'ofertas' : n.status === 'failed' ? 'fallo' : n.status === 'cancelled' ? 'cancelada' : publicada ? 'publicada' : 'programada';
+      return '<li data-camp data-cfx-estado="' + est + '" data-cfx-fecha="' + k.fecha + '" data-cfx-nombre="' + Core.esc(k.nombre) + '" data-cfx-vip="' + (k.vip ? 'si' : 'no') + '">' + (f ? '<img class="thumb" src="' + f.thumb + '" alt="">' : '') +
         '<div class="grow"><b>' + (k.vip ? IC('estrella', 'oro') : '') + Core.esc(k.nombre) + '</b><div class="muted">' +
         new Date(k.fecha).toLocaleString('es') + ' · WhatsApp ' + enviados + '/' + dest.length + '</div>' + auto + '</div>' +
         '<button class="small ok" data-a="send" data-id="' + k.id + '">Enviar</button>' +
         '<button class="small danger" data-a="del" data-id="' + k.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>';
     }).join('') : '<li class="empty">No hay campañas programadas</li>';
+    fxCamp = barra(fxCamp, 'fxCamp', 'campanas', { items: '[data-camp]', buscar: 'Buscar campaña…', clave: 'dp-fichas-campanas', min: 6,
+      grupos: [{ k: 'estado', t: 'Estado', op: [['programada', 'Programada'], ['publicada', 'Publicada'], ['ofertas', 'En Ofertas'], ['wsp', 'Solo WhatsApp'], ['cancelada', 'Cancelada'], ['fallo', 'Falló']] },
+        { k: 'vip', t: 'Para', op: [['si', 'Solo VIP'], ['no', 'Todos']] }],
+      fecha: true, orden: [['', 'Por fecha'], ['antiguo', 'Antiguas primero'], ['az', 'A–Z']], vacio: 'Ninguna campaña coincide' });
   }
 
   const localInput = (t) => {
@@ -948,9 +960,13 @@
       const cifra = (ico, n, t) => '<div><i>' + ico + '</i><b>' + n + '</b><span>' + t + '</span></div>';
       $('subsLista').innerHTML = '<li class="cfx-cifras-li"><div class="cfx-cifras">' + cifra(IC('usuarios'), data.length, data.length === 1 ? 'suscriptor' : 'suscriptores') +
         cifra(IC('campana'), data.filter((x) => x.endpoint).length, 'con notificaciones') + cifra(IC('correo'), data.filter((x) => x.email).length, 'con correo') + '</div></li>' +
-        data.slice(0, 50).map((x) => '<li><div class="grow"><b>' + Core.esc(x.nombre || 'Sin nombre') + '</b><div class="muted">' +
+        data.slice(0, 50).map((x) => '<li data-sub data-cfx-push="' + (x.endpoint ? 'si' : 'no') + '" data-cfx-correo="' + (x.email ? 'si' : 'no') + '" data-cfx-fecha="' + Core.esc(x.created_at || '') +
+          '" data-cfx-nombre="' + Core.esc(x.nombre || '') + '"><div class="grow"><b>' + Core.esc(x.nombre || 'Sin nombre') + '</b><div class="muted">' +
           (x.endpoint ? IC('campana') : '') + '<span class="correo" title="' + Core.esc(x.email || '') + '">' + Core.esc(x.email || '') + '</span></div></div>' +
           '<button class="small danger" data-id="' + x.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('');
+      fxSubs = barra(fxSubs, 'fxSubs', 'subsLista', { items: '[data-sub]', buscar: 'Buscar suscriptor…', clave: 'dp-fichas-subs', min: 6,
+        grupos: [{ k: 'push', t: 'Notificaciones', op: [['si', 'Con notificaciones'], ['no', 'Sin notificaciones']] }, { k: 'correo', t: 'Correo', op: [['si', 'Con correo'], ['no', 'Sin correo']] }],
+        fecha: true, orden: true, vacio: 'Ningún suscriptor coincide' });
     } catch (e) { $('subsLista').innerHTML = '<li class="empty">Sin conexión</li>'; }
   }
   $('subsLista').onclick = async (e) => {

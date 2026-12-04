@@ -16,6 +16,7 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/iconos.js"></script><!-- QA 1.4: en el <head>, así CodeFixIconos.ic() existe para app.js -->
+<script src="../../shared/filtro.js"></script><!-- QA 1.8: barra 🔎 universal (CFX_FILTRO) lista para app.js -->
 <script src="../../shared/core.js"></script>
 <style>
   #lienzo { width: 100%; height: auto; border-radius: 12px; display: block; background: #ddd; }
@@ -180,7 +181,7 @@
     </div>
     <div class="card">
       <h2><span class="ic-e"><svg><use href="#ic-usuarios"/></svg></span>Mis clientes <span class="pill" id="nClientes">0</span></h2>
-      <input id="c-buscar" placeholder="Buscar…" aria-label="Buscar cliente">
+      <div id="fxCli"></div>
       <ul class="list" id="clientes"></ul>
     </div>
   </section>
@@ -196,7 +197,7 @@
         <input id="subsLink" readonly>
         <div class="btns"><button class="small" id="bSubsShare"><span class="ic-e"><svg><use href="#ic-compartir"/></svg></span>Compartir enlace</button>
           <button class="small alt" id="bSubsQr"><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Descargar QR</button></div>
-        <ul class="list" id="subsLista"></ul>
+        <div id="fxSubs"></div><ul class="list" id="subsLista"></ul>
       </div>
       <p class="muted" id="subsFree">Con la versión Pro tus clientes se suscriben con un QR y les llegan tus campañas
         automáticamente por notificación y correo. <a href="../../">Activar Pro</a></p>
@@ -222,7 +223,7 @@
       <p class="muted">Sin envío automático, la app también te recuerda a la hora para enviarla por WhatsApp.</p>
       <div class="btns"><button id="bAddCampana"><span class="ic-e"><svg><use href="#ic-calendario"/></svg></span>Programar</button></div>
     </div>
-    <div class="card"><ul class="list" id="campanas"></ul></div>
+    <div class="card"><div id="fxCamp"></div><ul class="list" id="campanas"></ul></div>
     <div class="card" id="envio" hidden>
       <h2 id="envioTitulo"></h2>
       <p class="muted">Toca cada cliente: <b><span class="ic-e en"><svg><use href="#ic-camara"/></svg></span></b> envía la imagen + mensaje (elige WhatsApp y el contacto),
@@ -292,7 +293,6 @@
 <script src="../../shared/datos.js"></script>
 <script src="../../shared/vitrina.js"></script>
 <script src="../../shared/ui.js"></script>
-<script src="../../shared/filtro.js"></script>
 <script src="../../shared/limpiar.js"></script>
 </body>
 </html>
