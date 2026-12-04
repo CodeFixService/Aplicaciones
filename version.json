@@ -1,6 +1,6 @@
 {
-  "version": "7.39",
-  "bd": "6.06",
+  "version": "7.40",
+  "bd": "6.07",
   "funcion": "3.9",
-  "notas": "🎨 Íconos: pagos, módulos, compras recurrentes, vitrina, planillas y Estudio con íconos escritos en el código; el ingreso y la barra de arriba muestran el ícono nuevo de la app (o tu logo si lo subiste)."
+  "notas": "📱 Ponle nombre a cada equipo (✏️ en Mi cuenta → Mis equipos) y suma más equipos conectados desde 🧩 Módulos."
 }

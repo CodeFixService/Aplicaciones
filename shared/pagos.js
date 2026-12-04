@@ -59,6 +59,8 @@
   const mpMarcado = () => { try { const t = +localStorage.getItem(MP_KEY) || 0; return t && Date.now() - t < 2 * 864e5; } catch (e) { return false; } };
 
   const esc = (s) => window.CFX_ESC(s);  // seguro.js (núcleo)
+  // G164 b: 'equipos_N' = 📱 N equipos más (núcleo equipos.js); el resto, módulo o pack por su clave.
+  const NOMPROD = (p, pre) => /^equipos_\d+$/.test(p) ? '📱 ' + p.slice(8) + ' equipos más' : pre + p;
   const TX = (s) => (window.CodeFixIconos && window.CodeFixIconos.txt ? window.CodeFixIconos.txt(s) : esc(s));  // QA 1.7: dato con emoji → ícono escrito + texto escapado
   const pesos = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
   const color = () => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || getComputedStyle(document.documentElement).getPropertyValue('--marca').trim() || '#2563eb';
@@ -151,7 +153,7 @@
         '<div class="cp-fila"><button type="button" data-subq>Quitar renovación automática</button></div><p class="cp-err" id="cpSubErr" style="margin:4px 0 0;min-height:0"></p></div>';
     // G87 K: 🔑 keys que compré (🎁 regalo o respaldo): siempre a la vista para copiarlas.
     const misKeys = (e.keys || []).length ? '<details style="margin-top:8px"><summary>' + IC('🎁 ', 'regalo') + 'Mis keys compradas (' + e.keys.length + ')</summary>' + e.keys.map((k) =>
-      '<div class="cp-dato"><span>' + TX(k.producto ? '🧩 ' + k.producto : '⭐ Premium') + ' · ' + (+k.dias || 0) + ' d' + (k.usada ? ' · ' + IC('✓', 'check', 'en') + ' usada' : '') + '</span><b>' + esc(k.key) + '</b><button type="button" data-copkey="' + esc(k.key) + '">Copiar</button></div>').join('') + '</details>' : '';
+      '<div class="cp-dato"><span>' + TX(k.producto ? NOMPROD(k.producto, '🧩 ') : '⭐ Premium') + ' · ' + (+k.dias || 0) + ' d' + (k.usada ? ' · ' + IC('✓', 'check', 'en') + ' usada' : '') + '</span><b>' + esc(k.key) + '</b><button type="button" data-copkey="' + esc(k.key) + '">Copiar</button></div>').join('') + '</details>' : '';
     const keyHtml = misKeys + '<details style="margin-top:8px"><summary>' + IC('🔑 ', 'llave') + 'Tengo una key</summary><div class="cp-fila"><input id="cpKey" placeholder="CFX-XXXX-XXXX-XXXX" autocapitalize="characters"><button type="button" data-key>Activar</button></div><p class="cp-err" id="cpKeyErr"></p></details>';
     // G95: 🎁 Probar Premium N días gratis, una sola vez por correo (todos parten gratis). Sin tarjeta.
     let recargar = false;
@@ -355,7 +357,7 @@
   // G112 c2 · 🔄 Desde cuándo está la llave; con más de 1 año: "Cámbiala" (si alguien la vio, la nueva la deja sin uso).
   const llaveDesde = (m) => (m.conectado && m.desde ? ' Pegada el ' + esc(fechaL(m.desde)) + '.' : '');
   const llaveRotar = (m, donde) => (m.conectado && m.rotar ? '<p class="cp-mpn-nota" data-cfx-rotar style="color:var(--cfx-aviso)">' + IC('🔄 ', 'refrescar') + 'Esta llave tiene más de 1 año: crea una nueva en ' + esc(donde) + ' y pégala aquí.</p>' : '');
-  const queEs = (p) => (p.producto ? '🧩 Módulo ' + p.producto : '⭐ Premium') + ' · ' + (p.periodo === 'anual' ? '1 año' : p.periodo === 'meses' ? (p.meses || 2) + ' meses' : p.periodo === 'inicio' ? 'primer pago' : '1 mes');
+  const queEs = (p) => (p.producto ? NOMPROD(p.producto, '🧩 Módulo ') : '⭐ Premium') + ' · ' + (p.periodo === 'anual' ? '1 año' : p.periodo === 'meses' ? (p.meses || 2) + ' meses' : p.periodo === 'inicio' ? 'primer pago' : '1 mes');
   const listo = (p) => {
     const fin = '<button type="button" data-comp style="width:100%;margin-top:10px">' + IC('🧾 ', 'recibo') + 'Ver comprobante</button><button type="button" data-x class="cp-si" style="width:100%;margin-top:8px">Continuar</button>';
     if (!p) return '<h2>' + IC('🎉 ', 'chispa') + '¡Pago aprobado!</h2><div class="cp-ok">Mercado Pago confirmó tu pago: tu plan ya está activo. ¡Gracias!</div><button type="button" data-x style="width:100%;margin-top:10px">Continuar</button>';
@@ -405,7 +407,7 @@
         const sv = r && (r.subs || []).find((s) => s.estado === 'activa' && !s.cobros);
         if (sv && !abierta) {
           const capa = document.createElement('dialog'); capa.className = 'cfx-pago'; capa.style.setProperty('--cp-color', color());
-          capa.innerHTML = '<div><h2>' + IC('🔁 ', 'repetir') + '¡Listo!</h2><div class="cp-ok">' + TX(sv.producto ? '🧩 ' + sv.producto : '⭐ Premium') + ' se renueva solo ' + (sv.periodo === 'anual' ? 'cada año' : 'cada mes') + ' (' + pesos(sv.monto) + '). 1.er cobro el <b>' + fechaL(sv.inicio) + '</b>; te avisamos en cada cobro.</div><button type="button" class="cp-si" data-x style="width:100%">Entendido</button></div>';
+          capa.innerHTML = '<div><h2>' + IC('🔁 ', 'repetir') + '¡Listo!</h2><div class="cp-ok">' + TX(sv.producto ? NOMPROD(sv.producto, '🧩 ') : '⭐ Premium') + ' se renueva solo ' + (sv.periodo === 'anual' ? 'cada año' : 'cada mes') + ' (' + pesos(sv.monto) + '). 1.er cobro el <b>' + fechaL(sv.inicio) + '</b>; te avisamos en cada cobro.</div><button type="button" class="cp-si" data-x style="width:100%">Entendido</button></div>';
           document.body.appendChild(capa); abierta = capa; capa.showModal(); capa.querySelector('[data-x]').onclick = cerrar;
         }
         return;

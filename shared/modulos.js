@@ -6,6 +6,7 @@
         CFX_MODULOS_TIENDA.prueba(el, clave, { rpc, alCambiar }) → G142 a: solo el 🎁 (o el aviso ⌛) dentro de otra hoja de la app (candado ⭐ Premium).
    G95: 🎁 Probar N días gratis (cfx_modulo_probar) en cada módulo/pack sin activar: tarjeta, hoja de demo y candado. Una vez por correo; al
         usarla el botón desaparece para siempre. Al vencer se apaga solo (los datos quedan) y queda Comprar.
+   G164 b: arriba, la tarjeta 📱 Más equipos conectados (CFX_EQUIPOS.tienda, núcleo equipos.js).
    G74 b: 🎁 Campaña del Centro de Mando → los módulos en campaña dicen "🎁 GRATIS N meses" y 🎁 Activar (cfx_modulo_campana) los deja activos al tiro. */
 (function () {
   'use strict';
@@ -85,7 +86,7 @@
       return { clave: x.clave, nombre: x.nombre, mensual: x.precio, anual: x.precio * D.anual_meses, links: D.descuento ? null : x.links };
     }
     function pintar() {
-      if (!D.activo) { el.innerHTML = '<p class="cfxm-sub">Todos los módulos vienen incluidos en tu plan.</p>'; return; }
+      if (!D.activo) { zona.innerHTML = '<p class="cfxm-sub">Todos los módulos vienen incluidos en tu plan.</p>'; return; }
       const mods = D.modulos.filter((m) => m.vende).sort((a, b) => (b.regalo && D.campana ? 1 : 0) - (a.regalo && D.campana ? 1 : 0));  // G74 b: los de regalo primero
       const enPlan = (k) => (D.modulos.find((m) => m.clave === k) || {}).plan;
       const packs = D.packs.filter((p) => !(p.modulos.length && p.modulos.every(enPlan))).map((p) => {  // G53: sin packs que el plan ya trae
@@ -109,7 +110,7 @@
             : '<button type="button" class="si" data-comprar="' + esc(m.clave) + '">' + (m.activo && m.origen !== 'prueba' ? IC('🔁 ', 'repetir') + 'Renovar' : 'Comprar') + '</button>') + '</div>' : '') + '</div>').join('');
       const incluidos = D.modulos.filter((m) => !m.vende);
       const nReg = mods.filter((m) => m.regalo && !m.nota).length;
-      el.innerHTML = '<div class="cfxm">' +
+      zona.innerHTML = '<div class="cfxm">' +
         (D.campana && nReg ? '<div class="cfxm-aviso cfxm-camp">' + IC('🎁 ', 'regalo') + 'Lanzamiento: ' + (nReg === 1 ? '1 módulo GRATIS' : nReg + ' módulos GRATIS') + ' por ' + D.campana.meses + (D.campana.meses === 1 ? ' mes' : ' meses') +
           '. Toca ' + IC('🎁', 'regalo', 'en') + ' Activar gratis y lo tienes al tiro. Solo hasta el ' + fecha(D.campana.hasta) + '.</div>' : '') +
         (D.premium && D.descuento ? '<div class="cfxm-aviso">' + IC('⭐ ', 'estrella', 'oro') + 'Eres Premium: pagas ' + D.descuento + '% menos en los módulos' + (D.modulos.some((m) => m.plan) ? ' y algunos ya vienen incluidos' : '') + '.</div>'
@@ -127,7 +128,7 @@
         '<p class="cfxm-err" id="cfxmErr"></p></div>';
     }
     async function cargar() {
-      try { D = await o.rpc('cfx_modulos_tienda'); pintar(); } catch (x) { el.innerHTML = '<p class="cfxm-err">' + esc((x && x.message) || x) + '</p>'; }
+      if (eq) eq.cargar(); try { D = await o.rpc('cfx_modulos_tienda'); pintar(); } catch (x) { zona.innerHTML = '<p class="cfxm-err">' + esc((x && x.message) || x) + '</p>'; }
       return D;
     }
     el.onclick = async (ev) => {
@@ -149,7 +150,12 @@
       const x = D.packs.find((p) => p.clave === b.dataset.comprar) || D.modulos.find((m) => m.clave === b.dataset.comprar);
       if (x && window.CFX_PAGOS) window.CFX_PAGOS.abrir({ rpc: o.rpc, producto: producto(x), alPagar: () => cargar() });  // queda en revisión: se activa cuando el administrador lo aprueba
     };
-    el.innerHTML = '<p class="cfxm-sub">Cargando…</p>';
+    // G164 b: 📱 Más equipos conectados (núcleo equipos.js) arriba de los módulos, en su propia zona (se vende aunque "Vender módulos" esté apagado).
+    const eqZ = document.createElement('div'), zona = document.createElement('div');
+    eqZ.className = 'cfxm-eqz'; eqZ.hidden = true; eqZ.style.marginBottom = '12px';
+    el.innerHTML = ''; el.append(eqZ, zona);
+    const eq = window.CFX_EQUIPOS && window.CFX_EQUIPOS.tienda ? window.CFX_EQUIPOS.tienda(eqZ, { rpc: o.rpc, alCambiar: o.alCambiar }) : null;
+    zona.innerHTML = '<p class="cfxm-sub">Cargando…</p>';
     return { cargar, datos: () => D };
   }
 
