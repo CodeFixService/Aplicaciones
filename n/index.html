@@ -16,6 +16,7 @@
 <script src="../shared/seguro.js"></script>
 <script src="../shared/carga.js"></script>
 <script src="../shared/humano.js"></script>
+<script src="../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../shared/core.js"></script>
 <style>
   .hero { text-align: center; padding: 18px 6px 4px; }
@@ -42,22 +43,22 @@
 <header class="top"><h1>Despega Pyme</h1><a href="../" style="width:auto;padding:0 12px;font-size:14px;font-weight:600;margin-left:auto">Ingresar</a></header>
 <main>
   <div class="hero">
-    <div class="ico">🏪</div>
+    <div class="ico"><span class="ic-e solo"><svg><use href="#ic-tienda"/></svg></span></div>
     <h2 data-texto="registro_titulo">Crea la tienda online de tu negocio, gratis</h2>
     <p class="muted" data-texto="registro_bajada">Para emprendimientos, pymes y negocios de cualquier rubro: productos o servicios, con o sin local.</p>
     <span class="regalo hidden" id="regalo"></span>
   </div>
   <div class="beneficios">
-    <div><b>🔗</b>Tu tienda con link y QR para WhatsApp e Instagram</div>
-    <div><b>🛒</b>Pedidos online y pagos con comprobante</div>
-    <div><b>🧮</b>Caja rápida, stock y reportes</div>
-    <div><b>🖼️</b>Diseños publicitarios y avisos a tus clientes</div>
+    <div><b><span class="ic-e"><svg><use href="#ic-enlace"/></svg></span></b>Tu tienda con link y QR para WhatsApp e Instagram</div>
+    <div><b><span class="ic-e"><svg><use href="#ic-carro"/></svg></span></b>Pedidos online y pagos con comprobante</div>
+    <div><b><span class="ic-e"><svg><use href="#ic-calculadora"/></svg></span></b>Caja rápida, stock y reportes</div>
+    <div><b><span class="ic-e"><svg><use href="#ic-imagen"/></svg></span></b>Diseños publicitarios y avisos a tus clientes</div>
   </div>
 
   <div class="card form hidden" id="cerrado"><h2>Registro pausado</h2><p class="muted">Por ahora las cuentas de negocio se crean con el administrador. Escríbenos y te ayudamos.</p></div>
 
   <form class="card form" id="fReg" autocomplete="on">
-    <h2>✨ Crea tu cuenta</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-chispa"/></svg></span>Crea tu cuenta</h2>
     <div class="paso">1 · Tu negocio</div>
     <label for="rNeg">Nombre del negocio</label><input id="rNeg" maxlength="80" autocomplete="organization" placeholder="Ej: Dulces Rosita" required>
     <label>¿A qué se dedica?</label>
@@ -68,7 +69,7 @@
     <label for="rPass">Contraseña (mínimo 6)</label><input id="rPass" type="password" minlength="6" autocomplete="new-password" required>
     <label class="terms"><input type="checkbox" id="rTerm"> <span>Acepto los <a href="../apps/legal/" target="_blank">términos de uso y la privacidad</a>.</span></label>
     <p class="err" id="rErr"></p>
-    <div class="btns"><button id="bCrear" type="submit" style="flex:1">🚀 Crear mi tienda gratis</button></div>
+    <div class="btns"><button id="bCrear" type="submit" style="flex:1"><span class="ic-e"><svg><use href="#ic-cohete"/></svg></span>Crear mi tienda gratis</button></div>
     <p class="muted" style="font-size:13px;text-align:center">Sin tarjeta. Partes en el plan Gratis y cuando quieras te pasas a Pro.</p>
   </form>
 </main>
@@ -78,12 +79,16 @@
 <script>
 (async function () {
   const $ = (id) => document.getElementById(id);
+  // QA 1.6 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('chat') → <span class="ic-e"><svg>…</svg></span>.
+  // Errores que vienen del servidor siguen como texto.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
+  const icE = (e) => { const n = CodeFixIconos.deEmoji(e); return n ? IC(n, n === 'planta' ? 'verde' : '') : e; }; // rubro de Core.RUBROS (emoji) → ícono, mismo color que iconos.js
   Core.registerSW('../');
   Core.marca();
   // Sin sesión: logo (arriba, por la clase con-logo) y color de la marca.
   Cuenta.marcaLista.then((m) => { if (m && /^#[0-9a-f]{6}$/i.test(m.color || '')) Core.tema.aplicar(m.color); });
   let rubro = '';
-  $('rubros').innerHTML = Core.RUBROS.map(([i, n]) => '<button type="button" data-r="' + Core.esc(n) + '"><span>' + i + '</span>' + Core.esc(n) + '</button>').join('');
+  $('rubros').innerHTML = Core.RUBROS.map(([i, n]) => '<button type="button" data-r="' + Core.esc(n) + '"><span>' + icE(i) + '</span>' + Core.esc(n) + '</button>').join('');
   $('rubros').onclick = (e) => {
     const b = e.target.closest('[data-r]'); if (!b) return;
     rubro = b.dataset.r;
@@ -94,7 +99,7 @@
     const [abierto, r] = await Promise.all([Cuenta.rpc('registro_negocios_abierto'), Cuenta.rpc('reglas')]);
     if (abierto === false) { $('fReg').classList.add('hidden'); $('cerrado').classList.remove('hidden'); }
     // G95: ya no hay regalo al registrarse: parte gratis y prueba Pro con un botón (una vez).
-    if (r) { $('regalo').textContent = '🎁 Gratis para siempre · prueba Pro gratis cuando quieras'; $('regalo').classList.remove('hidden'); }
+    if (r) { $('regalo').innerHTML = IC('regalo') + 'Gratis para siempre · prueba Pro gratis cuando quieras'; $('regalo').classList.remove('hidden'); }
   } catch (e) { /* sin red: el servidor igual valida al crear */ }
 
   $('fReg').onsubmit = async (e) => {
@@ -102,12 +107,12 @@
     $('rErr').textContent = '';
     const neg = $('rNeg').value.trim(), email = $('rMail').value.trim(), pass = $('rPass').value;
     if (!neg) return ($('rErr').textContent = 'Escribe el nombre de tu negocio');
-    if (!rubro) return ($('rErr').textContent = 'Elige a qué se dedica tu negocio (si no está, toca ✨ Otro)');
+    if (!rubro) return ($('rErr').innerHTML = 'Elige a qué se dedica tu negocio (si no está, toca ' + IC('chispa', 'en') + ' Otro)');
     if (!$('rTerm').checked) return ($('rErr').textContent = 'Acepta los términos para crear tu cuenta');
     $('bCrear').disabled = true;
     try {
       const acc = await Cuenta.signUp(email, pass, neg, { tipo: 'negocio', rubro, telefono: $('rTel').value });
-      if (!acc) { $('rErr').textContent = '✅ Cuenta creada. Confirma tu correo con el enlace que te enviamos y luego ingresa.'; return; }
+      if (!acc) { $('rErr').innerHTML = IC('ok', 'verde') + 'Cuenta creada. Confirma tu correo con el enlace que te enviamos y luego ingresa.'; return; }
       try { await Cuenta.rpc('accept_terms'); await Cuenta.rpc('cfx_legal_aceptar', { p_version: (window.CFX_LEGAL || {}).version || 2 }).catch(() => {}); } catch (err) { /* lo pide al entrar */ }
       location.replace('../?bienvenida=1');
     } catch (err) {
@@ -116,7 +121,6 @@
   };
 })();
 </script>
-<script src="../shared/iconos.js"></script>
 <script src="../shared/instalar.js"></script>
 <script src="../shared/barra.js"></script>
 <script src="../shared/auto.js"></script>

@@ -15,6 +15,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../../shared/core.js"></script>
 <style>
   .codigo { font-size: 30px; font-weight: 800; letter-spacing: .08em; text-align: center; padding: 14px; border-radius: var(--radius-sm);
@@ -31,32 +32,32 @@
 <header class="top"><a href="../../" aria-label="Volver al inicio">‹</a><h1>Contactos</h1></header>
 <main>
   <div class="card">
-    <h2>🔑 Tu código</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-llave"/></svg></span>Tu código</h2>
     <p class="muted">Compártelo solo con quien quieras: con él te envían una solicitud de contacto.</p>
     <div class="codigo" id="miCodigo">…</div>
     <div class="btns">
-      <button class="small" id="bCopiar">📋 Copiar</button>
-      <a class="btn small ok" id="bWsp" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+      <button class="small" id="bCopiar"><span class="ic-e"><svg><use href="#ic-portapapeles"/></svg></span>Copiar</button>
+      <a class="btn small ok" id="bWsp" target="_blank" rel="noopener"><span class="ic-e"><svg><use href="#ic-enviar"/></svg></span>Enviar por WhatsApp</a>
       <button class="small alt" id="bCambiar">↻ Cambiar código</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>➕ Agregar contacto</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-mas"/></svg></span>Agregar contacto</h2>
     <label for="cod">Código de tu contacto</label>
     <div class="row"><input id="cod" maxlength="20" placeholder="BETO-1234" autocomplete="off" style="flex:2"><button id="bEnviar" style="flex:none">Enviar solicitud</button></div>
     <p class="muted plan" id="planTxt"></p>
   </div>
 
   <div class="card hidden" id="cSolicitudes">
-    <h2>📨 Solicitudes</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-chat"/></svg></span>Solicitudes</h2>
     <ul class="list lista" id="solicitudes"></ul>
   </div>
 
   <div class="card">
-    <h2>👥 Mis contactos <span class="pill" id="nContactos">0</span></h2>
+    <h2><span class="ic-e"><svg><use href="#ic-usuarios"/></svg></span>Mis contactos <span class="pill" id="nContactos">0</span></h2>
     <ul class="list lista" id="contactos"></ul>
-    <p class="muted" style="font-size:13px;margin-bottom:0">🔒 Solo ves a tus propios contactos y ellos solo a los suyos. Se comparte tu nombre y tu tienda,
+    <p class="muted" style="font-size:13px;margin-bottom:0"><span class="ic-e"><svg><use href="#ic-candado"/></svg></span>Solo ves a tus propios contactos y ellos solo a los suyos. Se comparte tu nombre y tu tienda,
       nunca tu correo ni tu teléfono. Las tiendas no ven tus contactos.</p>
   </div>
 </main>
@@ -67,6 +68,9 @@
 <script>
 (async function () {
   const $ = (id) => document.getElementById(id);
+  // QA 1.6 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('chat') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast) siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
   Core.registerSW('../../');
   Core.marca();
   const yo = await Cuenta.require('../../');
@@ -74,8 +78,8 @@
   if (yo.role !== 'client') { location.replace('../../'); return; }
   const premium = !!yo.is_pro, limite = premium ? 20 : 3;
   $('planTxt').innerHTML = premium
-    ? '⭐ Premium: hasta <b>20 contactos</b> y hasta <b>5 mensajes seguidos</b> en el chat.'
-    : 'Free: hasta <b>3 contactos</b> y <b>1 mensaje a la vez</b> en el chat. <a href="../../#plan">⭐ Hazte Premium</a> para 20 contactos y 5 mensajes seguidos.';
+    ? IC('estrella', 'oro') + 'Premium: hasta <b>20 contactos</b> y hasta <b>5 mensajes seguidos</b> en el chat.'
+    : 'Free: hasta <b>3 contactos</b> y <b>1 mensaje a la vez</b> en el chat. <a href="../../#plan">' + IC('estrella', 'oro') + 'Hazte Premium</a> para 20 contactos y 5 mensajes seguidos.';
 
   let codigo = '';
   function pintarCodigo(c) {
@@ -83,7 +87,7 @@
     $('miCodigo').textContent = c;
     $('bWsp').href = 'https://wa.me/?text=' + encodeURIComponent('Agrégame como contacto en la app de ' + (yo.negocio || 'mi tienda') + ' (CodeFix). Mi código es: ' + c);
   }
-  try { pintarCodigo(await Cuenta.rpc('mi_codigo')); } catch (e) { $('miCodigo').textContent = '⚠️ ' + e.message; }
+  try { pintarCodigo(await Cuenta.rpc('mi_codigo')); } catch (e) { $('miCodigo').innerHTML = IC('alerta', 'ambar') + Core.esc(e.message); }
   $('bCopiar').onclick = () => navigator.clipboard.writeText(codigo).then(() => Core.toast('📋 Código copiado'));
   $('bCambiar').onclick = async () => {
     if (!await Core.confirmar('¿Cambiar tu código? El anterior deja de servir (tus contactos actuales se mantienen).')) return;
@@ -107,7 +111,7 @@
   const inicial = (n) => Core.esc((n || '?').trim().charAt(0).toUpperCase());
   async function cargar() {
     let l = [];
-    try { l = await Cuenta.rpc('mis_conexiones'); } catch (e) { $('contactos').innerHTML = '<li class="empty">⚠️ ' + Core.esc(e.message) + '</li>'; return; }
+    try { l = await Cuenta.rpc('mis_conexiones'); } catch (e) { $('contactos').innerHTML = '<li class="empty">' + IC('alerta', 'ambar') + Core.esc(e.message) + '</li>'; return; }
     const recibidas = l.filter((c) => c.estado === 'pendiente' && !c.enviada);
     const enviadas = l.filter((c) => c.estado === 'pendiente' && c.enviada);
     const aceptadas = l.filter((c) => c.estado === 'aceptada');
@@ -116,11 +120,11 @@
       '</b><div class="muted">' + Core.esc(c.tienda ? 'Cliente de ' + c.tienda : '') + ' · quiere conectarse contigo</div></div>' +
       '<button class="small ok" data-a="si" data-id="' + c.id + '">Aceptar</button><button class="small alt" data-a="no" data-id="' + c.id + '">Rechazar</button></li>').join('') +
       enviadas.map((c) => '<li><div class="avatar">' + inicial(c.nombre) + '</div><div class="grow"><b>' + Core.esc(c.nombre) +
-        '</b><div class="muted">⏳ Esperando su respuesta</div></div></li>').join('');
+        '</b><div class="muted">' + IC('arena') + 'Esperando su respuesta</div></div></li>').join('');
     $('nContactos').textContent = aceptadas.length + ' / ' + limite;
     $('contactos').innerHTML = aceptadas.length ? aceptadas.map((c) => '<li><div class="avatar">' + inicial(c.nombre) + '</div><div class="grow"><b>' +
       Core.esc(c.nombre) + '</b><div class="muted">' + Core.esc(c.tienda ? 'Cliente de ' + c.tienda : '') + '</div></div>' +
-      '<a class="btn small" href="../mensajes/?con=' + c.otro + '">💬 Chatear</a>' +
+      '<a class="btn small" href="../mensajes/?con=' + c.otro + '">' + IC('chat') + 'Chatear</a>' +
       '<button class="small danger" data-a="del" data-otro="' + c.otro + '" aria-label="Eliminar contacto">✕</button></li>').join('')
       : '<li class="empty">Aún no tienes contactos. Comparte tu código o agrega el de alguien.</li>';
   }
@@ -144,7 +148,6 @@
   cargar();
 })();
 </script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>

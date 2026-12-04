@@ -15,6 +15,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../../shared/core.js"></script>
 <style>
   body { padding-bottom: 0; }
@@ -70,7 +71,7 @@
         <input id="buscar" placeholder="Buscar conversación…" aria-label="Buscar conversación">
         <button class="small" id="bNuevo">＋ Nuevo</button>
       </div>
-      <p class="muted" style="font-size:12px;margin:8px 14px 0">🕒 Los mensajes se borran solos a los 30 días (te avisamos antes).</p>
+      <p class="muted" style="font-size:12px;margin:8px 14px 0"><span class="ic-e"><svg><use href="#ic-reloj"/></svg></span>Los mensajes se borran solos a los 30 días (te avisamos antes).</p>
       <div id="convs"></div>
       <div id="picker" class="hidden" style="padding:12px">
         <p class="muted">¿A quién quieres escribir?</p>
@@ -82,7 +83,7 @@
         <button class="small alt" id="bVolverLista" aria-label="Volver a la lista">‹</button>
         <div class="av" id="cabAv">C</div>
         <div class="grow"><b id="cabNombre"></b><div class="muted" id="cabSub"></div></div>
-        <button class="small alt" id="bBorrarChat" aria-label="Borrar chat">🗑️</button>
+        <button class="small alt" id="bBorrarChat" aria-label="Borrar chat"><span class="ic-e solo"><svg><use href="#ic-basura"/></svg></span></button>
         <button class="small alt" id="bBloquear">Bloquear</button>
       </div>
       <div class="msgs" id="msgs"><div class="vacio">Elige una conversación o toca <b>＋ Nuevo</b>.</div></div>
@@ -90,7 +91,7 @@
         <p class="tip" id="tip"></p>
         <div class="rapidas hidden" id="rapidas"></div>
         <div class="hidden" id="editRap">
-          <label for="rapTxt" id="rapLbl">⚡ Respuestas rápidas: una por línea</label>
+          <label for="rapTxt" id="rapLbl"><span class="ic-e"><svg><use href="#ic-rayo"/></svg></span>Respuestas rápidas: una por línea</label>
           <textarea id="rapTxt" maxlength="4200"></textarea>
           <div class="btns"><button class="small" id="bGuardarRap">Guardar</button><button class="small alt" id="bCancelRap">Cancelar</button></div>
         </div>
@@ -108,6 +109,9 @@
 <script>
 (async function () {
   const $ = (id) => document.getElementById(id);
+  // QA 1.6 · Íconos escritos en el código (núcleo iconos.js, cargado en el <head>): IC('chat') → <span class="ic-e"><svg>…</svg></span>.
+  // Avisos (toast), textos de los mensajes y respuestas rápidas (se envían tal cual) siguen con emoji.
+  const IC = (n, c) => CodeFixIconos.ic(n, c);
   Core.registerSW('../../');
   const yo = await Cuenta.require('../../');
   Cuenta.nav('chat');
@@ -115,7 +119,7 @@
     // G24: si la tienda no tiene el módulo → ▶️ Probar módulo (demo + prueba gratis + Comprar). Si está apagado para todos → no disponible.
     const main = document.querySelector('main');
     const lock = yo.role !== 'client' && window.CFX_MODULOS_TIENDA && await CFX_MODULOS_TIENDA.candado(main, 'chat', { rpc: (f, a) => Cuenta.rpc(f, a), alCambiar: () => setTimeout(() => location.reload(), 1200) });
-    if (!lock) main.innerHTML = '<p class="empty">💬 El chat no está disponible por ahora.</p>';
+    if (!lock) main.innerHTML = '<p class="empty">' + IC('chat') + 'El chat no está disponible por ahora.</p>';
     return;
   }
   const admin = yo.is_admin;
@@ -209,8 +213,8 @@
       const d = diaTxt(m.creado);
       const sep = d !== dia ? '<div class="dia">' + (dia = d) + '</div>' : '';
       return sep + '<div class="b' + (m.mio ? ' mio' : '') + '">' + Core.esc(m.texto) + '<small>' + hora(m.creado) +
-        (m.mio ? (m.leido ? ' · ✓✓ Visto' : ' · ✓ Enviado') : '<button class="rep" data-id="' + m.id + '" title="Reportar mensaje">🚩</button>') + '</small></div>';
-    }).join('') : '<div class="vacio">Escribe el primer mensaje 👋</div>';
+        (m.mio ? (m.leido ? ' · ✓✓ Visto' : ' · ✓ Enviado') : '<button class="rep" data-id="' + m.id + '" title="Reportar mensaje">' + IC('bandera', 'solo') + '</button>') + '</small></div>';
+    }).join('') : '<div class="vacio">Escribe el primer mensaje ' + IC('mano', 'en') + '</div>';
     $('msgs').scrollTop = $('msgs').scrollHeight;
     await pintarCupo();
     cargarLista();
@@ -225,9 +229,9 @@
     $('bEnviar').disabled = r <= 0;
     $('texto').disabled = r <= 0;
     $('tip').innerHTML = r <= 0
-      ? '⏳ ' + (lim === 1 ? 'Con Free envías 1 mensaje a la vez' : 'Ya enviaste ' + lim + ' mensajes seguidos') + '. Podrás escribir de nuevo cuando te respondan.' +
-        (lim === 1 && !Cuenta.isPro() ? ' <a href="../../#plan">⭐ Premium: hasta 5</a>' : '')
-      : '💡 Envía tu mensaje completo: tienes <b>' + r + ' de ' + lim + '</b> mensaje' + (lim === 1 ? '' : 's') + ' antes de recibir respuesta.';
+      ? IC('arena') + (lim === 1 ? 'Con Free envías 1 mensaje a la vez' : 'Ya enviaste ' + lim + ' mensajes seguidos') + '. Podrás escribir de nuevo cuando te respondan.' +
+        (lim === 1 && !Cuenta.isPro() ? ' <a href="../../#plan">' + IC('estrella', 'oro') + 'Premium: hasta 5</a>' : '')
+      : IC('enviar') + 'Envía tu mensaje completo: tienes <b>' + r + ' de ' + lim + '</b> mensaje' + (lim === 1 ? '' : 's') + ' antes de recibir respuesta.';
   }
 
   async function enviar() {
@@ -258,13 +262,13 @@
     const l = rapidas && rapidas.length ? rapidas : SUGERIDAS.slice(0, limRap);
     $('rapidas').classList.toggle('hidden', !conRapidas || !actual);
     $('rapidas').innerHTML = l.map((t, i) => '<button class="alt" data-r="' + i + '" title="' + Core.esc(t) + '">' + Core.esc(t) + '</button>').join('') +
-      '<button data-r="editar" aria-label="Editar respuestas rápidas">⚡ Editar</button>';
+      '<button data-r="editar" aria-label="Editar respuestas rápidas">' + IC('lapiz') + 'Editar</button>';
   }
   $('rapidas').onclick = (e) => {
     const b = e.target.closest('button[data-r]');
     if (!b) return;
     if (b.dataset.r === 'editar') {
-      $('rapLbl').innerHTML = '⚡ Respuestas rápidas: una por línea (' + (limRap === 20 ? 'Pro: hasta 20' : 'Free: hasta 3 · <a href="../../#plan">Pro: 20</a>') + ')';
+      $('rapLbl').innerHTML = IC('rayo') + 'Respuestas rápidas: una por línea (' + (limRap === 20 ? 'Pro: hasta 20' : 'Free: hasta 3 · <a href="../../#plan">Pro: 20</a>') + ')';
       $('rapTxt').value = (rapidas && rapidas.length ? rapidas : SUGERIDAS.slice(0, limRap)).join('\n');
       $('editRap').classList.remove('hidden'); $('rapidas').classList.add('hidden');
       $('rapTxt').focus();
@@ -289,8 +293,8 @@
   $('texto').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(min-width: 860px)').matches) { e.preventDefault(); enviar(); } });
 
   $('msgs').onclick = async (e) => {
-    const id = e.target.dataset && e.target.dataset.id;
-    if (!id || !e.target.classList.contains('rep')) return;
+    const rep = e.target.closest('.rep'), id = rep && rep.dataset.id; // closest(): el toque puede caer en el dibujo del ícono
+    if (!id) return;
     const motivo = await Core.pedir('¿Por qué reportas este mensaje? (spam, insultos, fraude…)');
     if (motivo === null) return;
     try {
@@ -343,7 +347,6 @@
   setInterval(() => { if (!document.hidden && !actual) cargarLista(); }, 20000);
 })();
 </script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>

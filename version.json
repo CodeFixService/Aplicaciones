@@ -1,6 +1,6 @@
 {
-  "version": "7.37",
+  "version": "7.38",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎯 Pestañas y filtros: solo la opción elegida queda pintada con tu color (antes quedaban todas marcadas) y siempre se centra en la tira."
+  "notas": "🎨 Íconos: Mensajes, Contactos, crear tienda, ofertas exclusivas, legal y panel con íconos escritos en el código, sin emoji que parpadee."
 }

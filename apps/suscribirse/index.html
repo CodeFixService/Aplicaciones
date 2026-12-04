@@ -14,6 +14,7 @@
 <script src="../../shared/seguro.js"></script>
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
 <script src="../../shared/core.js"></script>
 <style>
   body { padding-bottom: 24px; }
@@ -26,27 +27,27 @@
 </head>
 <body>
 <main class="box">
-  <div class="hero"><div class="ico">🔔</div><h1 id="titulo">Ofertas exclusivas</h1>
+  <div class="hero"><div class="ico"><span class="ic-e solo"><svg><use href="#ic-campana"/></svg></span></div><h1 id="titulo">Ofertas exclusivas</h1>
     <p class="muted" id="sub">Recibe promociones directo en tu celular.</p></div>
 
   <div class="card" id="cCuenta">
-    <h2>👤 ¿Ya eres cliente con cuenta?</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-usuario"/></svg></span>¿Ya eres cliente con cuenta?</h2>
     <p class="muted">Ingresa con el correo y la contraseña que te dio la tienda para ver productos, ofertas y escribirle.</p>
     <div class="btns"><a class="btn" id="bCuenta" href="../../" style="flex:1">Ingresar</a></div>
-    <div class="btns hidden" id="rowAcceso"><a class="btn ok" id="bAcceso" target="_blank" rel="noopener" style="flex:1">💬 Pedir acceso por WhatsApp</a></div>
+    <div class="btns hidden" id="rowAcceso"><a class="btn ok" id="bAcceso" target="_blank" rel="noopener" style="flex:1"><span class="ic-e"><svg><use href="#ic-chat"/></svg></span>Pedir acceso por WhatsApp</a></div>
   </div>
   <div class="card" id="form">
-    <h2>🔔 O solo recibe avisos, sin cuenta</h2>
+    <h2><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>O solo recibe avisos, sin cuenta</h2>
     <label>Tu nombre</label><input id="nombre" maxlength="60" autocomplete="given-name">
     <label>Correo (opcional)</label><input id="email" type="email" autocomplete="email" placeholder="para recibir también por correo">
     <p class="err" id="err"></p>
-    <div class="btns"><button id="btn" style="flex:1">🔔 Quiero recibir ofertas</button></div>
+    <div class="btns"><button id="btn" style="flex:1"><span class="ic-e"><svg><use href="#ic-campana"/></svg></span>Quiero recibir ofertas</button></div>
     <p class="muted" id="ios" hidden>En iPhone: toca Compartir → <b>Agregar a inicio</b>, abre desde ahí y vuelve a tocar el botón.
       O deja tu correo y te llegarán por email.</p>
   </div>
 
   <div class="card hidden" id="ok">
-    <div style="font-size:48px">✅</div>
+    <div style="font-size:48px"><span class="ic-e verde solo"><svg><use href="#ic-ok"/></svg></span></div>
     <h2>¡Listo!</h2>
     <p class="muted" id="okTxt"></p>
   </div>
@@ -109,7 +110,6 @@
   };
 })();
 </script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>

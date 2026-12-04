@@ -12,10 +12,11 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/seguro.js"></script>
+<script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head> -->
 </head>
 <body>
 <!-- G34 · 🧭 El panel de administrador de Despega Pyme ahora está en el Centro de Mando (CM → Apps → Despega Pyme → 🧭 Panel). -->
-<p>🧭 El panel ahora está en el <b>Centro de Mando</b>.</p>
+<p><span class="ic-e"><svg><use href="#ic-brujula"/></svg></span>El panel ahora está en el <b>Centro de Mando</b>.</p>
 <p><a id="ir" href="https://saas.juanjosuecastilloloyola.workers.dev/admin/">Abrir el Centro de Mando</a></p>
 <script src="../../shared/ayuda.js"></script>
 <script>
@@ -25,7 +26,6 @@
     location.replace(document.getElementById('ir').href);
   })();
 </script>
-<script src="../../shared/iconos.js"></script>
 <script src="../../shared/instalar.js"></script>
 <script src="../../shared/barra.js"></script>
 <script src="../../shared/auto.js"></script>
