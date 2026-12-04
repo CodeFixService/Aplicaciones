@@ -52,6 +52,8 @@
   .marcaLogo { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 14px; display: grid; place-items: center;
     background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #000)); color: var(--brand-ink);
     font-size: 30px; font-weight: 800; box-shadow: 0 10px 30px color-mix(in srgb, var(--brand) 35%, transparent); }
+  /* Ícono real de la app en el ingreso (antes: letra "C" o el logo de CodeFix) */
+  .marcaLogo.appLogo { background: #0b1020 url(icons/icon-192.png) center / cover no-repeat; box-shadow: 0 10px 30px rgba(15, 23, 42, .3); }
   .login h2 { justify-content: center; text-align: center; font-size: 22px; margin-bottom: 4px; }
   .login .sub { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 18px; }
   .tabs2 { display: flex; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 4px; }
@@ -132,7 +134,7 @@
   <!-- Ingresar / registrarse -->
   <section id="v-login" class="hidden">
     <div class="card login">
-      <div class="marcaLogo" id="loginLogo">C</div>
+      <div class="marcaLogo appLogo" id="loginLogo" role="img" aria-label="Despega Pyme"></div>
       <h2 id="loginTitulo" data-texto="login_titulo">Ingresa a tu cuenta</h2>
       <p class="sub" id="loginSub" data-texto="login_bajada">Publicidad, clientes, ventas y notificaciones en un solo lugar.</p>
       <div class="tabs2 hidden">
@@ -474,18 +476,13 @@ try {
     Cuenta.rpc('negocio_publico', { p_id: clienteDe }).then((n) => {
       if (!n) return;
       $('loginSub').textContent = 'Ingresa con el correo y la contraseña que te dio ' + n.empresa + '.';
-      $('loginLogo').textContent = (n.empresa || 'C').charAt(0).toUpperCase();
     }).catch(() => {});
   }
   setModo(modo);
-  // Ingreso sin sesión: logo y color de la marca.
+  // Ingreso sin sesión: color de la marca (el ícono es siempre el de la app).
   Cuenta.marcaLista.then((m) => {
     if (Cuenta.account) return;
     if (m && /^#[0-9a-f]{6}$/i.test(m.color || '')) Core.tema.aplicar(m.color);
-    if (!clienteDe && m && Cuenta.esLogo(m.logo)) {
-      $('loginLogo').textContent = '';
-      $('loginLogo').style.background = '#fff url("' + m.logo + '") center / cover no-repeat';
-    }
   });
 
   $('fLogin').onsubmit = async (e) => {

@@ -2,6 +2,7 @@
    notificaciones, copias de seguridad y marca. */
 (function (global) {
   'use strict';
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
 
   function store(ns) {
     const key = (k) => ns + ':' + k;
@@ -221,7 +222,7 @@
       d.className = 'elegir';
       d.innerHTML = '<div role="dialog" aria-label="' + esc(titulo) + '"><b>' + esc(titulo) + '</b>' +
         opciones.map((o, i) => '<button type="button" class="alt" data-i="' + i + '">' + esc(o) + '</button>').join('') +
-        (otro ? '<button type="button" class="alt" data-otro="1">✏️ Otro…</button>' : '') +
+        (otro ? '<button type="button" class="alt" data-otro="1">' + IC('✏️ ', 'lapiz') + 'Otro…</button>' : '') +
         '<button type="button" class="small" data-x="1">Cancelar</button></div>';
       const fin = (v) => { d.remove(); resolve(v); };
       d.onclick = (e) => {
@@ -322,7 +323,7 @@
 
   // Pie de página con la marca (solo "CodeFix") en todas las pantallas.
   // Versión visible al pie de cada pantalla (para saber si el celular ya se actualizó).
-  const APP_VERSION = '7.38';
+  const APP_VERSION = '7.39';
   const DB_VERSION = '6.06'; // versión que debe tener la base (supabase/instalar.sql → db_version y version.json → bd)
 
   function marca() {
@@ -388,7 +389,7 @@
   }
   const facturaCampos = (v) => FAC.map((f) => '<label>' + f[1] + '<input data-fac="' + f[0] + '" maxlength="' + f[3] + '" placeholder="' + esc(f[2]) + '"' +
     (f[0] === 'correo' ? ' type="email" inputmode="email"' : f[0] === 'rut' ? ' autocapitalize="characters"' : '') + ' value="' + esc((v || {})[f[0]] || '') + '"></label>').join('');
-  const facturaHtml = (v) => '<details class="factura"><summary>🧾 Necesito factura</summary><p class="muted" style="font-size:13px;margin:6px 0">La tienda te emite factura con estos datos (si no, va boleta).</p>' + facturaCampos(v) + '</details>';
+  const facturaHtml = (v) => '<details class="factura"><summary>' + IC('🧾 ', 'recibo') + 'Necesito factura</summary><p class="muted" style="font-size:13px;margin:6px 0">La tienda te emite factura con estos datos (si no, va boleta).</p>' + facturaCampos(v) + '</details>';
   function facturaRevisar(o) {
     if (!rutOk(o.rut)) throw new Error('🧾 Revisa el RUT de la factura');
     const F = { razon: 'la razón social', giro: 'el giro', direccion: 'la dirección', comuna: 'la comuna' };
@@ -405,7 +406,7 @@
   function facturaHoja(prev) {
     return new Promise((resolve) => {
       const d = document.createElement('div'); d.className = 'elegir';
-      d.innerHTML = '<div role="dialog" aria-label="Datos de factura" style="max-height:90vh;overflow:auto"><b>🧾 Datos de factura</b>' + facturaCampos(prev) +
+      d.innerHTML = '<div role="dialog" aria-label="Datos de factura" style="max-height:90vh;overflow:auto"><b>' + IC('🧾 ', 'recibo') + 'Datos de factura</b>' + facturaCampos(prev) +
         '<p class="aviso hidden" data-err></p><button type="button" data-g>Guardar</button>' + (prev ? '<button type="button" class="alt" data-q>Quitar factura (va boleta)</button>' : '') +
         '<button type="button" class="small" data-x>Cancelar</button></div>';
       const fin = (v) => { d.remove(); resolve(v); };

@@ -4,6 +4,7 @@
    Uso: CFX_TAP.cobrar(monto, { titulo }) → Promise<{ proveedor } | null>.   CFX_TAP.proveedor() → id elegido en este celular. */
 (function () {
   'use strict';
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
   if (window.CFX_TAP) return;
   const d = document;
   /* G33: Claude elige → Mercado Pago primero (el que más pymes ya tienen en Chile). Package = app de Android; si no está instalada, abre su ficha en Play Store. */
@@ -48,15 +49,15 @@
       function pinta() {
         const p = PROV.find((x) => x.id === elegido), url = enlace(p);
         v.classList.toggle('sin-app', !url);
-        c.innerHTML = '<h2>📲 ' + (o.titulo ? String(o.titulo).replace(/[<>&"]/g, '') : 'Tarjeta en el celular') + '</h2>' +
+        c.innerHTML = '<h2>' + IC('📲 ', 'celular') + (o.titulo ? String(o.titulo).replace(/[<>&"]/g, '') : 'Tarjeta en el celular') + '</h2>' +
           '<p>El cliente acerca su tarjeta (o su celular) a la parte de atrás de tu teléfono. Se cobra en la app de tu proveedor.</p>' +
           '<div class="cfx-tap-m"><b>' + plata(monto) + '</b><button type="button" data-copiar aria-label="Copiar monto">📋 Copiar</button></div>' +
           '<p style="margin-bottom:6px"><b>Tu app de cobro</b></p><div class="cfx-tap-p">' +
           PROV.map((x) => '<button type="button" data-p="' + x.id + '" class="' + (x.id === elegido ? 'on' : '') + '">' + x.nombre + '</button>').join('') + '</div>' +
-          (android ? '' : '<p>⚠️ Cobrar con el celular funciona en <b>Android con NFC</b>. Aquí cobra en tu app o máquina y luego confirma.</p>') +
+          (android ? '' : '<p>' + IC('⚠️ ', 'alerta', 'ambar') + 'Cobrar con el celular funciona en <b>Android con NFC</b>. Aquí cobra en tu app o máquina y luego confirma.</p>') +
           '<p class="vuelta">¿Se aprobó el pago de ' + plata(monto) + '?</p>' +
-          '<div class="cfx-tap-b">' + (url ? '<button type="button" class="abre" data-abrir>📲 Abrir ' + p.nombre + '</button>' : '<p style="margin:0">Abre tu app de cobro, cobra ' + plata(monto) + ' y vuelve aquí.</p>') +
-          '<button type="button" class="si" data-si>✅ Se aprobó</button><button type="button" data-no>Cancelar</button></div>';
+          '<div class="cfx-tap-b">' + (url ? '<button type="button" class="abre" data-abrir>' + IC('📲 ', 'celular') + 'Abrir ' + p.nombre + '</button>' : '<p style="margin:0">Abre tu app de cobro, cobra ' + plata(monto) + ' y vuelve aquí.</p>') +
+          '<button type="button" class="si" data-si>' + IC('✅ ', 'ok', 'verde') + 'Se aprobó</button><button type="button" data-no>Cancelar</button></div>';
       }
       function cerrar(r) { d.removeEventListener('visibilitychange', vis); try { v.close(); } catch (_) {} v.remove(); fin(r); }
       function vis() { if (salio && d.visibilityState === 'visible') v.classList.add('volvio'); }

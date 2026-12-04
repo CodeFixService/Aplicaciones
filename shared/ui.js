@@ -400,7 +400,7 @@
           '<span class="ca-txt"><b>' + escH(a.t) + '</b><small>' + escH(abierta ? (o.titulo || 'Elige una opción') : (o.aviso || 'Toca para cambiar')) + '</small></span><span class="ca-flecha" aria-hidden="true"></span></button>' +
         (abierta ? '<div class="ca-lista" role="listbox">' + L.map((x) => { const on = String(x.id) === String(a.id); return '<div class="ca-fila' + (on ? ' on' : '') + '">' +
             '<button type="button" class="ca-op" role="option" aria-selected="' + on + '" data-' + dato + '="' + escH(x.id) + '">' + fig(x) +
-              '<span class="ca-txt"><b>' + escH(x.t) + '</b>' + (x.sub ? '<small>' + escH(x.sub) + '</small>' : '') + '</span>' + (on ? '<span class="ca-ok" aria-hidden="true">✓</span>' : '') + '</button>' +
+              '<span class="ca-txt"><b>' + escH(x.t) + '</b>' + (x.sub ? '<small>' + escH(x.sub) + '</small>' : '') + '</span>' + (on ? '<span class="ca-ok" aria-hidden="true">' + (window.CodeFixIconos ? window.CodeFixIconos.ic('check', 'solo') : '✓') + '</span>' : '') + '</button>' +
             (o.extra ? (o.extra(x, st.editando) || '') : '') + '</div>'; }).join('') + (o.pie ? (o.pie(st.editando) || '') : '') + '</div>' : '') + '</div>';
       const sin = (i) => { const s2 = d.createElement('span'); s2.className = 'ca-img sin'; i.replaceWith(s2); };
       cont.querySelectorAll('img.ca-img').forEach((i) => { if (i.complete && !i.naturalWidth) sin(i); else i.onerror = () => sin(i); });
@@ -582,7 +582,7 @@
   function hoja(tit, html) {
     if (abierta) abierta.close();
     const g = d.createElement('dialog'); g.className = 'cfx-el';
-    g.innerHTML = '<div role="document"><div class="cfx-el-asa"></div><div class="cfx-el-cab"><b>' + esc(tit) + '</b><button type="button" class="cfx-el-x" data-x aria-label="Cerrar">✕</button></div>' + html + '</div>';
+    g.innerHTML = '<div role="document"><div class="cfx-el-asa"></div><div class="cfx-el-cab"><b>' + esc(tit) + '</b><button type="button" class="cfx-el-x" data-x aria-label="Cerrar">' + (window.CodeFixIconos ? window.CodeFixIconos.ic('cerrar', 'solo') : '✕') + '</button></div>' + html + '</div>';
     (d.body || d.documentElement).appendChild(g);
     g.addEventListener('click', (ev) => { if (ev.target === g || ev.target.closest('[data-x]')) g.close(); });
     g.addEventListener('close', () => { g.remove(); if (abierta === g) abierta = null; });

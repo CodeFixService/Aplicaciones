@@ -320,9 +320,28 @@
     obs = new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'characterData') anotar(m.target); else m.addedNodes.forEach(anotar); }));
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
+  // QA 1.7 · Texto que llega como DATO con emojis (estados, medios de pago, tipos): HTML escapado con cada emoji ya como ícono escrito
+  // (mismo nombre/color de M, palabra de W y lugar: al inicio se come el espacio, en medio "en", solo "solo"). Lo que no está en M queda igual.
+  const escH = (x) => x.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  function txt(s) {
+    s = String(s == null ? '' : s);
+    const solo = !s.replace(EMO, '').trim();
+    let out = '', ult = 0, prim = true, m;
+    EMO.lastIndex = 0;
+    while ((m = EMO.exec(s))) {
+      let d = M[clave(m[0])]; if (!d) continue;
+      if (!ESTADO.has(d[0])) { const w = LETRA.exec(s.slice(m.index + m[0].length)), o = w && W[w[1].toLowerCase()]; if (o && o !== d[0]) d = [o, '']; }
+      const antes = s.slice(ult, m.index), alInicio = prim && !antes.trim();
+      if (antes && !alInicio) out += escH(antes);
+      out += ic(d[0], [d[1], solo ? 'solo' : alInicio ? '' : 'en'].filter(Boolean).join(' '));
+      ult = m.index + m[0].length; prim = false;
+      if (alInicio) ult += /^\s*/.exec(s.slice(ult))[0].length;
+    }
+    return out + escH(s.slice(ult));
+  }
   // Para el núcleo: svg('usuario') dibuja un ícono por nombre; deEmoji('👤') da el nombre del ícono de ese emoji (o null).
   const deEmoji = (e) => { const m = RX.exec(String(e || '')); const d = m && M[m[2].replace(/️/g, '')]; return d ? d[0] : null; };
-  window.CodeFixIconos = { procesar, iconos: Object.keys(P), svg: (n) => (P[n] ? svg(n) : ''), ic, deEmoji };
+  window.CodeFixIconos = { procesar, iconos: Object.keys(P), svg: (n) => (P[n] ? svg(n) : ''), ic, deEmoji, txt };
   catalogo(); // ya, sin esperar el <body>: los íconos escritos en el código se ven apenas se dibujan
   if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
 })();

@@ -8,6 +8,7 @@
    API: CFX_EQUIPOS.dispositivo() · CFX_EQUIPOS.nombre() · CFX_EQUIPOS.revisar() */
 (function () {
   'use strict';
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
   if (window.CFX_EQUIPOS || !window.fetch) return;
   const orig = window.fetch.bind(window), vistos = {};
   let ultimo = null, cuando = 0, abierta = null;
@@ -98,7 +99,7 @@
       const v = document.createElement('dialog'); v.className = 'cfx-eq'; abierta = v;
       v.addEventListener('cancel', (e) => e.preventDefault());
       const otros = (j.equipos || []).filter((x) => !x.este);
-      v.innerHTML = '<div class="cfx-eq-c" role="alertdialog" aria-modal="true" aria-labelledby="cfxEqT"><h2 id="cfxEqT">📱 Tienes ' + otros.length + ' equipos abiertos</h2>' +
+      v.innerHTML = '<div class="cfx-eq-c" role="alertdialog" aria-modal="true" aria-labelledby="cfxEqT"><h2 id="cfxEqT">' + IC('📱 ', 'celular') + 'Tienes ' + otros.length + ' equipos abiertos</h2>' +
         '<p>Tu cuenta se puede usar en ' + esc(j.tope) + ' equipos a la vez. Elige cuál cerrar para entrar en este (' + esc(nombre()) + ').</p><ul class="cfx-eq-l">' +
         otros.map((x) => '<li><div><b>' + esc(x.nombre) + '</b><small>Último uso: ' + esc(hace(x.visto)) + '</small></div><button type="button" data-eq="' + esc(x.sesion) + '">Cerrar</button></li>').join('') +
         '</ul><p class="cfx-eq-e" role="status"></p><button type="button" class="cfx-eq-no" data-eq-no>No entrar en este equipo</button></div>';

@@ -3,6 +3,7 @@
    para poder usar la app sin internet (máx. 7 días sin conectarse). */
 (function (global) {
   'use strict';
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
 
   const cfg = global.CFX_CONFIG || {};
   const configured = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !/^PEGA_/.test(cfg.SUPABASE_ANON_KEY));
@@ -31,10 +32,12 @@
   let marca = {};
   try { marca = JSON.parse(localStorage.getItem('cfx:marca')) || {}; } catch (e) { marca = {}; }
   const esLogo = (l) => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(l || '');
-  // Logo arriba, al lado del nombre: la empresa (y su equipo) ve el suyo; el cliente, el de su tienda; si no hay, el de la marca.
+  // Logo arriba, al lado del nombre: la empresa (y su equipo) ve el suyo; el cliente, el de su tienda; si no hay, el ícono de la app
+  // (icons/icon-192.png; antes era el logo de la marca CodeFix).
+  const ICONO_APP = new URL('../icons/icon-192.png', (document.currentScript && document.currentScript.src) || location.href).href;
   function aplicarLogo(a) {
     const propio = a && (a.role === 'client' || a.role === 'equipo' ? a.negocio_logo : a.logo);
-    const logo = esLogo(propio) ? propio : esLogo(marca.logo) ? marca.logo : '';
+    const logo = esLogo(propio) ? propio : ICONO_APP;
     document.documentElement.classList.toggle('con-logo', !!logo);
     if (logo) document.documentElement.style.setProperty('--logo', 'url("' + logo + '")');
     return logo;
@@ -378,7 +381,7 @@
     if (document.getElementById('cfxUpd')) return;
     const d = document.createElement('div');
     d.id = 'cfxUpd'; d.className = 'actualizar';
-    d.innerHTML = '<div class="grow"><b>🔄 Hay una versión nueva</b><br><span>Tienes la v' + actual + ' · Nueva: v' + nueva +
+    d.innerHTML = '<div class="grow"><b>' + IC('🔄 ', 'refrescar') + 'Hay una versión nueva</b><br><span>Tienes la v' + actual + ' · Nueva: v' + nueva +
       (soloAdmin ? ' · solo tú: pruébala y libérala en Ajustes → Versión' : '') + '</span></div><button class="small" type="button">Actualizar</button>';
     d.querySelector('button').onclick = () => actualizarAhora(d.querySelector('button'), null); // el admin prueba primero; libera aparte
     (document.querySelector('main') || document.body).prepend(d);
@@ -492,9 +495,9 @@
       localStorage.setItem(k, String(Date.now()));
       const d = document.createElement('div');
       d.className = 'hoja'; d.id = 'cfxPush'; d.dataset.cfxPush = '';
-      d.innerHTML = '<div><span style="font-size:28px">🔔</span><div class="grow"><b>Activa las notificaciones</b><br>' +
+      d.innerHTML = '<div><span style="font-size:28px">' + IC('🔔', 'campana', 'solo') + '</span><div class="grow"><b>Activa las notificaciones</b><br>' +
         (negado ? 'Están bloqueadas: actívalas en los ajustes del navegador (candado junto a la dirección).' : 'Es muy importante: así te enteras al tiro de pedidos, pagos y mensajes.') +
-        '</div>' + (negado ? '' : '<button class="small" type="button">Activar</button>') + '<button class="small alt" type="button" aria-label="Ahora no">✕</button></div>';
+        '</div>' + (negado ? '' : '<button class="small" type="button">Activar</button>') + '<button class="small alt" type="button" aria-label="Ahora no">' + IC('✕', 'cerrar', 'solo') + '</button></div>';
       const bs = d.querySelectorAll('button');
       bs[bs.length - 1].onclick = () => d.remove();
       if (!negado) bs[0].onclick = async () => {

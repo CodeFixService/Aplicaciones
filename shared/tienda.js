@@ -1,6 +1,7 @@
 // CodeFix · Núcleo (módulo opcional, C17) · Tienda (catálogo del cliente y página pública): tarjetas estilo tienda, vista de 1, 2 o 3 columnas con un botón,
 // y las opciones (colores, tallas) como botones. No cambia cómo se arma el pedido: el <select> sigue guardando la opción.
 (function () {
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
   const d = document, grid = d.getElementById('grid');
   if (!grid || window.CFX_TIENDA) return;
   window.CFX_TIENDA = true;
@@ -153,14 +154,14 @@
     const pintar = () => {
       const x = varDe(k, op), ag = !add || add.disabled || CFX_FICHA.agotada(k, op), pre = x && x.precio != null ? plata(x.precio) : base;
       z.innerHTML = '<div class="t-ficha">' + (foto ? '<img src="' + esc(foto.src) + '" alt="">' : '') + '<h3>' + esc(nombre) + '</h3><div class="t-p">' + esc(pre) + '</div>' +
-        (desc ? '<p class="t-d">' + esc(desc.textContent) + '</p>' : '') + (window.CFX_LINK_PRODUCTO && it.dataset.k ? '<button type="button" class="alt small" data-f-comp style="align-self:flex-start">🔗 Compartir</button>' : '') +
-        (window.CFX_WA_PRODUCTO && it.dataset.k ? '<a class="btn ok small" data-f-wa target="_blank" rel="noopener" style="align-self:flex-start" href="' + esc(window.CFX_WA_PRODUCTO(it.dataset.k, nombre, pre, op)) + '">💬 Pedir por WhatsApp</a>' : '') +
+        (desc ? '<p class="t-d">' + esc(desc.textContent) + '</p>' : '') + (window.CFX_LINK_PRODUCTO && it.dataset.k ? '<button type="button" class="alt small" data-f-comp style="align-self:flex-start">' + IC('🔗 ', 'compartir') + 'Compartir</button>' : '') +
+        (window.CFX_WA_PRODUCTO && it.dataset.k ? '<a class="btn ok small" data-f-wa target="_blank" rel="noopener" style="align-self:flex-start" href="' + esc(window.CFX_WA_PRODUCTO(it.dataset.k, nombre, pre, op)) + '">' + IC('💬 ', 'chat') + 'Pedir por WhatsApp</a>' : '') +
         (ops.length ? '<b>Elige una opción</b><div class="opc-chips" role="group" aria-label="Opciones">' + ops.map((o) => { const c = window.colorDe(o), a = CFX_FICHA.agotada(k, o);
           return '<button type="button" class="opc-ch' + (c ? ' sw' : '') + (o === op ? ' on' : '') + (a ? ' agot' : '') + '" data-f-op="' + esc(o) + '" title="' + esc(o) + '"' + (c ? ' style="--sw:' + c + '"' : '') + '>' + (c ? '<i></i><span class="sr">' + esc(o) + '</span>' : esc(o)) + '</button>'; }).join('') + '</div>' + (c0(op) ? '<small class="muted">' + esc(op) + '</small>' : '') : '') +
         (ag ? '' : '<div class="t-q"><button type="button" class="alt" data-f-n="-1" aria-label="Uno menos">−</button><b>' + n + '</b><button type="button" class="alt" data-f-n="1" aria-label="Uno más">+</button></div>') +
         (mas.length ? '<b>Te puede gustar</b><div class="t-mas">' + mas.map((x, i) => { const f = x.querySelector('.foto'), p = [...x.querySelectorAll('.p:not(.tachado)')].pop();
-          return '<button type="button" data-f-mas="' + i + '">' + (f ? '<img src="' + esc(f.src) + '" alt="" loading="lazy">' : '<i>🛍️</i>') + '<span>' + esc(x.querySelector(':scope>b').textContent) + '</span><small>' + esc(p ? p.dataset.base || p.textContent : '') + '</small></button>'; }).join('') + '</div>' : '') +
-        '<div class="t-barra">' + (ag && avisa ? '<button type="button" class="alt" data-f-avisa>' + esc(avisa.textContent) + '</button>' : '<button type="button" class="ok" data-f-add' + (ag ? ' disabled' : '') + '>' + (ag ? 'Agotado' : '➕ Agregar' + (pre ? ' · ' + esc(n > 1 ? plata((x && x.precio != null ? x.precio : (window.Core && Core.precioNum ? Core.precioNum(base) : 0)) * n) : pre) : '')) + '</button>') + '</div></div>';
+          return '<button type="button" data-f-mas="' + i + '">' + (f ? '<img src="' + esc(f.src) + '" alt="" loading="lazy">' : '<i>' + IC('🛍️', 'carro', 'solo') + '</i>') + '<span>' + esc(x.querySelector(':scope>b').textContent) + '</span><small>' + esc(p ? p.dataset.base || p.textContent : '') + '</small></button>'; }).join('') + '</div>' : '') +
+        '<div class="t-barra">' + (ag && avisa ? '<button type="button" class="alt" data-f-avisa>' + esc(avisa.textContent) + '</button>' : '<button type="button" class="ok" data-f-add' + (ag ? ' disabled' : '') + '>' + (ag ? 'Agotado' : IC('➕ ', 'mas') + 'Agregar' + (pre ? ' · ' + esc(n > 1 ? plata((x && x.precio != null ? x.precio : (window.Core && Core.precioNum ? Core.precioNum(base) : 0)) * n) : pre) : '')) + '</button>') + '</div></div>';
     };
     const c0 = (o) => o && window.colorDe(o);
     z.onclick = (e) => {

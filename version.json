@@ -1,6 +1,6 @@
 {
-  "version": "7.38",
+  "version": "7.39",
   "bd": "6.06",
   "funcion": "3.9",
-  "notas": "🎨 Íconos: Mensajes, Contactos, crear tienda, ofertas exclusivas, legal y panel con íconos escritos en el código, sin emoji que parpadee."
+  "notas": "🎨 Íconos: pagos, módulos, compras recurrentes, vitrina, planillas y Estudio con íconos escritos en el código; el ingreso y la barra de arriba muestran el ícono nuevo de la app (o tu logo si lo subiste)."
 }

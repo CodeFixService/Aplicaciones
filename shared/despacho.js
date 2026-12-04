@@ -6,6 +6,7 @@
    Despacho.editor(el, rpc, { courier }) → en Ajustes de la tienda: retiro sí/no, despacho gratis desde, y precio por comuna. */
 (function (global) {
   'use strict';
+  const IC = (e, n, c) => (window.CodeFixIconos ? window.CodeFixIconos.ic(n, c) : e);  // QA 1.7: ícono escrito en el código (emoji si iconos.js aún no cargó)
   const COMUNAS_RM = ['Cerrillos', 'Cerro Navia', 'Conchalí', 'El Bosque', 'Estación Central', 'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja',
     'La Pintana', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Lo Espejo', 'Lo Prado', 'Macul', 'Maipú', 'Ñuñoa', 'Pedro Aguirre Cerda', 'Peñalolén', 'Providencia',
     'Pudahuel', 'Quilicura', 'Quinta Normal', 'Recoleta', 'Renca', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago', 'Vitacura', 'Puente Alto', 'Pirque',
@@ -42,11 +43,11 @@
     const fila = $('dOtraFila'); if (fila) fila.classList.toggle('hidden', !otra());
     const q = otra() && resto() === 'courier' ? Q[qKey(destino())] : null;
     if (c == null && otra() && resto() === 'courier' && destino().length >= 3) {
-      p.innerHTML = !q ? '⏳ Cotizando el envío a ' + esc(destino()) + '…' : '⚠️ ' + esc(q.error);
+      p.innerHTML = !q ? IC('⏳ ', 'arena') + 'Cotizando el envío a ' + esc(destino()) + '…' : IC('⚠️ ', 'alerta', 'ambar') + esc(q.error);
       return;
     }
-    p.innerHTML = c == null ? (otra() ? 'Escribe tu comuna para ver el costo del despacho.' : 'Elige tu comuna para ver el costo del despacho.') : c === 'por_pagar' ? '📦 Envío <b>por pagar</b>: lo pagas al recibir (courier). La tienda te manda el código de seguimiento.'
-      : c === 0 ? '🚚 Despacho <b>gratis</b> a ' + esc(a) + '.' : '🚚 Despacho' + (q && q.servicio ? ' ' + esc(q.servicio) : '') + ' a ' + esc(a) + ': <b>' + pesos(c) + '</b> (se suma al total del pedido).';
+    p.innerHTML = c == null ? (otra() ? 'Escribe tu comuna para ver el costo del despacho.' : 'Elige tu comuna para ver el costo del despacho.') : c === 'por_pagar' ? IC('📦 ', 'caja') + 'Envío <b>por pagar</b>: lo pagas al recibir (courier). La tienda te manda el código de seguimiento.'
+      : c === 0 ? IC('🚚 ', 'camion') + 'Despacho <b>gratis</b> a ' + esc(a) + '.' : IC('🚚 ', 'camion') + 'Despacho' + (q && q.servicio ? ' ' + esc(q.servicio) : '') + ' a ' + esc(a) + ': <b>' + pesos(c) + '</b> (se suma al total del pedido).';
     if (C.gratis_desde > 0 && c && c !== 'por_pagar') p.innerHTML += '<br>Gratis desde ' + pesos(C.gratis_desde) + '.';
   }
   // G102 b: tarifa del courier (la calcula el servidor; aquí solo se muestra). Espera a que dejes de escribir.
@@ -104,19 +105,19 @@
     let d = { retiro: true, gratis_desde: 0, zonas: [], resto: { modo: 'no', precio: 0 } };
     const fila = (z, i) => '<div class="row" style="gap:6px;margin:6px 0"><input data-c="' + i + '" list="dComunas" placeholder="Comuna" value="' + esc(z.comuna) + '" style="flex:2">' +
       '<input data-p="' + i + '" type="number" inputmode="numeric" min="0" placeholder="$" value="' + (z.precio == null ? '' : z.precio) + '" style="flex:1">' +
-      '<button type="button" class="alt small" data-q="' + i + '" aria-label="Quitar" style="flex:none">✕</button></div>';
+      '<button type="button" class="alt small" data-q="' + i + '" aria-label="Quitar" style="flex:none">' + IC('✕', 'cerrar', 'solo') + '</button></div>';
     function pintar() {
-      el.innerHTML = '<h2>🚚 Despacho y retiro</h2><p class="muted" style="margin-top:0">Tus clientes eligen su comuna y ven el costo antes de pedir. El pedido se paga completo (productos + despacho).</p>' +
+      el.innerHTML = '<h2>' + IC('🚚 ', 'camion') + 'Despacho y retiro</h2><p class="muted" style="margin-top:0">Tus clientes eligen su comuna y ven el costo antes de pedir. El pedido se paga completo (productos + despacho).</p>' +
         '<label class="row" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="dRet" style="width:auto;flex:none"' + (d.retiro !== false ? ' checked' : '') + '> Tengo retiro en tienda</label>' +
         '<label for="dGratis">Despacho gratis desde (0 = nunca)</label><input id="dGratis" type="number" inputmode="numeric" min="0" value="' + (d.gratis_desde || 0) + '">' +
         '<label>Comunas a las que despachas y su precio</label><datalist id="dComunas">' + COMUNAS_RM.map((c) => '<option value="' + c + '">').join('') + '</datalist>' +
         '<div id="dZonas">' + (d.zonas.length ? d.zonas.map(fila).join('') : '<p class="muted">Sin comunas: el despacho se coordina por WhatsApp.</p>') + '</div>' +
         '<div class="btns"><button type="button" class="alt" id="dMas">+ Agregar comuna</button></div>' +
-        '<label for="dResto">📦 Resto de Chile (regiones y otras comunas)</label><select id="dResto">' +
+        '<label for="dResto">' + IC('📦 ', 'caja') + 'Resto de Chile (regiones y otras comunas)</label><select id="dResto">' +
         [['no', 'No despacho'], ['fijo', 'Precio fijo'], ['por_pagar', 'Por pagar (courier: lo paga quien recibe)']]
           .concat(opc.courier || (d.resto || {}).modo === 'courier' ? [['courier', 'Tarifa Chilexpress']] : []).map(([v, n]) => '<option value="' + v + '"' + ((d.resto || {}).modo === v ? ' selected' : '') + '>' + n + '</option>').join('') +
         '</select><div id="dRestoP"' + (['fijo', 'courier'].includes((d.resto || {}).modo) ? '' : ' class="hidden"') + '><label for="dRestoPrecio" id="dRestoL">' + ((d.resto || {}).modo === 'courier' ? 'Si Chilexpress no responde, cobrar (0 = por pagar)' : 'Precio al resto de Chile') + '</label><input id="dRestoPrecio" type="number" inputmode="numeric" min="0" placeholder="$" value="' + ((d.resto || {}).precio || '') + '"></div>' +
-        '<p class="cfx-nota-btn hidden" id="dCourierNota">💲 El cliente ve la tarifa de Chilexpress al escribir su comuna (con tu peso y tamaño de siempre). Necesita 🚚 Courier Chilexpress conectado (Más → Tu tienda).</p>' +
+        '<p class="cfx-nota-btn hidden" id="dCourierNota">' + IC('💲 ', 'pesos') + 'El cliente ve la tarifa de Chilexpress al escribir su comuna (con tu peso y tamaño de siempre). Necesita ' + IC('🚚', 'camion', 'en') + ' Courier Chilexpress conectado (Más → Tu tienda).</p>' +
         '<p class="cfx-nota-btn">Starken, Chilexpress, Blue Express o Correos: al enviar, pega el código de seguimiento en el pedido.</p>' +
         '<div class="btns"><button type="button" id="dGuardar">Guardar</button></div>';
       const modoResto = () => { const v = el.querySelector('#dResto').value; el.querySelector('#dRestoP').classList.toggle('hidden', v !== 'fijo' && v !== 'courier');
