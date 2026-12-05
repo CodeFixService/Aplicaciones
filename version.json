@@ -1,6 +1,6 @@
 {
-  "version": "7.50",
-  "bd": "6.08",
+  "version": "7.51",
+  "bd": "6.09",
   "funcion": "3.9",
-  "notas": "🔄 Las actualizaciones se instalan bien a la primera (ya no vuelve a la versión anterior)."
+  "notas": "🧾 Tu boleta aparece en Mis comprobantes y los términos son más claros (IVA incluido, retracto de 10 días)."
 }
