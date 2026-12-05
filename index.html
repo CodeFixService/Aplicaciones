@@ -187,7 +187,7 @@
         <div class="tiendaChip hidden" id="tiendaChip"><span class="logoMini" id="tiendaLogo"></span><span>Tu tienda: <b id="tiendaNom"></b></span></div></div>
     </div>
 
-    <!-- G187 🔎 Buscador universal del núcleo (CFX_BUSCAR): pantallas, opciones del Más, productos y clientes -->
+    <!-- G189 🔎 Buscador universal del núcleo (CFX_BUSCAR): pantallas, opciones del Más, productos y clientes -->
     <div id="busUni"></div>
 
     <div class="card hidden" id="cBase" style="border:2px solid var(--bad)">
@@ -676,7 +676,7 @@ try {
       MENU_O = window.CFX_MENU.montar(caja, L, { perfil: { alGuardar: () => pintar(Cuenta.account), mejorar: () => { Core.toast('⭐ Elegir colores e ícono es de Premium'); MENU_O.abrir('premium'); } } });
       if (enAjustes()) irAVista();
     }
-    // G187 🔎 Buscador universal (núcleo CFX_BUSCAR): en el inicio, todo lo de la app + productos y clientes del negocio.
+    // G189 🔎 Buscador universal (núcleo CFX_BUSCAR): en el inicio, todo lo de la app + productos y clientes del negocio.
     if (window.CFX_BUSCAR) {
       const negB = dueno ? acc.id : acc.role === 'equipo' ? acc.negocio_id : null, F = [];
       if (negB) F.push({ k: 'productos', t: 'Productos', ico: 'etiqueta', buscar: CFX_BUSCAR.lista(async () => ((await Cuenta.rpc('catalog_of', { p_negocio: negB })) || []).map((x) => ({
