@@ -21,7 +21,7 @@ Regla: **un paso a la vez**. Cada paso = revisar → lista de fallas → corregi
 | 6 | Vitrina pública + carrito + **pantalla de pago** | `t/`, `apps/catalogo`, `r/`: ficha, carrito, ⚡ Pagar, MP/Flow/transferencia, factura |
 | 7 | Mensajes / Contactos / Fichas | `apps/mensajes`, `apps/contactos`, `apps/fichas` |
 | 8 | Crear tienda / Suscribirse / Legal | `n/`, `apps/suscribirse`, `apps/legal` |
-| 9 | Búsqueda | Buscador más potente: productos, pedidos, clientes y opciones del menú en un solo lugar, con resultados agrupados |
+| 9 | Búsqueda | A) buscador general → se adelanta al Paso 2 (2.15) · B) buscador de la vitrina |
 | 10 | Módulos | Cada 🧩 se revisa: ¿funciona, se entiende, vale la pena? Se dejan listos pero apagados hasta configurarlos |
 | 11 | Rendimiento | Cargar `ayuda.js` y lo pesado solo cuando se usa; caché del `sw.js` |
 | 12 | Cierre | Versión, `version.json`, APP.md, pruebas |
@@ -208,8 +208,17 @@ No son fallas (solo en local): admin de Barbería/BiciTaller/Estaciona/Despega p
 **Estaciona (`js/app.js`)**
 - [ ] **2.14 Error al entrar como admin**: `navAdmin()` busca `.i` en la barra (el núcleo ya la cambió) → "Cannot read properties of null" y la barra no pasa a Resumen/Lugares/Usuarios/Ajustes. → Buscar el ícono por `.i, .cfx-ico, svg` y no fallar si no está.
 
-BiciTaller: solo 2.1 y 2.3 (el resto de ingreso/Inicio se ve bien en 360/820/1440 claro/oscuro).
-Orden propuesto: 2.1 → 2.3 → 2.2 (núcleo, un solo sincronizar) · Despega 2.5–2.7 · CM 2.8 · Barbería 2.9–2.11 · Billetera 2.12–2.13 · Estaciona 2.14 · 2.4 si lo apruebas.
+**Buscador universal en Inicio (pedido 2026-12-05; adelanta el Paso 9-A)**
+Hoy no existe: cada lista tiene su barra (1.8) y el Más no se puede buscar. Lo que sí hay: las 6 apps arman su Más con el núcleo (`CFX_MENU.montar(el, items)`: secciones, nombre, detalle y a dónde lleva) y la guía tiene palabras clave por tarea (`BUSCA` de `ayuda.js`).
+- [ ] **2.15 Núcleo `buscar.js` (nuevo, va a las 6 apps con `sincronizar.py`)**: campo "Buscar en la app…" arriba de todo en Inicio (bajo la cabecera, antes del saludo; en PC también en la barra lateral) y atajo desde la lupa/⌘K. Busca sin tildes y con 1 letra de error, mientras escribes, con resultados agrupados:
+  a) **Opciones** = TODO lo del Más (módulos 🧩, ajustes, planes, equipo, links, despacho, boleta, redes, respaldo, cuenta, ayuda…) + pestañas de la barra de abajo + secciones de cada pantalla (Caja → Reporte/Finanzas/Gastos, Pedidos → Estadísticas/Cupones, Agenda, Caja del mes…) con sinónimos ("plata/finanzas/ganancias", "precio/plan/premium", "clave/contraseña"). Tocar = abre esa pantalla/hoja (lo mismo que tocarla en el Más).
+  b) **Datos** de cada app vía `CFX_BUSCAR.fuente(nombre, async (q) => [...])`, pidiendo al servidor solo con 2+ letras: Despega (productos, pedidos por n°/cliente, clientes, cupones, mensajes) · Barbería (clientes, horas, servicios, barberos) · BiciTaller (reservas/órdenes, clientes, bicis/pasaportes, repuestos) · Estaciona (lugares, reservas, chats) · Billetera (clientes, movimientos, productos, cuentas por pagar) · CM (tareas, pedidos, notas, apps, usuarios del admin).
+  c) Sin resultados: "No encontré «x»" + 3 opciones parecidas + "Preguntar en ayuda". Recuerda las últimas 5 búsquedas. Respeta permisos (rol/equipo: barbero o cliente no ven lo del dueño) y plan (lo Pro sale con candado y lleva a Mi plan).
+  Archivos: `nucleo/buscar.js` + `sincronizar.py` (JS común) + en cada app el `<div data-cfx-buscar>` en Inicio y sus fuentes de datos (Despega `index.html`; Barbería `equipo/equipo.js`, `cliente/cliente.js`; BiciTaller `taller/taller.js`; Estaciona `js/app.js`; Billetera `js/app.js`; CM `app/m-hoy.js`). Sin SQL nuevo si alcanza con las consultas que ya existen (si alguna app necesita una función de búsqueda en el servidor, te aviso antes).
+  Prueba: script que busca una opción de cada sección del Más y un dato de cada fuente por app (y que el barbero/cliente no ve lo del dueño) + capturas 360/820/1440 claro/oscuro.
+
+BiciTaller: 2.1, 2.3 y 2.15 (el resto de ingreso/Inicio se ve bien en 360/820/1440 claro/oscuro).
+Orden propuesto: 2.1 → 2.3 → 2.2 → 2.15 (núcleo, un solo sincronizar) · Despega 2.5–2.7 · CM 2.8 · Barbería 2.9–2.11 · Billetera 2.12–2.13 · Estaciona 2.14 · 2.4 si lo apruebas.
 
 ### Cómo trabajar (cada sesión)
 1. Repos: `CodeFixService/Aplicaciones` (Despega) y `CodeFixService/SaaS` (núcleo en `SaaS/nucleo`; las 6 apps lo copian). Clonar ambos en `/home/user/aplicaciones` y `/home/user/saas`; `ln -sfn /home/user/aplicaciones /home/user/Aplicaciones`. Leer `APP.md` de Despega y el CLAUDE.md/MEMORIA.md de SaaS. Archivos del núcleo: corregir en `SaaS/nucleo` y copiar a `Aplicaciones/shared` igual que hace `nucleo/sincronizar.py` (o con ese script).
