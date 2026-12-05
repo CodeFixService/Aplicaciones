@@ -187,6 +187,9 @@
         <div class="tiendaChip hidden" id="tiendaChip"><span class="logoMini" id="tiendaLogo"></span><span>Tu tienda: <b id="tiendaNom"></b></span></div></div>
     </div>
 
+    <!-- G187 🔎 Buscador universal del núcleo (CFX_BUSCAR): pantallas, opciones del Más, productos y clientes -->
+    <div id="busUni"></div>
+
     <div class="card hidden" id="cBase" style="border:2px solid var(--bad)">
       <h2><span class="ic-e ambar"><svg><use href="#ic-alerta"/></svg></span>Falta actualizar la base de datos</h2>
       <p class="muted" id="baseTxt"></p>
@@ -672,6 +675,15 @@ try {
       ];
       MENU_O = window.CFX_MENU.montar(caja, L, { perfil: { alGuardar: () => pintar(Cuenta.account), mejorar: () => { Core.toast('⭐ Elegir colores e ícono es de Premium'); MENU_O.abrir('premium'); } } });
       if (enAjustes()) irAVista();
+    }
+    // G187 🔎 Buscador universal (núcleo CFX_BUSCAR): en el inicio, todo lo de la app + productos y clientes del negocio.
+    if (window.CFX_BUSCAR) {
+      const negB = dueno ? acc.id : acc.role === 'equipo' ? acc.negocio_id : null, F = [];
+      if (negB) F.push({ k: 'productos', t: 'Productos', ico: 'etiqueta', buscar: CFX_BUSCAR.lista(async () => ((await Cuenta.rpc('catalog_of', { p_negocio: negB })) || []).map((x) => ({
+        t: x.nombre, d: [x.categoria, x.precio != null ? '$' + Number(x.precio).toLocaleString('es-CL') : ''].filter(Boolean).join(' · '), ico: 'etiqueta', ir: 'apps/caja/#productos' }))) });
+      if (dueno) F.push({ k: 'clientes', t: 'Clientes', ico: 'usuario', buscar: CFX_BUSCAR.lista(async () => ((await Cuenta.rpc('my_clients')) || []).map((x) => ({
+        t: x.nombre || x.email, d: [x.email, x.telefono].filter(Boolean).join(' · '), extra: x.telefono, ico: 'usuario', ir: 'apps/fichas/#clientes' }))) });
+      CFX_BUSCAR.montar($('busUni'), { texto: F.length ? 'Buscar productos, clientes, ajustes…' : 'Buscar en la app…', fuentes: F });
     }
     $('cTienda').classList.toggle('hidden', cliente);
     $('eTel').value = acc.telefono || '';
@@ -1479,5 +1491,6 @@ try {
 <script src="shared/ui.js"></script>
 <script src="shared/filtro.js"></script>
 <script src="shared/limpiar.js"></script>
+<script src="shared/buscar.js"></script>
 </body>
 </html>
