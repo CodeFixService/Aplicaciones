@@ -135,7 +135,10 @@
     $('listaCats').innerHTML = cs.map((c) => '<option value="' + Core.esc(c) + '">').join('');
   }
   // Vender: buscar + Categoría (todas las de tus productos), en la barra universal.
-  const fxVen = barraDatos('fxVen', { buscar: 'Buscar producto…', clave: 'dp-caja-vender', grupos: [{ k: 'cat', t: 'Categoría', todos: 'Todas', auto: true }], vacio: 'Ningún producto coincide' }, () => renderProds());
+  // G186 a: con el cajón del núcleo (CFX_CAJON) los productos van en un cajón con categorías y buscador propio; sin él, la grilla de antes.
+  const CJ = !!window.CFX_CAJON;
+  let cjVen = null;
+  const fxVen = CJ ? { filtrar: (L) => L, estado: () => ({ q: cjVen ? cjVen.raiz.querySelector('.cj-bus input').value : '', g: {} }) } : barraDatos('fxVen', { buscar: 'Buscar producto…', clave: 'dp-caja-vender', grupos: [{ k: 'cat', t: 'Categoría', todos: 'Todas', auto: true }], vacio: 'Ningún producto coincide' }, () => renderProds());
   const cat = () => fxVen.estado().g.cat || '';
 
   function renderProds() {
@@ -148,6 +151,7 @@
     });
     $('stockBajo').classList.toggle('hidden', !bajos.length);
     $('stockBajo').innerHTML = IC('alerta', 'ambar') + '<b>Stock bajo:</b> ' + bajos.map(Core.esc).join(', ');
+    if (CJ) return pintarCajon();
     const l = fxVen.filtrar(productos, { texto: (p) => p.nombre + ' ' + (p.categoria || ''), nombre: (p) => p.nombre, cat: (p) => p.categoria || '' });
     $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>Otro</b><small>sin registrar</small></button>' +
       l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>' + IC('estrella', 'oro') + 'VIP</small>' : '') +
@@ -156,11 +160,32 @@
       (productos.length && !l.length ? '<p class="empty" style="grid-column:1/-1">Ningún producto coincide</p>' : '') +
       (!productos.length ? '<p class="empty" style="grid-column:1/-1">Agrega tus productos en ' + IC('caja', 'en') + ' o usa ' + IC('mas', 'en') + ' Otro para vender algo al tiro.</p>' : '');
   }
+  // Cajón: tocar un producto lo suma a la venta (el número = cuántos van); "Otro" arriba de la lista.
+  function pintarCajon() {
+    if (!cjVen) {
+      $('fxVen').hidden = true;
+      cjVen = CFX_CAJON.montar($('prods'), { titulo: 'Productos y servicios', ico: 'carro', sumar: true, buscar: 'Buscar producto…', vacio: 'Aún no tienes productos',
+        antes: '<button type="button" class="alt small" id="bOtro">' + IC('mas', 'en') + 'Otro (sin registrar)</button>',
+        items: () => productos.map((p) => ({ id: p.id, t: p.nombre, cat: p.categoria || '', precio: money(p.precio),
+          sub: [p.vip ? 'VIP' : '', p.stock === '' || p.stock == null ? '' : 'Stock: ' + p.stock, opsDe(p).length ? 'Con opciones' : ''].filter(Boolean).join(' · ') })),
+        cuenta: (id) => ticket.reduce((s, l) => s + (l.id === id ? l.cant : 0), 0),
+        resumen: (els, L) => els.length ? els.length + (els.length === 1 ? ' en la venta' : ' distintos en la venta') + ' · toca para agregar más' : L.length ? 'Toca para elegir (' + L.length + ')' : 'Agrega tus productos en Productos o usa Otro',
+        alTocar: (id) => tocarProd(id) });
+      $('prods').classList.remove('prods');
+      $('prods').addEventListener('click', (e) => { if (e.target.closest('#bOtro')) { cjVen.cerrar(); abrirOtro(); } });
+    }
+    cjVen.pintar();
+  }
   $('prods').onclick = (e) => {
+    if (CJ) return;
     const b = e.target.closest('.prod');
     if (!b) return;
     if (b.id === 'bOtro') return abrirOtro();
-    const p = productos.find((x) => x.id === b.dataset.id);
+    tocarProd(b.dataset.id);
+  };
+  function tocarProd(pid) {
+    const p = productos.find((x) => x.id === pid);
+    if (!p) return;
     const ops = opsDe(p);
     if (!ops.length) return agregar({ id: p.id, nombre: p.nombre, precio: +p.precio, costo: +p.costo || 0 });
     const txt = ops.map((o) => { const v = varDe(p, o); return o + (v && v.stock != null ? ' · stock ' + v.stock : '') + (v && v.precio != null ? ' · ' + money(v.precio) : ''); });
@@ -169,7 +194,7 @@
       const o = ops[txt.indexOf(t)], v = varDe(p, o);
       agregar({ id: p.id, opcion: o, nombre: p.nombre + ' (' + o + ')', precio: v && v.precio != null ? +v.precio : +p.precio, costo: +p.costo || 0 });
     });
-  };
+  }
   const opsDe = (p) => (p.ops || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
   const varDe = (p, o) => (p.vars || []).find((v) => v.nombre.toLowerCase() === String(o).toLowerCase());
 
@@ -306,6 +331,7 @@
       '<b style="min-width:70px;text-align:right">' + money(l.precio * l.cant) + '</b></div>').join('')
       : '<p class="muted" style="margin:12px 0">Toca un producto para agregarlo.</p>';
     calcVuelto();
+    if (cjVen) cjVen.pintar();  // el número al lado de cada producto del cajón
   }
   $('ticket').onclick = (e) => {
     const { i, d } = e.target.dataset;
@@ -326,6 +352,8 @@
     $('vuelto').textContent = !isNaN(r) && r > 0 && t > 0 ? (r >= t ? 'Vuelto: ' + money(r - t) : 'Faltan ' + money(t - r)) : '';
   }
   $('recibido').oninput = calcVuelto;
+  // G186 b: 🧮 calculadora del núcleo al lado de "Recibido" y del precio de "Otro".
+  if (window.CFX_CALC) { CFX_CALC.boton($('recibido'), { titulo: 'Recibido' }); CFX_CALC.boton($('oPrecio'), { titulo: 'Precio' }); }
   $('bLimpiar').onclick = () => { ticket = []; $('recibido').value = ''; renderTicket(); };
   /* ---------- 🧾 Comprobante de venta (no es boleta): se envía al cliente por WhatsApp ---------- */
   let ultimaVenta = null;

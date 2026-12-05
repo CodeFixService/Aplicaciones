@@ -35,6 +35,9 @@ profiles, catalog_items, variantes, pedidos, cupones, links_pago, mp_cuentas, bo
 core.js l.351/l.352 + `version.json` (notas = SOLO categorías) + `db_version()` en instalar.sql (~l.5453). Ahora: 7.01 · bd 6.02 · enviar 3.9.
 - G145 a 🌐 Mi dominio: la tienda lo conecta SOLA (Guardar/🔄 Revisar → función enviar acción 'dominio' → `enviar/dominio_tienda.ts` crea/borra el Custom Hostname www.<dominio> en la zona de CodeFix con el token 'cf_token' que el CM copia aquí; datos SIEMPRE de la base: `dominio_cf_datos(uid, antes)` solo servidor). Prueba: SaaS/pruebas/g145a.js.
 
+## 🗄️ G186 (7.45 · núcleo 3.87)
+- Caja → Vender: productos en el cajón del núcleo (CFX_CAJON, modo sumar; categorías plegables + buscador; "Otro" arriba de la lista). Sin CFX_CAJON vuelve la grilla vieja. 🧮 CFX_CALC.boton en #recibido y #oPrecio. Prueba: SaaS/pruebas/g186.js.
+
 ## 🐞 G159 (7.04 · núcleo 3.54)
 🔁 Compras recurrentes (G162): hoja del NÚCLEO (recurrente.js / sql/recurrente.sql, tabla cfx_recurrentes). Despega pone ganchos: cfx_recurrente_armar_app (armar_pedido + tipo), _cliente_app, _crear_app (guardar_pedido el día que toca), _puede_app (pro_o_modulo), cfx_mp_neg_token_app (mp_cuentas → ⚡ cobro automático). Tabla vieja `suscripciones` = respaldo (copiada con el mismo id por suscripciones_a_nucleo). Pruebas g162.js / g96a.js.
 🧩 G163: cfx_modulo_listo_app(k) (gancho del núcleo cfx_modulo_nota): 🌐 dominio sin cname+cf_token y 🛒 mercadolibre sin ml_client_id → 🔜 deshabilitados con nota (no se venden ni prueban). Prueba g163.js.
