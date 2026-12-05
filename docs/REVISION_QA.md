@@ -177,6 +177,40 @@ No llevan barra (cortas o visuales): Inicio y sus tarjetas, menús Más, Agenda/
 Pruebas hechas: `pruebas/qa18_{cm,apl,bar,tal,est,emp}.js` (cada categoría y combinaciones, 360/820/1440) + capturas antes/después claro/oscuro en copia local (worktree de HEAD, no subida) · g157.js OK.
 Pruebas por app: `celular.js` 360/820/1440 claro/oscuro en copia local limitada a las páginas tocadas (antes = worktree de HEAD), capturas antes/después, y un script que elige cada categoría de cada grupo y combina dos grupos + texto (cuenta esperada = filtro hecho a mano sobre los datos). Un commit por app (o por grupo de ítems) directo a `main`.
 
+## Paso 2 · Entrar / Inicio (DIAGNÓSTICO 2026-12-05 · espera OK)
+Recorrido: 6 apps × público (ingreso, crear cuenta, olvidé clave) + cada rol (Inicio, barra de abajo y botón +) × 360/820/1440 × claro/oscuro, base local.
+`celular.js`/auditoría: 0 hallazgos automáticos; lo de abajo sale de mirar las capturas y del DOM.
+No son fallas (solo en local): admin de Barbería/BiciTaller/Estaciona/Despega pasa al CM (en local queda en blanco); íconos de "otras apps" con letra (workers.dev bloqueado); 404 del CM (consulta otras bases); 400 de BiciTaller (cuenta de prueba mal creada); mapa de Estaciona sin cargar.
+
+**Núcleo (SaaS/nucleo → las 6 apps)**
+- [ ] **2.1 Cosas ocultas que igual se ven.** `.cfx-num` (insignias, `tema.css`), `.cfx-redondo` (`tema.css`) y `.cfx-flecha` (`ayuda.js`) llevan `display … !important` y le ganan a `.hidden`/`[hidden]`. Se ve: globito rojo **"0"** en la campana (CM, BiciTaller) y en "Reservas" de la barra (BiciTaller); flecha **"‹" de volver** en el ingreso y en Inicio de Despega (`#bVolver`, oculta a propósito; no lleva a ninguna parte). → Regla `:is(.cfx-num,.cfx-redondo,.cfx-flecha):is(.hidden,[hidden],.cfx-oc){display:none!important}` en `tema.css` y `ayuda.js` (sin tocar las apps).
+- [ ] **2.2 QR "Entra con tu celular" en PC tapa el ingreso.** A 1440×900 el QR va ARRIBA del formulario: correo y clave quedan bajo el pliegue (Despega, CM, Barbería) y el QR sigue en "Recuperar contraseña" (Despega, Barbería). → El bloque va DEBAJO del botón Entrar, como botón "Entrar con el celular (QR)" que al tocarlo muestra el código (recién ahí se crea, `qr.js` `CFX_QR.pc`); se esconde en recuperar/crear. Archivos: `qr.js` + mover `#lQR` en `index.html` de Despega, CM y Barbería.
+- [ ] **2.3 Franja "¿Conoces las otras apps?" en mal lugar.** Se pone justo después del `<form>` (`ayuda.js` `otrasApps`), así queda entre el botón Entrar y "¿Olvidaste tu clave?"/"Crear cuenta" (Despega, Barbería, BiciTaller, Billetera, Estaciona; en Estaciona → Crear cuenta sale antes de los campos). → Al final de la tarjeta de ingreso (después de los links). De paso: con dominio propio la app Despega se llama `despega.` y no se excluye a sí misma (sumar ese alias).
+- [ ] **2.4 Pestañita "⌄" bajo la cabecera** (`.cfx-pest`, abre el menú de la cuenta): al bajar queda encima del contenido (tapa "0 de 7" en Despega, cifras en Billetera/CM). → Fondo/sombra más suaves y que se esconda mientras bajas y vuelva al subir (el menú sigue en la campana/avatar). **Decide tú** si se hace.
+
+**Despega (`index.html`)**
+- [ ] **2.5 "Olvidé mi contraseña" a medias**: sigue el link "¿Olvidaste tu contraseña?", el subtítulo de ingreso, "Crea tu tienda" y no hay cómo volver. → En modo recuperar: título + texto propio, sin esos extras y link "‹ Volver a ingresar".
+- [ ] **2.6 Botón "¿Tienes un negocio? Crea tu tienda gratis"** en 2 líneas, letra grande y texto corrido a la izquierda (360). → Pregunta como texto chico arriba y botón corto centrado "Crea tu tienda gratis".
+- [ ] **2.7 Inicio contradice**: "Qué hacer hoy: ¡Todo al día!" mientras "Tu tienda en 5 minutos" está 0 de 7. → Si la guía tiene pasos pendientes, "Qué hacer hoy" muestra el siguiente paso (con su botón Hacerlo) en vez de "Todo al día".
+
+**CM (`app/m-hoy.js`)**
+- [ ] **2.8 Saludo al fondo**: en celular la tarjeta "Empieza aquí" llena la pantalla y "Buenos días" + cifras quedan abajo. → Fecha y saludo arriba, la guía debajo.
+
+**Barbería**
+- [ ] **2.9 Horario de la barbería** (Inicio del cliente, `cliente/cliente.js`): "Miércoles" se parte "Miércole/s" a 360. → Día sin cortar (`nowrap`), horas a 2 líneas.
+- [ ] **2.10 "¿Olvidaste tu clave?"** (`index.html`): sin WhatsApp solo sale un aviso "Pídele a tu barbería…" (también al dueño y al barbero) que tapa el título. → Si escribió su correo: "Te enviamos un enlace a tu correo" (mismo enlace de `qr.js` de las 3 claves malas); si no, pide el correo; WhatsApp de la barbería queda como segunda opción. ⚠️ Cambia cómo se recupera la clave: **confírmalo**.
+- [ ] **2.11 Saludo "Hola, Pepe 👋"** (cliente): la mano queda como ícono suelto (en Despega se quitó en 0.8). → Sin la mano.
+
+**Billetera (`js/inicio.js`, `index.html`)**
+- [ ] **2.12 Ingresar a 360**: "¿Olvidaste tu contraseña?" y "Crear cuenta" lado a lado, cada uno partido en 2 líneas. → Uno bajo el otro, centrados.
+- [ ] **2.13 Botón 📲 instalar** de la portada: se ve como un cuadradito sin borde junto a "Ya tengo cuenta". → Botón con borde y ícono `celular` igual que los otros, o quitarlo en celular (ya sale el aviso de instalar).
+
+**Estaciona (`js/app.js`)**
+- [ ] **2.14 Error al entrar como admin**: `navAdmin()` busca `.i` en la barra (el núcleo ya la cambió) → "Cannot read properties of null" y la barra no pasa a Resumen/Lugares/Usuarios/Ajustes. → Buscar el ícono por `.i, .cfx-ico, svg` y no fallar si no está.
+
+BiciTaller: solo 2.1 y 2.3 (el resto de ingreso/Inicio se ve bien en 360/820/1440 claro/oscuro).
+Orden propuesto: 2.1 → 2.3 → 2.2 (núcleo, un solo sincronizar) · Despega 2.5–2.7 · CM 2.8 · Barbería 2.9–2.11 · Billetera 2.12–2.13 · Estaciona 2.14 · 2.4 si lo apruebas.
+
 ### Cómo trabajar (cada sesión)
 1. Repos: `CodeFixService/Aplicaciones` (Despega) y `CodeFixService/SaaS` (núcleo en `SaaS/nucleo`; las 6 apps lo copian). Clonar ambos en `/home/user/aplicaciones` y `/home/user/saas`; `ln -sfn /home/user/aplicaciones /home/user/Aplicaciones`. Leer `APP.md` de Despega y el CLAUDE.md/MEMORIA.md de SaaS. Archivos del núcleo: corregir en `SaaS/nucleo` y copiar a `Aplicaciones/shared` igual que hace `nucleo/sincronizar.py` (o con ese script).
 2. Pruebas locales sin tocar la base real: Postgres 16 (`/usr/lib/postgresql/16/bin`): `useradd -r postgres; mkdir -p /var/tmp/pgb /var/tmp/pgdata; chown postgres /var/tmp/pgb /var/tmp/pgdata; su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D /var/tmp/pgdata -A trust -U postgres && /usr/lib/postgresql/16/bin/pg_ctl -D /var/tmp/pgdata -o '-k /var/tmp/pgb -p 54329 -c listen_addresses=' -l /var/tmp/pgdata/log start"`. `cd /home/user && npm i pg`. Luego `cd /home/user/saas/pruebas && ANCHOS=360,820,1440 node celular.js Aplicaciones` (capturas en `capturas/celular/Aplicaciones/`). Para PC el tope de 3 equipos tapa todo: en una copia local de celular.js, antes de `A.cuentas(t)`, ejecutar `update public.cfx_config set valor = jsonb_build_object('tope',20,'extra',2) where clave='equipos'` (no subir esa copia).
