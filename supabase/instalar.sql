@@ -2209,10 +2209,7 @@ declare c text := lower(nullif(trim(coalesce(p_color, '')), ''));
 begin
   if not public.is_business(auth.uid()) then raise exception 'Solo las empresas'; end if;
   if c is not null and c !~ '^#[0-9a-f]{6}$' then raise exception 'Color no válido'; end if;
-  if c is not null and not public.is_pro(auth.uid()) and c <> all (array['#2563eb', '#4f46e5', '#7c3aed', '#db2777', '#dc2626',
-      '#ea580c', '#d97706', '#16a34a', '#059669', '#0891b2', '#334155', '#111827']) then
-    raise exception 'El color personalizado para tu tienda es de la versión Pro (con Free elige uno de los 12 colores)';
-  end if;
+  -- G185 c: cualquier color (rueda de colores) es GRATIS para todos.
   update public.profiles set color = c where id = auth.uid();
   return public.my_account();
 end $$;
@@ -5455,7 +5452,7 @@ end $$;
 --  VERSIÓN 5.26 · 🛡️ Seguridad (núcleo 2.44): anon sin funciones de admin, buckets con límite y Turnstile en compras sin cuenta.
 -- =====================================================================
 create or replace function public.db_version() returns text
-language sql immutable as $$ select '6.07'::text $$;
+language sql immutable as $$ select '6.08'::text $$;
 
 -- =====================================================================
 --  VERSIÓN 5.28 · ✅ Qué hacer hoy: el inicio del negocio arma su lista de tareas del día.
