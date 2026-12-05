@@ -16,6 +16,7 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/iconos.js"></script><!-- QA 1.3: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
+<script src="../../shared/filtro.js"></script><!-- QA 1.8: barra 🔎 universal (CFX_FILTRO) lista para el script de la página -->
 <script src="../../shared/core.js"></script>
 <style>
   .filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
@@ -84,7 +85,7 @@
       <button class="small alt" data-f="historial"><span class="ic-e"><svg><use href="#ic-libro"/></svg></span>Historial</button>
     </div>
     <div id="sinMedio"></div>
-    <input id="buscar" placeholder="Buscar por nombre o WhatsApp…" aria-label="Buscar" style="margin-bottom:12px">
+    <div id="fxPed"></div>
     <div class="ped" id="lista"><p class="empty">Cargando…</p></div>
   </section>
 
@@ -105,7 +106,7 @@
         </div>
         <div class="btns"><button id="bCupon">Guardar cupón</button></div>
       </div>
-      <div class="card"><ul class="list" id="cupones"></ul></div>
+      <div class="card"><div id="fxCup"></div><ul class="list" id="cupones"></ul></div>
     </div></div>
     <div class="card m-sellos" id="cSellos">
       <h2><span class="ic-e"><svg><use href="#ic-etiqueta"/></svg></span>Tarjeta de sellos <span class="pill pro">PRO</span></h2>
@@ -248,16 +249,38 @@
     l.forEach((p) => { const c = document.querySelector('[data-ped="' + p.id + '"]'); if (c) c.classList.add('nuevo'); });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ['revisar', 'activos', 'pagando'].includes(filtro)) cargar(); });
-  $('buscar').oninput = () => pintar();
+  /* ---------- QA 1.8 🔎 Buscar y filtrar (núcleo CFX_FILTRO, modo pantalla) ----------
+     Las bandejas de arriba quedan; la barra filtra dentro. Si eliges un estado que no está en la bandeja, se pasa a la que lo tiene. */
+  const BANDEJA = { en_revision: 'revisar', pagando: 'pagando', recibido: 'activos', preparando: 'activos', listo: 'activos', en_camino: 'activos', entregado: 'historial', cancelado: 'historial', rechazado: 'historial', expirado: 'historial' };
+  const limpio = (t) => String(t).replace(/^[^\p{L}]+/u, '');
+  const fxAttr = (p) => {
+    const a = (k, v) => ' data-cfx-' + k + '="' + Core.esc(v) + '"';
+    const paga = [p.medio || '', p.cobro === 'retiro' ? 'retiro' : '', p.cobro === 'abono' ? 'abono' : '', !p.medio && !p.pagado && !p.abonado ? 'sin' : ''].filter(Boolean).join('|');
+    return a('estado', p.estado) + a('entrega', p.servicio ? 'servicio' : p.digital ? 'digital' : p.entrega === 'despacho' ? 'despacho' : 'retiro') + a('paga', paga) +
+      a('cliente', p.invitado ? 'invitado' : p.premium ? 'premium|cuenta' : 'cuenta') + a('fecha', p.fecha) + a('nombre', p.cliente || '') + a('monto', +p.total || 0) +
+      a('buscar', [p.telefono, p.id, p.cupon, p.direccion, p.nota, p.envio && p.envio.codigo, p.boleta && p.boleta.folio].filter(Boolean).join(' '));
+  };
+  let fx = null;
+  function montarFx() {
+    if (fx || !window.CFX_FILTRO) return;
+    fx = CFX_FILTRO.montar($('fxPed'), { en: $('lista'), items: '[data-ped]', buscar: 'Buscar cliente o pedido…', clave: 'dp-pedidos',
+      grupos: [{ k: 'estado', t: 'Estado', op: Object.keys(ESTADOS).map((k) => [k, limpio(ESTADOS[k])]) },
+        { k: 'entrega', t: 'Entrega', op: [['retiro', 'Retiro en tienda'], ['despacho', 'Despacho'], ['servicio', 'Servicio'], ['digital', 'Digital']] },
+        { k: 'paga', t: 'Cómo paga', op: [['transferencia', 'Transferencia'], ['mercadopago', 'Mercado Pago'], ['retiro', 'Paga al retirar'], ['abono', 'Abono'], ['sin', 'Aún sin pagar']] },
+        { k: 'cliente', t: 'Cliente', op: [['premium', 'Premium'], ['cuenta', 'Con cuenta'], ['invitado', 'Sin cuenta']] }],
+      fecha: true, orden: true, ordenes: [['monto', 'Mayor monto']], vacio: 'Ningún pedido coincide',
+      alElegir: (k, v) => { if (k !== 'estado' || !v || BANDEJA[v] === filtro) return; filtro = BANDEJA[v]; return cargar(); } });
+    // Si quedó recordado un estado de otra bandeja, se abre esa.
+    const e0 = fx.estado.g.estado; if (e0 && BANDEJA[e0] && BANDEJA[e0] !== filtro && filtro !== 'devolver') { filtro = BANDEJA[e0]; setTimeout(cargar, 0); }
+  }
   function pintar() {
-    const q = $('buscar').value.trim().toLowerCase();
-    const l = pedidos.filter((p) => !q || ((p.cliente || '') + ' ' + (p.telefono || '')).toLowerCase().includes(q));
+    const l = pedidos;
     $('lista').innerHTML = l.length ? l.map((p) => {
       const sig = p.estado === 'recibido' ? ['preparando'] : p.estado === 'preparando' ? [p.entrega === 'despacho' ? 'en_camino' : 'listo']
         : p.estado === 'listo' || p.estado === 'en_camino' ? ['entregado'] : [];
       const abierto = ['pagando', 'en_revision', 'recibido', 'preparando', 'listo', 'en_camino'].includes(p.estado);
       const tel = String(p.telefono || '').replace(/\D/g, '');
-      return '<div class="card' + (p.premium && abierto ? ' prem' : '') + '" data-ped="' + p.id + '"><div class="cab"><div><b>' + Core.esc(p.cliente) + '</b>' +
+      return '<div class="card' + (p.premium && abierto ? ' prem' : '') + '" data-ped="' + p.id + '"' + fxAttr(p) + '><div class="cab"><div><b>' + Core.esc(p.cliente) + '</b>' +
         (p.premium ? ' <span class="pill pro">' + IC('estrella', 'oro') + 'Premium</span>' : '') + (p.invitado ? ' <span class="pill">Sin cuenta</span>' : '') +
         (p.cliente_estrellas ? ' <span class="estrellas5">' + IC('estrellaLlena', 'oro') + p.cliente_estrellas + '</span>' : '') +
         '<div class="muted">' + new Date(p.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) +
@@ -309,8 +332,12 @@
           [1, 2, 3, 4, 5].map((n) => '<button type="button" data-cal="' + p.id + '" data-n="' + n + '" aria-label="' + n + ' estrellas">' + IC('estrellaLlena', 'solo') + '</button>').join('') + '</span></div>' : '') +
         '</div>';
     }).join('') : '<p class="empty">' + ({ revisar: 'No hay comprobantes por revisar ' + IC('chispa', 'en'), activos: 'No tienes pedidos pendientes ' + IC('chispa', 'en'), pagando: 'Nadie está pagando ahora', devolver: 'Sin devoluciones pendientes' }[filtro] || 'Sin pedidos') + '</p>';
+    montarFx(); if (fx) fx.refrescar();
   }
-  $('filtros').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; cargar(); } };
+  $('filtros').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f;
+    // El estado elegido en la barra que no está en esta bandeja se suelta (si no, la bandeja se vería vacía).
+    if (fx && fx.estado.g.estado && BANDEJA[fx.estado.g.estado] !== filtro && filtro !== 'devolver') delete fx.estado.g.estado;
+    cargar(); };
   $('lista').onclick = async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -416,15 +443,23 @@
   };
 
   /* ---------- Cupones (Pro) ---------- */
+  let fxCup = null;
   async function cargarCupones() {
     $('cupLock').classList.toggle('hidden', puedeCup);
     $('cupPro').classList.toggle('hidden', !puedeCup);
     if (!puedeCup) return;
     try {
       const l = await Cuenta.rpc('cfx_desc_lista');
-      $('cupones').innerHTML = l.length ? l.map((c) => '<li><div class="grow"><b>' + Core.esc(c.codigo) + '</b> · −' + c.porcentaje + '%<div class="muted">' +
+      const hoy = new Date().toISOString().slice(0, 10);
+      $('cupones').innerHTML = l.length ? l.map((c) => '<li data-cup data-cfx-estado="' + (!c.hasta ? 'sinfecha|vigente' : c.hasta >= hoy ? 'vigente' : 'vencido') + '" data-cfx-nombre="' + Core.esc(c.codigo) +
+        '" data-cfx-pct="' + (+c.porcentaje || 0) + '" data-cfx-usos="' + (+c.usos || 0) + '"><div class="grow"><b>' + Core.esc(c.codigo) + '</b> · −' + c.porcentaje + '%<div class="muted">' +
         (c.hasta ? 'Hasta el ' + new Date(c.hasta + 'T12:00').toLocaleDateString('es') : 'Sin vencimiento') + ' · usado ' + c.usos + ' vez/veces</div></div>' +
         '<button class="small danger" data-c="' + c.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('') : '<li class="empty">Aún no creas cupones</li>';
+      // QA 1.8 🔎 barra (sale con 6 cupones o más).
+      if (!fxCup && window.CFX_FILTRO) fxCup = CFX_FILTRO.montar($('fxCup'), { en: $('cupones'), items: '[data-cup]', buscar: 'Buscar cupón…', clave: 'dp-cupones', min: 6,
+        grupos: [{ k: 'estado', t: 'Estado', op: [['vigente', 'Vigente'], ['vencido', 'Vencido'], ['sinfecha', 'Sin vencimiento']] }],
+        orden: [['', 'Recientes'], ['az', 'A–Z'], ['pct', 'Mayor descuento'], ['usos', 'Más usados']], vacio: 'Ningún cupón coincide' });
+      else if (fxCup) fxCup.refrescar();
     } catch (e) { $('cupones').innerHTML = '<li class="empty">' + IC('alerta', 'ambar') + Core.esc(e.message) + '</li>'; }
   }
   $('bCupon').onclick = async () => {
@@ -614,7 +649,6 @@
 <script src="../../shared/impresora.js"></script>
 <script src="../../shared/ui.js"></script>
 <script src="../../shared/extras.js"></script>
-<script src="../../shared/filtro.js"></script>
 <script src="../../shared/limpiar.js"></script>
 </body>
 </html>

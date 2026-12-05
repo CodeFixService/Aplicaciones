@@ -16,6 +16,7 @@
 <script src="../../shared/carga.js"></script>
 <script src="../../shared/humano.js"></script>
 <script src="../../shared/iconos.js"></script><!-- QA 1.6: en el <head>, así CodeFixIconos.ic() existe para el script de la página -->
+<script src="../../shared/filtro.js"></script><!-- QA 1.8: barra 🔎 universal (CFX_FILTRO) -->
 <script src="../../shared/core.js"></script>
 <style>
   .codigo { font-size: 30px; font-weight: 800; letter-spacing: .08em; text-align: center; padding: 14px; border-radius: var(--radius-sm);
@@ -56,7 +57,7 @@
 
   <div class="card">
     <h2><span class="ic-e"><svg><use href="#ic-usuarios"/></svg></span>Mis contactos <span class="pill" id="nContactos">0</span></h2>
-    <ul class="list lista" id="contactos"></ul>
+    <div id="fxCon"></div><ul class="list lista" id="contactos"></ul>
     <p class="muted" style="font-size:13px;margin-bottom:0"><span class="ic-e"><svg><use href="#ic-candado"/></svg></span>Solo ves a tus propios contactos y ellos solo a los suyos. Se comparte tu nombre y tu tienda,
       nunca tu correo ni tu teléfono. Las tiendas no ven tus contactos.</p>
   </div>
@@ -122,12 +123,17 @@
       enviadas.map((c) => '<li><div class="avatar">' + inicial(c.nombre) + '</div><div class="grow"><b>' + Core.esc(c.nombre) +
         '</b><div class="muted">' + IC('arena') + 'Esperando su respuesta</div></div></li>').join('');
     $('nContactos').textContent = aceptadas.length + ' / ' + limite;
-    $('contactos').innerHTML = aceptadas.length ? aceptadas.map((c) => '<li><div class="avatar">' + inicial(c.nombre) + '</div><div class="grow"><b>' +
+    $('contactos').innerHTML = aceptadas.length ? aceptadas.map((c) => '<li data-con data-cfx-tienda="' + Core.esc(c.tienda || '') + '" data-cfx-nombre="' + Core.esc(c.nombre || '') + '"><div class="avatar">' + inicial(c.nombre) + '</div><div class="grow"><b>' +
       Core.esc(c.nombre) + '</b><div class="muted">' + Core.esc(c.tienda ? 'Cliente de ' + c.tienda : '') + '</div></div>' +
       '<a class="btn small" href="../mensajes/?con=' + c.otro + '">' + IC('chat') + 'Chatear</a>' +
       '<button class="small danger" data-a="del" data-otro="' + c.otro + '" aria-label="Eliminar contacto">✕</button></li>').join('')
       : '<li class="empty">Aún no tienes contactos. Comparte tu código o agrega el de alguien.</li>';
+    // QA 1.8 🔎 barra universal (sale con 6 contactos o más).
+    if (!fx && window.CFX_FILTRO) fx = CFX_FILTRO.montar($('fxCon'), { en: $('contactos'), items: '[data-con]', buscar: 'Buscar contacto…', clave: 'dp-contactos', min: 6,
+      grupos: [{ k: 'tienda', t: 'Tienda', todos: 'Todas', auto: true }], orden: [['', 'Como vienen'], ['az', 'A–Z']], vacio: 'Ningún contacto coincide' });
+    else if (fx) fx.refrescar();
   }
+  let fx = null;
   document.querySelector('main').onclick = async (e) => {
     const b = e.target.closest('button[data-a]');
     if (!b) return;
@@ -161,7 +167,6 @@
 <script src="../../shared/datos.js"></script>
 <script src="../../shared/vitrina.js"></script>
 <script src="../../shared/ui.js"></script>
-<script src="../../shared/filtro.js"></script>
 <script src="../../shared/limpiar.js"></script>
 </body>
 </html>

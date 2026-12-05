@@ -5,6 +5,14 @@
   // Avisos (toast), preguntas (confirmar/pedir), el comprobante y lo que se manda por WhatsApp siguen con emoji.
   // Botones y links con texto van sin "+" delante: el núcleo (ayuda.js sinMas) lo quita igual; queda solo en textos ("Usa + Otro").
   const IC = (n, c) => CodeFixIconos.ic(n, c);
+  // QA 1.8 🔎 barra universal (núcleo CFX_FILTRO, modo datos): se monta una vez; pintar() usa filtrar(lista, acc).
+  let fxRep = null, fxGas = null;  // barras en modo pantalla (Reporte → Detalle y Gastos)
+  function barraDatos(id, cfg, pintar) {
+    let fx = null, listo = false; const nodo = document.getElementById(id);
+    if (nodo && window.CFX_FILTRO) CFX_FILTRO.montar(nodo, Object.assign({ alCambiar: (e, c) => { fx = c; if (listo) pintar(); } }, cfg));
+    listo = true;
+    return { filtrar: (L, acc) => (fx ? fx.filtrar(L, acc) : L), estado: () => (fx ? fx.estado : { q: '', g: {} }) };
+  }
   Core.registerSW('../../');
   Core.marca();
   const cuenta = await Cuenta.require('../../');
@@ -106,7 +114,6 @@
   let ventas = db.get('ventas', []);
   let ticket = [];
   let medio = 'efectivo';
-  let cat = '';
   let editId = null;
 
   document.querySelectorAll('nav.tabs button').forEach((b) => { b.onclick = () => show(b.dataset.v); });
@@ -126,11 +133,10 @@
   function renderCats() {
     const cs = categorias();
     $('listaCats').innerHTML = cs.map((c) => '<option value="' + Core.esc(c) + '">').join('');
-    $('cats').innerHTML = cs.length ? ['<button class="small ' + (cat ? 'alt' : 'on') + '" data-c="">Todas</button>']
-      .concat(cs.map((c) => '<button class="small ' + (cat === c ? 'on' : 'alt') + '" data-c="' + Core.esc(c) + '">' + Core.esc(c) + '</button>')).join('') : '';
   }
-  $('cats').onclick = (e) => { if (e.target.dataset.c !== undefined) { cat = e.target.dataset.c; renderProds(); } };
-  $('q').oninput = () => renderProds();
+  // Vender: buscar + Categoría (todas las de tus productos), en la barra universal.
+  const fxVen = barraDatos('fxVen', { buscar: 'Buscar producto…', clave: 'dp-caja-vender', grupos: [{ k: 'cat', t: 'Categoría', todos: 'Todas', auto: true }], vacio: 'Ningún producto coincide' }, () => renderProds());
+  const cat = () => fxVen.estado().g.cat || '';
 
   function renderProds() {
     renderCats();
@@ -142,12 +148,12 @@
     });
     $('stockBajo').classList.toggle('hidden', !bajos.length);
     $('stockBajo').innerHTML = IC('alerta', 'ambar') + '<b>Stock bajo:</b> ' + bajos.map(Core.esc).join(', ');
-    const q = $('q').value.trim().toLowerCase();
-    const l = productos.filter((p) => (!cat || p.categoria === cat) && (!q || p.nombre.toLowerCase().includes(q)));
+    const l = fxVen.filtrar(productos, { texto: (p) => p.nombre + ' ' + (p.categoria || ''), nombre: (p) => p.nombre, cat: (p) => p.categoria || '' });
     $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>Otro</b><small>sin registrar</small></button>' +
       l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>' + IC('estrella', 'oro') + 'VIP</small>' : '') +
         '<b>' + Core.esc(p.nombre) + '</b><span>' + money(p.precio) + '</span>' +
         '<small>' + (p.stock === '' ? Core.esc(p.categoria || '') : 'Stock: ' + p.stock) + '</small></button>').join('') +
+      (productos.length && !l.length ? '<p class="empty" style="grid-column:1/-1">Ningún producto coincide</p>' : '') +
       (!productos.length ? '<p class="empty" style="grid-column:1/-1">Agrega tus productos en ' + IC('caja', 'en') + ' o usa ' + IC('mas', 'en') + ' Otro para vender algo al tiro.</p>' : '');
   }
   $('prods').onclick = (e) => {
@@ -261,11 +267,11 @@
   /* "Otro": producto sin registrar, con nombre y precio en el momento */
   function abrirOtro() {
     $('otroForm').classList.remove('hidden');
-    $('oNombre').value = $('q').value.trim();
+    $('oNombre').value = (fxVen.estado().q || '').trim();
     $('oPrecio').value = '';
     $('oGuardar').checked = false;
     $('oCatRow').classList.add('hidden');
-    $('oCat').value = cat;
+    $('oCat').value = cat();
     ($('oNombre').value ? $('oPrecio') : $('oNombre')).focus();
   }
   $('oGuardar').onchange = (e) => $('oCatRow').classList.toggle('hidden', !e.target.checked);
@@ -286,7 +292,7 @@
     }
     agregar({ id, nombre, precio, costo: 0 });
     $('otroForm').classList.add('hidden');
-    $('q').value = '';
+    const qi = document.querySelector('#fxVen .cfx-fx-q'); if (qi && qi.value) { qi.value = ''; qi.dispatchEvent(new Event('input', { bubbles: true })); }
     renderProds();
   };
 
@@ -410,17 +416,31 @@
   };
 
   /* ---------- Inventario: stock real de productos y opciones + "Entró mercadería" ---------- */
+  // Stock de un producto (con sus opciones): agotado · bajo (3 o menos) · ok · sin (no controla stock).
+  const estadoStock = (p) => {
+    const vs = opsDe(p).map((o) => varDe(p, o)).filter((v) => v && v.stock != null), st = p.stock === '' || p.stock == null ? null : +p.stock;
+    const L = vs.length ? vs.map((v) => +v.stock) : st == null ? [] : [st];
+    if (!L.length) return 'sin';
+    return L.every((n) => n <= 0) ? 'agotado' : L.some((n) => n <= 3) ? 'bajo' : 'ok';
+  };
+  const OP_STOCK = [['agotado', 'Agotado'], ['bajo', 'Bajo (3 o menos)'], ['ok', 'Con stock'], ['sin', 'Sin control de stock']];
+  const fxInv = barraDatos('fxInv', { buscar: 'Buscar producto…', clave: 'dp-caja-inv', min: 6, grupos: [{ k: 'stock', t: 'Stock', op: OP_STOCK.slice(0, 3) }],
+    orden: [['', 'Como vienen'], ['az', 'A–Z']], vacio: 'Ningún producto coincide' }, () => renderInv());
   function renderInv() {
     if (!$('invLista')) return;
     const filas = [];
     let unidades = 0, valor = 0, agotados = 0;
-    productos.forEach((p) => {
+    const conStock = productos.filter((p) => estadoStock(p) !== 'sin');
+    const ver = new Set(fxInv.filtrar(conStock, { texto: (p) => p.nombre + ' ' + (p.ops || ''), nombre: (p) => p.nombre, stock: estadoStock }));
+    const orden = fxInv.estado().o === 'az' ? productos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)) : productos;
+    orden.forEach((p) => {
       const vs = opsDe(p).map((o) => varDe(p, o)).filter((v) => v && v.stock != null);
       const st = p.stock === '' || p.stock == null ? null : +p.stock;
       if (st == null && !vs.length) return;
       const u = vs.length ? vs.reduce((a, v) => a + v.stock, 0) : st;
       unidades += u; valor += u * (+p.costo || 0);
       if ((st != null && st <= 0) || (vs.length && vs.every((v) => v.stock <= 0))) agotados++;
+      if (!ver.has(p)) return;
       const ap = (n) => n ? ' · ' + n + ' apartado(s)' : '';
       const btn = (o) => '<button class="small alt" data-inv="' + p.id + '"' + (o ? ' data-op="' + Core.esc(o) + '"' : '') + ' aria-label="Entró mercadería">Entró</button>';
       filas.push('<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' +
@@ -428,9 +448,9 @@
         vs.map((v) => '<div class="linea" style="padding-left:16px"><div class="grow">' + IC('paleta') + Core.esc(v.nombre) + '<div class="muted">' +
           (v.stock <= 0 ? IC('prohibido', 'rojo') + 'Agotado' : 'Stock ' + v.stock) + ap(v.apartado) + '</div></div>' + btn(v.nombre) + '</div>').join(''));
     });
-    $('invKpis').innerHTML = '<div class="card"><b>' + filas.length + '</b>con stock</div><div class="card"><b>' + unidades + '</b>unidades</div>' +
+    $('invKpis').innerHTML = '<div class="card"><b>' + conStock.length + '</b>con stock</div><div class="card"><b>' + unidades + '</b>unidades</div>' +
       (equipo ? '' : '<div class="card"><b>' + money(valor) + '</b>valor a costo</div>') + '<div class="card"><b>' + agotados + '</b>agotados</div>';
-    $('invLista').innerHTML = filas.join('') || '<p class="empty">Pon un stock a tus productos (o a sus opciones) y aquí verás tu inventario.</p>';
+    $('invLista').innerHTML = filas.join('') || '<p class="empty">' + (conStock.length ? 'Ningún producto coincide' : 'Pon un stock a tus productos (o a sus opciones) y aquí verás tu inventario.') + '</p>';
   }
   $('invLista') && ($('invLista').onclick = async (e) => {
     const b = e.target.closest('[data-inv]');
@@ -451,22 +471,26 @@
   });
 
   /* ---------- Productos ---------- */
-  $('pq').oninput = renderLista;
+  const fxProd = barraDatos('fxProd', { buscar: 'Buscar producto…', clave: 'dp-caja-productos', grupos: [{ k: 'cat', t: 'Categoría', todos: 'Todas', auto: true },
+    { k: 'pub', t: 'En catálogo', op: [['si', 'Publicado'], ['no', 'No publicado']] }, { k: 'tipo', t: 'Tipo', op: [['producto', 'Producto'], ['servicio', 'Servicio'], ['digital', 'Digital']] },
+    { k: 'stock', t: 'Stock', op: OP_STOCK }, { k: 'foto', t: 'Foto', op: [['si', 'Con foto'], ['no', 'Sin foto']] }],
+    orden: [['', 'Por categoría'], ['az', 'A–Z'], ['precio', 'Mayor precio'], ['barato', 'Menor precio', 'asc']], vacio: 'Ningún producto coincide' }, () => renderLista());
   function renderLista() {
     renderCats();
-    const q = $('pq').value.trim().toLowerCase();
-    const l = productos.filter((p) => !q || (p.nombre + ' ' + p.categoria).toLowerCase().includes(q))
-      .sort((a, b) => (a.categoria || 'zzz').localeCompare(b.categoria || 'zzz') || a.nombre.localeCompare(b.nombre));
+    const o = fxProd.estado().o || '';
+    let l = productos.slice().sort((a, b) => (a.categoria || 'zzz').localeCompare(b.categoria || 'zzz') || a.nombre.localeCompare(b.nombre));
+    l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
+      tipo: (p) => p.tipo || 'producto', stock: estadoStock, foto: (p) => (p.foto ? 'si' : 'no'), precio: (p) => +p.precio || 0, barato: (p) => +p.precio || 0 });
     let grupo = null;
     $('listaProds').innerHTML = l.length ? l.map((p) => {
       const g = p.categoria || 'Sin categoría';
-      const head = g !== grupo ? '<div class="grupo">' + Core.esc(grupo = g) + '</div>' : '';
+      const head = !o && g !== grupo ? '<div class="grupo">' + Core.esc(grupo = g) + '</div>' : '';
       return head + '<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' + money(p.precio) +
         (p.stock === '' ? '' : ' · stock ' + p.stock) + (p.publicado ? ' · ' + IC('carro', 'en') + ' en catálogo' : '') + (p.foto ? ' · ' + IC('camara', 'en') : '') +
         (p.ops ? '<br>' + IC('paleta', 'en') + ' ' + Core.esc(p.ops) : '') + '</div></div>' +
         '<button class="small alt" data-a="edit" data-id="' + p.id + '">Editar</button>' +
         '<button class="small danger" data-a="del" data-id="' + p.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></div>';
-    }).join('') : '<p class="empty">Sin productos</p>';
+    }).join('') : '<p class="empty">' + (productos.length ? 'Ningún producto coincide' : 'Sin productos') + '</p>';
     $('formTitulo').textContent = editId ? 'Editar producto' : 'Nuevo producto (' + productos.length + '/' + LIMITE + ')';
     const sinPublicar = esCliente ? 0 : productos.filter((p) => !p.publicado).length;
     $('rowPublicar').classList.toggle('hidden', !sinPublicar);
@@ -878,7 +902,8 @@
         '<li><div class="grow"><b>' + (i + 1) + '. ' + Core.esc(n) + '</b><div class="muted">' + t.cant + ' vendidos</div></div><b>' +
         money(t.total) + '</b></li>').join('') || '<li class="empty">Sin ventas</li>';
     $('r-lista').innerHTML = vs.length ? vs.slice().reverse().map((v) =>
-      '<li><div class="grow"><b>' + new Date(v.t).toLocaleString('es', rango === 'dia' ? { hour: '2-digit', minute: '2-digit' } : { dateStyle: 'short', timeStyle: 'short' }) +
+      '<li data-venta data-cfx-medio="' + Core.esc(v.medio || 'efectivo') + '" data-cfx-boleta="' + (v.boleta && v.boleta.folio ? 'si' : 'no') + '" data-cfx-fecha="' + v.t +
+      '" data-cfx-monto="' + v.items.reduce((s, l) => s + l.precio * l.cant, 0) + '" data-cfx-buscar="' + Core.esc(v.id + ' ' + ((v.boleta && v.boleta.folio) || '')) + '"><div class="grow"><b>' + new Date(v.t).toLocaleString('es', rango === 'dia' ? { hour: '2-digit', minute: '2-digit' } : { dateStyle: 'short', timeStyle: 'short' }) +
       ' · ' + medioIc(v.medio || 'efectivo', true) + '</b>' +
       '<div class="muted">' + v.items.map((l) => l.cant + '× ' + Core.esc(l.nombre)).join(', ') + (v.boleta && v.boleta.folio ? ' · SII N° ' + Core.esc(v.boleta.folio) : '') + '</div></div>' +
       '<b>' + money(v.items.reduce((s, l) => s + l.precio * l.cant, 0)) + '</b>' +
@@ -886,6 +911,11 @@
       (!esCliente && !(v.boleta && v.boleta.folio) ? '<button class="small alt" data-bol="' + Core.esc(v.id) + '" aria-label="Boleta SII">SII</button>' : '') +
       '<button class="small danger" data-id="' + v.id + '" aria-label="Anular venta">' + IC('cerrar', 'solo') + '</button></li>'
     ).join('') : '<li class="empty">Sin ventas en este período</li>';
+    // QA 1.8 🔎 barra del detalle (modo pantalla). Sin fecha: el período ya está arriba (Día · 7 · 30 · Mes).
+    if (!fxRep && window.CFX_FILTRO) fxRep = CFX_FILTRO.montar($('fxRep'), { en: $('r-lista'), items: '[data-venta]', buscar: 'Buscar venta o folio…', clave: 'dp-caja-reporte',
+      grupos: [{ k: 'medio', t: 'Medio de pago', op: Object.keys(MEDIOS).map((k) => [k, MEDIOS[k][1]]), auto: true }, { k: 'boleta', t: 'Boleta SII', op: [['si', 'Con folio'], ['no', 'Sin folio']] }],
+      orden: [['', 'Recientes'], ['antiguo', 'Antiguas'], ['monto', 'Mayor monto']], vacio: 'Ninguna venta coincide' });
+    else if (fxRep) fxRep.refrescar();
   }
   $('r-lista').onclick = async (e) => {
     const c = e.target.closest('[data-comp]');
@@ -985,9 +1015,13 @@
       '<li><span class="grow">Producto estrella</span><b>' + (mejorProd ? Core.esc(mejorProd[0]) + ' × ' + mejorProd[1] : '—') + '</b></li>' +
       '<li><span class="grow">Tu mejor día</span><b>' + (Math.max(...porDia) ? dias[mejorDia] : '—') + '</b></li>';
     const gl = gastos.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 60);
-    $('fGastos').innerHTML = gl.length ? gl.map((g) => '<li><div class="grow"><b>' + Core.esc(g.concepto) + '</b><div class="muted">' +
+    $('fGastos').innerHTML = gl.length ? gl.map((g) => '<li data-gasto data-cfx-fecha="' + Core.esc(g.fecha) + '" data-cfx-monto="' + (+g.monto || 0) + '" data-cfx-nombre="' + Core.esc(g.concepto) + '"><div class="grow"><b>' + Core.esc(g.concepto) + '</b><div class="muted">' +
       new Date(g.fecha + 'T12:00').toLocaleDateString('es') + '</div></div><b>' + money(g.monto) + '</b>' +
       '<button class="small danger" data-g="' + g.id + '" aria-label="Eliminar">' + IC('cerrar', 'solo') + '</button></li>').join('') : '<li class="empty">Sin gastos registrados</li>';
+    // QA 1.8 🔎 barra de gastos (sale con 6 o más).
+    if (!fxGas && window.CFX_FILTRO) fxGas = CFX_FILTRO.montar($('fxGas'), { en: $('fGastos'), items: '[data-gasto]', buscar: 'Buscar gasto…', clave: 'dp-caja-gastos', min: 6,
+      orden: [['', 'Recientes'], ['antiguo', 'Antiguos'], ['monto', 'Mayor monto'], ['az', 'A–Z']], vacio: 'Ningún gasto coincide' });
+    else if (fxGas) fxGas.refrescar();
   }
   $('bMeta').onclick = () => { const m = num($('fMeta').value); db.set('meta', isNaN(m) ? 0 : m); renderFinanzas(); Core.toast('🎯 Meta guardada'); };
   $('gFecha').value = hoy();
