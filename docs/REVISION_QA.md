@@ -177,6 +177,59 @@ No llevan barra (cortas o visuales): Inicio y sus tarjetas, menús Más, Agenda/
 Pruebas hechas: `pruebas/qa18_{cm,apl,bar,tal,est,emp}.js` (cada categoría y combinaciones, 360/820/1440) + capturas antes/después claro/oscuro en copia local (worktree de HEAD, no subida) · g157.js OK.
 Pruebas por app: `celular.js` 360/820/1440 claro/oscuro en copia local limitada a las páginas tocadas (antes = worktree de HEAD), capturas antes/después, y un script que elige cada categoría de cada grupo y combina dos grupos + texto (cuenta esperada = filtro hecho a mano sobre los datos). Un commit por app (o por grupo de ítems) directo a `main`.
 
+## Paso 2 · Entrar / Inicio (PROPUESTO · espera OK)
+Diagnóstico del 2026-12-05 en copia local (bd de prueba por app con `base.sh <repo> <bd>`, nada subido): 6 apps × 360/820/1440 × claro/oscuro × público, dueño, equipo/barbero/mecánico, cliente, admin, cuenta nueva sin términos y cuenta con clave temporal. Se probó: ingreso, vacío, clave mala, correo que no existe, olvidé (y enviar), registro, términos, primera pantalla al entrar, recargar, cerrar sesión y "atrás" tras salir.
+Capturas (locales, no se suben): `SaaS/pruebas/capturas/paso2/<app>/<ancho>-<tema>-<rol>-1-al-entrar.png`, `-2-inicio.png`, `-3-salir.png`, `pub-*.png`. Informe: `SaaS/pruebas/capturas/paso2-<app>.txt`. Script: copia local de celular.js (no se sube).
+Lo que está bien en las 6: clave mala y correo inexistente dan el mismo mensaje (no revelan cuentas), cerrar sesión pide confirmar y "atrás" después de salir no muestra datos, recargar no repite el recorrido.
+Riesgo: **bajo** = texto/estilo de una pantalla · **medio** = núcleo (llega a las 6) o cambia un flujo · **alto** = datos/seguridad.
+
+**Común a las 6 (núcleo `SaaS/nucleo`)**
+- [ ] **2.1 Todo encima al entrar la 1ª vez.** Salen a la vez: recorrido + "Crea tu clave" + "Activa las notificaciones" + franja "Tus avisos están bloqueados" + aviso "Desliza para cambiar de pantalla" (que además mueve la pantalla 10-14 px mientras se anima) + "¡Ya eres Premium!". CM usuario: 3 ventanas una sobre otra; Barbería dueño: aviso + 2 franjas + recorrido; clave temporal en Barbería/BiciTaller/CM/Billetera: "Crea tu clave" con el recorrido o notificaciones encima. Capturas: `cm/360-light-usuario-1-al-entrar.png`, `barberia/360-light-negocio-1-al-entrar.png`, `taller/360-light-clave-temporal-1-al-entrar.png`. → Una **fila de "primera vez"** en el núcleo, uno a la vez y en este orden: términos → crear clave → recorrido → notificaciones → pista "desliza". Riesgo **medio** (ayuda.js, qr.js, barra.js, tour de cada app).
+- [ ] **2.2 Dos avisos de notificaciones que se contradicen**: "Tus avisos están bloqueados" y "Activa los avisos" juntos (Barbería), o la franja + la ventana "Activa las notificaciones" (BiciTaller, CM). → Uno solo según el estado (bloqueados → cómo desbloquear; sin decidir → botón Activar). Riesgo bajo.
+- [ ] **2.3 Insignia roja con "0"**: campana del CM y de BiciTaller, pestaña Reservas de BiciTaller. Captura `taller/360-light-negocio-2-inicio.png`. → Esconder la insignia en 0. Riesgo bajo.
+- [ ] **2.4 Ingreso en PC/tablet**: el cuadro "Entra con tu celular" (QR) va primero y deja el correo y la contraseña bajo el borde (1440 y 820; Despega, Barbería, BiciTaller, CM). Captura `despega/1440-dark-pub-ingreso.png`. → Desde 900 px: formulario a la izquierda y QR a la derecha; en tablet, QR plegado "Entrar con el celular" bajo el botón. Núcleo qr.js `pc()`. Riesgo bajo.
+- [ ] **2.5 Franja "¿Conoces las otras apps?"** queda entre el botón Entrar y "¿Olvidaste tu contraseña?": en celular empuja "Olvidé" y "Crea tu cuenta/tienda" fuera de la pantalla, y muestra la misma app en la que estás (Despega en Despega). Captura `despega/360-light-pub-ingreso.png`. → Al final de la tarjeta (después de Olvidé/Crear cuenta) y sin la app actual. ayuda.js. Riesgo bajo.
+- [ ] **2.6 Textos distintos para lo mismo**: Entrar / Ingresar / Iniciar sesión; Clave / Contraseña; Salir / Cerrar sesión. → Unificar en "Ingresar", "Contraseña", "Cerrar sesión" (o los que elijas). Riesgo bajo.
+- [ ] **2.7 Recuperar contraseña**: BiciTaller y CM aceptan el correo **vacío** y dicen "Revisa tu correo"; Billetera no confirma nada después de "Enviar"; Estaciona solo muestra "Escribe tu correo arriba" (sin pantalla propia); Barbería no recupera por correo, abre WhatsApp a la barbería. → Validar el correo y en todas el mismo mensaje: "Si ese correo tiene cuenta, te llegará un enlace". En Barbería sumar recuperar por correo (WhatsApp queda como segunda opción). Riesgo bajo (Barbería medio: cambia el flujo).
+- [ ] **2.8 🔒 Redirección a otro sitio después de entrar**: `?volver=/\sitio-malo` pasa el filtro (`startsWith('/') && !startsWith('//')`) y el navegador lo lee como `//sitio-malo`. Probado: Despega navegó a `http://ejemplo-malo.test/robar` tras ingresar. Mismo código en BiciTaller (`index.html:75`) y CM (`index.html:78`); Despega `index.html:532`. → Aceptar solo si `new URL(volver, location.origin).origin === location.origin`. Riesgo **alto si no se corrige** (sirve para phishing); el arreglo es chico.
+- [ ] **2.9 Flecha "‹" en la cabecera del ingreso** y de "Antes de empezar"/"Tu negocio" (Despega, Billetera): en la primera pantalla no tiene a dónde volver. → Esconderla sin historial propio. ayuda.js (cabecera). Riesgo bajo.
+- [ ] **2.10 "Qué hacer hoy" dice que está todo listo mientras la guía dice que falta**: Despega "¡Todo al día!" con "Tu tienda en 5 minutos 2 de 7" abajo; CM "No te falta nada" con "Empieza aquí 1/6". Capturas `despega/360-light-negocio-2-inicio.png`, `cm/360-light-usuario-2-inicio.png`. → Si la guía tiene pendientes, "Qué hacer hoy" muestra el siguiente paso de la guía. Riesgo bajo.
+
+**🚀 Despega**
+- [ ] **2.11 Clave temporal no se pide a los clientes**: al entrar se van al catálogo antes de que qr.js alcance a pedir "Crea tu clave" (catálogo y pedidos no cargan qr.js). Captura `despega/360-light-clave-temporal-1-al-entrar.png`. → Esperar a CFX_QR (como hace Barbería con `despues()`) antes de redirigir. Riesgo medio (seguridad: la clave que mandó el dueño sigue sirviendo).
+- [ ] **2.12 "Antes de empezar" (términos) no tiene Cerrar sesión** y la franja de avisos sale antes de aceptar. Captura `despega/360-light-nuevo-sin-terminos-1-al-entrar.png`. → Botón "Salir" como en la hoja de términos v2; avisos después de aceptar. Riesgo bajo.
+- [ ] **2.13 Equipo ve "Versión Free"** bajo su propio nombre (es el plan de la tienda). → "Vendedora en Tienda Ana…". Riesgo bajo.
+- [ ] **2.14 Aviso repetido en Inicio**: "Tus clientes no pueden pagar en línea · Configurar" + el paso "Configura cómo te pagan" de la guía. → Dejar solo el de la guía mientras la guía esté abierta. Riesgo bajo.
+- [ ] **2.15** "Vender por WhatsApp (foto + ofertas)" + PRO en 2 líneas a 360. → "Vender por WhatsApp" (detalle en `title`). Y borrar `revisarBase()`/`DB_VERSION '5.2'` (el admin ya no llega a esa pantalla). Riesgo bajo.
+
+**💈 Barbería**
+- [ ] **2.16 Ingreso con emojis** (💈 Cargando…, 🔑 ¿Olvidaste?, 📲 Instala) porque iconos.js carga al final; y la contraseña tiene `placeholder="••••••"` que parece clave ya escrita. → Íconos escritos y placeholder vacío. Riesgo bajo.
+- [ ] **2.17 Registro de barbería**: campos sin etiqueta (`rN`, `rC`); Inicio: Copiar / Ver QR / Compartir de 35 px en 820/1440. → `<label for>` y 38 px. Riesgo bajo.
+
+**🚲 BiciTaller**
+- [ ] **2.18** "Actualizar" del pie mide 22 px de alto (difícil de tocar). → Botón chico de 38 px. Riesgo bajo.
+
+**🅿️ Estaciona**
+- [ ] **2.19 Error al entrar como admin**: `Cannot read properties of null (reading 'innerHTML')` en `js/app.js:1283` (cambia los íconos de la barra para el admin y no encuentra `.i`). → Buscar el ícono como lo dibuja hoy la barra. Riesgo bajo.
+- [ ] **2.20 Público a 360**: el + de la barra tapa "Crear mi cuenta" y la franja de apps; campos de contraseña sin etiqueta (`lClave`, `rClave`); chips de filtros de 30 px. Riesgo bajo.
+
+**💳 Billetera**
+- [ ] **2.21 El admin general entra a "Tu negocio · Crear mi libreta"** en vez de ir al CM como en las otras 5. Captura `billetera/360-light-admin-2-inicio.png`. → Mandarlo al CM. Riesgo bajo.
+- [ ] **2.22 Nombre**: la app dice "Libreta de Cobros" (cabecera, pie, portada) y el resto del sistema "Billetera" (franja de apps, CM). → ¿Cuál queda? (pregunta)
+- [ ] **2.23** "1 clientes" en Atrasados/Vence hoy; "Cerrar" y "Enviarme el enlace" de 22 px en Recuperar (820/1440). → Singular/plural y 38 px. Riesgo bajo.
+
+**🧭 CM**
+- [ ] **2.24 Resumen del admin pide funciones que no existen** en las bases de otras apps (`public_settings` en Despega, `ajustes_publicos` en otras) → 404 en consola en cada entrada. → Usar el nombre correcto por app (tabla `APPS`). Riesgo bajo.
+
+Descartado (no es falla): el 400 al poner una clave mala (lo devuelve Supabase); "palabra partida" del script (ícono + texto); el admin de Despega/Barbería/BiciTaller/Estaciona sale de la app porque va al CM (correcto).
+
+## Módulo 🧮 Calculadora (PROPUESTO · espera OK)
+Pendiente ya anotado como "Billetera #13 calculadora universal (núcleo)". Propuesta:
+- [ ] **C.1 Núcleo `SaaS/nucleo/calculadora.js`** (sin base de datos): `CFX_CALC.abrir({ valor, titulo, alUsar(n) })` abre una hoja con teclado grande (0-9, 000, + − × ÷, %, =, ⌫, C), muestra la cuenta ("12.990 × 3 − 10%") y el resultado en pesos, guarda las últimas 5 cuentas en el celular y termina con "Usar $X". `CFX_CALC.boton(input)` pone un ícono 🧮 dentro de cualquier campo de monto y llena el campo al usar. Claro/oscuro, 360/820/1440, sin emojis (iconos.js `calculadora`).
+- [ ] **C.2 Despega → Caja → Vender**: botón 🧮 en "Otro" (precio) y en el total/descuento de la venta; también en Gastos (monto).
+- [ ] **C.3 Billetera → Anotar** (fiado/abono/venta y Caja: ingreso/gasto): botón 🧮 junto al visor del teclado; "Usar" escribe el monto.
+- [ ] **C.4 Dejarlo listo para el resto**: `sincronizar.py` lo copia a las 6; en las otras 4 queda cargado pero sin botones hasta que lo pidas.
+
 ### Cómo trabajar (cada sesión)
 1. Repos: `CodeFixService/Aplicaciones` (Despega) y `CodeFixService/SaaS` (núcleo en `SaaS/nucleo`; las 6 apps lo copian). Clonar ambos en `/home/user/aplicaciones` y `/home/user/saas`; `ln -sfn /home/user/aplicaciones /home/user/Aplicaciones`. Leer `APP.md` de Despega y el CLAUDE.md/MEMORIA.md de SaaS. Archivos del núcleo: corregir en `SaaS/nucleo` y copiar a `Aplicaciones/shared` igual que hace `nucleo/sincronizar.py` (o con ese script).
 2. Pruebas locales sin tocar la base real: Postgres 16 (`/usr/lib/postgresql/16/bin`): `useradd -r postgres; mkdir -p /var/tmp/pgb /var/tmp/pgdata; chown postgres /var/tmp/pgb /var/tmp/pgdata; su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D /var/tmp/pgdata -A trust -U postgres && /usr/lib/postgresql/16/bin/pg_ctl -D /var/tmp/pgdata -o '-k /var/tmp/pgb -p 54329 -c listen_addresses=' -l /var/tmp/pgdata/log start"`. `cd /home/user && npm i pg`. Luego `cd /home/user/saas/pruebas && ANCHOS=360,820,1440 node celular.js Aplicaciones` (capturas en `capturas/celular/Aplicaciones/`). Para PC el tope de 3 equipos tapa todo: en una copia local de celular.js, antes de `A.cuentas(t)`, ejecutar `update public.cfx_config set valor = jsonb_build_object('tope',20,'extra',2) where clave='equipos'` (no subir esa copia).
