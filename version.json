@@ -1,6 +1,6 @@
 {
-  "version": "7.53",
-  "bd": "6.09",
+  "version": "7.54",
+  "bd": "6.10",
   "funcion": "3.9",
-  "notas": "🧮 Calculadora flotante en Caja → Vender: muévela con el dedo y \"Usar\" suma el monto a la venta."
+  "notas": "🧩 Módulos: ahora ves ✅ Incluidos, 🧩 Tuyos (con fecha y origen) y 🛒 Disponibles, con ofertas y 🏷️ cupones."
 }

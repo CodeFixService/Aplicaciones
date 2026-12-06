@@ -105,3 +105,6 @@ profiles, catalog_items, variantes, pedidos, cupones, links_pago, mp_cuentas, bo
 
 ## 🛒 G194 (7.53, núcleo 3.99)
 - Despega es la BASE de la venta universal del núcleo (CFX_VENTA en ui.js, la usan BiciTaller, Barbería y Billetera). Su Caja → Vender no cambió de estructura; ahora tocar el precio "c/u" o la cantidad de una línea abre la 🧮 (apps/caja/app.js $('ticket').onclick, data-pu / data-cn). Prueba g194.js.
+
+## 🧩 G195 (núcleo 4.00) módulos = derechos de uso
+Fichas en cfx_modulos_registro (bloque G195 al final de instalar.sql: cfx_modulos_fichas(lista, premium) + cfx_modulos_app lee el registro). Módulo nuevo → agregarlo a esa lista (llega APAGADO al precio general). Acceso SOLO con cfx_modulo_de. Precios/ofertas/cupones/regalos: CM → Control → 🧩 Módulos. ⭐ Premium de fábrica: estadisticas, cupones, equipo (21 fichas).
