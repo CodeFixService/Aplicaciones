@@ -16284,6 +16284,59 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.cfx_modulo_listo_app(text) from public, anon, authenticated;
 
+-- ---------- G196 #14 🏷️ CÓDIGO (SKU) de los productos físicos (se puede volver a correr) ----------
+-- Cada 📦 producto (con stock/envío) tiene un código corto y único en SU tienda: correlativo de 5 dígitos (00001, 00002…) que pone el servidor.
+-- Los ya creados reciben el suyo al correr esto (por orden de creación). 🛠️ servicios y 🔑 digitales no reciben (si ya tenían, se conserva).
+-- El dueño puede cambiarlo (catalogo_codigo, p. ej. por el código de barras); vacío = vuelve a uno automático.
+alter table public.catalog_items add column if not exists codigo text;
+create unique index if not exists catalog_items_codigo_u on public.catalog_items (owner_id, codigo) where codigo is not null;
+create or replace function public.catalog_codigo_auto() returns trigger
+language plpgsql set search_path = '' as $$
+declare n bigint;
+begin
+  new.codigo := nullif(trim(coalesce(new.codigo, '')), '');
+  if new.codigo is null and new.tipo = 'producto' then
+    perform pg_advisory_xact_lock(hashtext('catalog_codigo:' || new.owner_id::text));
+    select coalesce(max(c.codigo::bigint), 0) + 1 into n from public.catalog_items c
+      where c.owner_id = new.owner_id and c.codigo ~ '^[0-9]{1,15}$' and c.id <> new.id;
+    new.codigo := lpad(n::text, greatest(5, length(n::text)), '0');
+  end if;
+  return new;
+end $$;
+revoke all on function public.catalog_codigo_auto() from public, anon, authenticated;
+-- Nombre "catalog_vz…": corre DESPUÉS de catalog_venta_fija (que decide si es producto o servicio).
+drop trigger if exists catalog_vz_codigo on public.catalog_items;
+create trigger catalog_vz_codigo before insert or update on public.catalog_items for each row execute function public.catalog_codigo_auto();
+do $$ declare r record; begin
+  for r in select id from public.catalog_items where codigo is null and tipo = 'producto' order by owner_id, created_at, nombre loop
+    update public.catalog_items set codigo = null where id = r.id;
+  end loop;
+end $$;
+create or replace function public.catalogo_codigo(p_key text, p_codigo text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v text := nullif(trim(coalesce(p_codigo, '')), ''); r text;
+begin
+  if auth.uid() is null then raise exception 'Inicia sesión'; end if;
+  if v is not null and v !~ '^[A-Za-z0-9._-]{1,20}$' then raise exception 'El código va sin espacios: letras, números, punto o guion (máx. 20)'; end if;
+  if v is not null and exists (select 1 from public.catalog_items where owner_id = auth.uid() and codigo = v and client_key <> left(coalesce(p_key, ''), 80)) then
+    raise exception 'Ese código ya lo tiene otro producto de tu tienda'; end if;
+  update public.catalog_items set codigo = v, updated_at = now() where owner_id = auth.uid() and client_key = left(coalesce(p_key, ''), 80) returning codigo into r;
+  if not found then raise exception 'Primero marca "Mostrar en mi catálogo" y guarda el producto'; end if;
+  return r;
+end $$;
+-- { clave: código } de una tienda (los códigos no son secretos: sirven para que el cliente pregunte por un producto exacto).
+create or replace function public.catalogo_codigos(p_negocio uuid default null, p_slug text default null) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(c.client_key, c.codigo), '{}'::jsonb)
+  from public.catalog_items c join public.profiles t on t.id = c.owner_id
+  where c.codigo is not null
+    and ((p_negocio is not null and t.id = p_negocio) or (p_negocio is null and t.slug = lower(trim(coalesce(p_slug, '')))))
+    and (t.id = auth.uid() or public.negocio_de(auth.uid()) = t.id or (t.role = 'user' and not t.suspended))
+$$;
+revoke all on function public.catalogo_codigo(text, text), public.catalogo_codigos(uuid, text) from public, anon;
+grant execute on function public.catalogo_codigo(text, text) to authenticated;
+grant execute on function public.catalogo_codigos(uuid, text) to anon, authenticated;
+
 -- ---------- G195 🧩 MÓDULOS COMERCIALES: las fichas de Despega en el registro del núcleo (CM → Control → 🧩 Módulos) ----------
 -- Se registran 1 vez (insert … on conflict do nothing: lo que Josué edite en el CM nunca se pisa). Orden = el de la lista.
 -- ⭐ Premium de fábrica: 📈 estadísticas · 🏷️ cupones · 🧑‍🍳 equipo. Módulo nuevo: agregarlo al final de la lista (llega APAGADO, de pago, con el precio general).

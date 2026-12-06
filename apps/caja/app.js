@@ -111,6 +111,15 @@
       guardarProductos(); renderProds(); renderInv();
     } catch (e) { /* sin red */ }
   }
+  // G196 #14: 🏷️ código (SKU) de cada producto físico: lo pone el servidor (correlativo) y se puede cambiar en Editar.
+  async function traerCodigos() {
+    if (esCliente) return;
+    try {
+      const m = await Cuenta.rpc('catalogo_codigos', { p_negocio: equipo ? cuenta.negocio_id : cuenta.id }) || {};
+      productos.forEach((p) => { if (p.publicado && m[p.id]) p.codigo = m[p.id]; else delete p.codigo; });
+      guardarProductos(); renderLista(); renderProds();
+    } catch (e) { /* sin red: queda lo del teléfono */ }
+  }
   let ventas = db.get('ventas', []);
   let ticket = [];
   let medio = 'efectivo';
@@ -167,7 +176,7 @@
       cjVen = CFX_CAJON.montar($('prods'), { titulo: 'Productos y servicios', ico: 'carro', sumar: true, buscar: 'Buscar producto…', vacio: 'Aún no tienes productos',
         antes: '<button type="button" class="alt small" id="bOtro">' + IC('mas', 'en') + 'Otro (sin registrar)</button>',
         items: () => productos.map((p) => ({ id: p.id, t: p.nombre, cat: p.categoria || '', precio: money(p.precio),
-          sub: [p.vip ? 'VIP' : '', p.stock === '' || p.stock == null ? '' : 'Stock: ' + p.stock, opsDe(p).length ? 'Con opciones' : ''].filter(Boolean).join(' · ') })),
+          sub: [p.vip ? 'VIP' : '', p.codigo ? 'Cód. ' + p.codigo : '', p.stock === '' || p.stock == null ? '' : 'Stock: ' + p.stock, opsDe(p).length ? 'Con opciones' : ''].filter(Boolean).join(' · ') })),
         cuenta: (id) => ticket.reduce((s, l) => s + (l.id === id ? l.cant : 0), 0),
         resumen: (els, L) => els.length ? els.length + (els.length === 1 ? ' en la venta' : ' distintos en la venta') + ' · toca para agregar más' : L.length ? 'Toca para elegir (' + L.length + ')' : 'Agrega tus productos en Productos o usa Otro',
         alTocar: (id) => tocarProd(id) });
@@ -521,13 +530,13 @@
     renderCats();
     const o = fxProd.estado().o || '';
     let l = productos.slice().sort((a, b) => (a.categoria || 'zzz').localeCompare(b.categoria || 'zzz') || a.nombre.localeCompare(b.nombre));
-    l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
+    l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc, p.codigo].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
       tipo: (p) => p.tipo || 'producto', stock: estadoStock, foto: (p) => (p.foto ? 'si' : 'no'), precio: (p) => +p.precio || 0, barato: (p) => +p.precio || 0 });
     let grupo = null;
     $('listaProds').innerHTML = l.length ? l.map((p) => {
       const g = p.categoria || 'Sin categoría';
       const head = !o && g !== grupo ? '<div class="grupo">' + Core.esc(grupo = g) + '</div>' : '';
-      return head + '<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' + money(p.precio) +
+      return head + '<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' + money(p.precio) + (p.codigo ? ' · Cód. ' + Core.esc(p.codigo) : '') +
         (p.stock === '' ? '' : ' · stock ' + p.stock) + (p.publicado ? ' · ' + IC('carro', 'en') + ' en catálogo' : '') + (p.foto ? ' · ' + IC('camara', 'en') : '') +
         (p.ops ? '<br>' + IC('paleta', 'en') + ' ' + Core.esc(p.ops) : '') + '</div></div>' +
         '<button class="small alt" data-a="edit" data-id="' + p.id + '">Editar</button>' +
@@ -661,6 +670,8 @@
     let ej = []; try { ej = (Core.plantilla(rubro) || []).slice(0, 3); } catch (e) { /* nada */ }
     if (!ej.length) ej = [{ nombre: 'Polera básica', precio: 9990, categoria: 'Poleras' }, { nombre: 'Jeans clásico', precio: 19990, categoria: 'Pantalones' }];
     ej = ej.map((x, i) => Object.assign({ stock: 10, costo: Math.round((x.precio || 0) * 0.5), desc: '', ops: i ? '' : 'S, M, L', pub: 'sí', tipo: '', periodo: '', acceso: '' }, x));
+    // G196 #15: carga masiva de SERVICIOS (sin stock ni envío): 2.º ejemplo = un servicio (también sale en el texto para Claude).
+    if (!esCliente) ej.splice(1, 0, { nombre: 'Asesoría de ejemplo (1 hora)', precio: 25000, categoria: 'Servicios', stock: '', costo: 0, desc: 'Se coordina por mensaje', ops: '', pub: 'sí', tipo: 'servicio', periodo: '', acceso: '' });
     if (!esCliente) ej.push({ nombre: 'Curso online de ejemplo', precio: 15000, categoria: 'Cursos', stock: '', costo: 0, desc: '', ops: '', pub: 'sí', tipo: 'digital', periodo: 'mensual', acceso: 'https://tu-link-del-curso' });
     const mismo = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
     CFX_RESPALDO.planilla(w, { que: 'productos', archivo: 'planilla-productos', max: 500, rubro, clave: 'nombre',
@@ -671,7 +682,8 @@
         // G160 b: tipo de venta (vacío = automático por nombre y stock) · 🔑 período y acceso de lo digital.
         { k: 'tipo', t: 'Tipo', tipo: 'lista', ops: ['producto', 'servicio', 'digital'], al: /^(clase|tipo de venta)/, ayuda: 'producto (con stock y envío), servicio (sin stock ni envío) o digital (llega al pagar); vacío = automático' },
         { k: 'periodo', t: 'Período', tipo: 'lista', ops: ['único', 'mensual', 'anual'], al: /^(pago|cada)/, ayuda: 'solo digital: único (no vence), mensual (30 días) o anual (365 días)' },
-        { k: 'acceso', t: 'Acceso', max: 500, al: /^(link|codigo|clave)/, ayuda: 'solo digital: link, código o instrucciones que recibe al pagar' }]),
+        { k: 'acceso', t: 'Acceso', max: 500, al: /^(link|codigo de acceso|clave)/, ayuda: 'solo digital: link, código o instrucciones que recibe al pagar' },
+        { k: 'codigo', t: 'Código', max: 20, al: /^(sku|cod)/, ayuda: 'G196: código del producto (SKU); vacío = se pone solo' }]),
       ejemplos: ej,
       existe: (f) => productos.some((p) => mismo(p.nombre, f.nombre)),
       guardar: async (filas) => {
@@ -695,11 +707,12 @@
                 p.venta = await Cuenta.rpc('catalogo_venta', { p_key: p.id, p: { tipo: tp, manual: true, periodo: tp === 'digital' ? pe : 'unico', cobro: 'ahora', acceso: f.acceso || '' } });
                 if (p.venta.tipo !== 'producto') p.stock = '';
               }
+              if (p.publicado && f.codigo) p.codigo = await Cuenta.rpc('catalogo_codigo', { p_key: p.id, p_codigo: String(f.codigo) });  // G196 #14
             } catch (e) { errores.push({ fila: f._fila, msg: e.message }); if (!nuevo) Object.assign(p, JSON.parse(antes)); continue; }
           }
           if (nuevo) { productos.push(p); creados++; } else actualizados++;
         }
-        guardarProductos(); renderProds(); renderLista();
+        guardarProductos(); renderProds(); renderLista(); traerCodigos();
         return { creados, actualizados, errores };
       } });
   };
@@ -803,8 +816,8 @@
   function limpiarForm() {
     editId = null;
     fotoNueva = null; fotoQuitar = false; fotoVieja = null; verFoto(null);
-    ['nombre', 'precio', 'costo', 'stock', 'cat', 'prem', 'desc', 'ops'].forEach((k) => { $('p-' + k).value = ''; });
-    $('p-pub').checked = !esCliente; $('rowPrem').classList.toggle('hidden', esCliente); // lo nuevo se publica por defecto
+    ['nombre', 'precio', 'costo', 'stock', 'cat', 'prem', 'desc', 'ops', 'codigo'].forEach((k) => { $('p-' + k).value = ''; });
+    $('p-pub').checked = !esCliente; $('rowPrem').classList.toggle('hidden', esCliente); $('rowCodigo').classList.toggle('hidden', esCliente); // lo nuevo se publica por defecto
     $('p-vip').checked = false; pintarVars([]); ponerVenta(null);
     renderLista();
   }
@@ -861,11 +874,15 @@
         catch (err) { Core.toast('🛒 Venta online: ' + err.message); }
       }
     }
+    if (!esCliente && prod.publicado) {  // G196 #14: código propio (vacío = automático)
+      const cod = $('p-codigo').value.trim();
+      if (cod !== (prod.codigo || '')) { try { prod.codigo = await Cuenta.rpc('catalogo_codigo', { p_key: prod.id, p_codigo: cod }) || undefined; } catch (err) { Core.toast('🏷️ Código: ' + err.message); } }
+    }
     if (!esCliente && prod.publicado) Cuenta.rpc('set_stock', { p_key: prod.id, p_stock: prod.stock === '' ? null : prod.stock }).catch(() => {});
     if (!esCliente && prod.publicado && (prod.ops || (prod.vars || []).length)) Cuenta.rpc('variantes_guardar', { p_clave: prod.id, p_lista: prod.ops ? prod.vars || [] : [] }).catch((e) => Core.toast('⚠️ ' + (e.message || e)));
     guardarProductos();
     Core.toast('Producto guardado');
-    limpiarForm(); renderProds();
+    limpiarForm(); renderProds(); setTimeout(traerCodigos, 900);  // después de set_stock (con stock pasa a 📦 y recibe código)
   };
   $('listaProds').onclick = async (e) => {
     const { a, id } = (e.target.closest('button, a') || e.target).dataset;
@@ -877,7 +894,7 @@
       $('p-stock').value = p.stock; $('p-cat').value = p.categoria || '';
       $('p-pub').checked = !!p.publicado; $('p-prem').value = p.premium == null ? '' : p.premium;
       $('p-vip').checked = !!p.vip;
-      $('p-desc').value = p.desc || ''; $('p-ops').value = p.ops || ''; pintarVars(p.vars || []);
+      $('p-desc').value = p.desc || ''; $('p-ops').value = p.ops || ''; $('p-codigo').value = p.codigo || ''; pintarVars(p.vars || []);
       ponerVenta(p.venta);
       if (p.publicado && !esCliente) Cuenta.rpc('catalogo_venta_ver', { p_key: p.id }).then((v) => { if (v && editId === id) { p.venta = v; ponerVenta(v); } }).catch(() => {});
       $('rowPrem').classList.toggle('hidden', !p.publicado);
@@ -1094,6 +1111,6 @@
   }
   renderProds(); renderTicket();
   if (!equipo) { respaldoAuto(); publicarPendientes(); }
-  enviarStock().then(traerStock);
+  enviarStock().then(traerStock).then(traerCodigos);
   if (!vende || (location.hash === '#productos' && (!equipo || invEquipo))) show('productos');
 })();

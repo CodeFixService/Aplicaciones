@@ -24,6 +24,7 @@
   .wrap { display: grid; grid-template-columns: 1fr; height: calc(100dvh - 61px - env(safe-area-inset-top)); }
   @media (min-width: 860px) { .wrap { grid-template-columns: 340px 1fr; border-inline: 1px solid var(--line); } }
   body.con-nav .wrap { height: calc(100dvh - 133px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) { body.con-nav .wrap { height: calc(100dvh - 85px - env(safe-area-inset-top)); } }  /* G196 #18: menú al lado */
   html.cfx-teclado body.con-nav .wrap { height: calc(100dvh - 61px - env(safe-area-inset-top)); }  /* G138: escribiendo, la barra de abajo no está */
   .lista { overflow-y: auto; background: var(--card); border-right: 1px solid var(--line); min-width: 0; }
   .lista .top2 .cfx-fx { margin: 0; }
@@ -129,7 +130,10 @@
   // Alto del chat según lo que de verdad ocupa la cabecera y la barra de abajo (así la caja de escribir nunca queda cortada).
   const ajustarAlto = () => {
     const w = $('wrap'), nav = document.body.classList.contains('con-nav') && document.querySelector('nav.tabs.abajo');
-    const alto = (window.visualViewport ? visualViewport.height : innerHeight) - Math.max(0, w.getBoundingClientRect().top) - (nav ? nav.offsetHeight : 0);
+    // G196 #18: en computador (≥ 900 px) el menú va AL LADO y mide todo el alto → no se descuenta (antes el chat quedaba en 320 px, cortado).
+    const navAbajo = nav && nav.offsetWidth > nav.offsetHeight;
+    const pie = nav && !navAbajo ? (parseFloat(getComputedStyle(document.body).paddingBottom) || 0) : 0;
+    const alto = (window.visualViewport ? visualViewport.height : innerHeight) - Math.max(0, w.getBoundingClientRect().top) - (navAbajo ? nav.offsetHeight : pie);
     w.style.height = Math.max(320, Math.round(alto)) + 'px';
   };
   ajustarAlto(); setTimeout(ajustarAlto, 400); setTimeout(ajustarAlto, 1500);

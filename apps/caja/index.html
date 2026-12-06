@@ -160,7 +160,7 @@
   <!-- PRODUCTOS -->
   <section class="view" id="v-productos">
     <div class="card" id="impCard">
-      <h2><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Cargar muchos de una vez</h2>
+      <h2><span class="ic-e"><svg><use href="#ic-bajar"/></svg></span>Cargar muchos de una vez: productos o servicios</h2>
       <p class="muted" style="margin:0 0 10px;font-size:14px">Desde un Excel, tu lista de WhatsApp, tus fotos o una plantilla de tu rubro. Antes de agregarlos los revisas.</p>
       <div class="impBtns">
         <label class="btn alt small"><span class="ic-e"><svg><use href="#ic-documento"/></svg></span>Excel o CSV<input type="file" id="impArch" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
@@ -168,7 +168,7 @@
         <label class="btn alt small"><span class="ic-e"><svg><use href="#ic-camara"/></svg></span>Varias fotos<input type="file" id="impFotos" accept="image/*" multiple hidden></label>
         <button type="button" class="alt small" id="impPlant"><span class="ic-e"><svg><use href="#ic-chispa"/></svg></span>Plantilla</button>
       </div>
-      <details id="impPlanD" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700"><span class="ic-e"><svg><use href="#ic-grafico"/></svg></span>Planilla única: crear y actualizar precios y stock</summary><div id="impPlanilla" style="margin-top:8px"></div></details>
+      <details id="impPlanD" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700"><span class="ic-e"><svg><use href="#ic-grafico"/></svg></span>Planilla única: productos, servicios y accesos digitales (crear y actualizar)</summary><div id="impPlanilla" style="margin-top:8px"></div></details>
       <div id="impTexto" class="hidden" style="margin-top:10px">
         <label for="impTxt">Pega tu lista o el catálogo de WhatsApp (una línea por producto, con su precio)</label>
         <textarea id="impTxt" rows="6" placeholder="Torta de chocolate - $15.000&#10;Kuchen de manzana $8.000&#10;Alfajores (caja de 6) 4500"></textarea>
@@ -190,6 +190,8 @@
         <div><label for="p-costo">Costo</label><input id="p-costo" inputmode="decimal" placeholder="opcional"></div>
         <div><label for="p-stock">Stock</label><input id="p-stock" inputmode="numeric" placeholder="opcional"></div>
       </div>
+      <div id="rowCodigo"><label for="p-codigo">Código del producto (SKU)</label><input id="p-codigo" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Se pone solo (00001, 00002…)">
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Solo productos con stock. Tus clientes lo ven y lo usan para preguntarte por ese producto exacto.</p></div>
       <label for="p-cat">Categoría</label><input id="p-cat" list="listaCats" maxlength="40" placeholder="Ej: Bebidas, Ropa, Cumpleaños">
       <datalist id="listaCats"></datalist>
       <label for="p-desc">Descripción (opcional)</label><input id="p-desc" maxlength="300" placeholder="Ej: vaso plástico de 300 ml">
