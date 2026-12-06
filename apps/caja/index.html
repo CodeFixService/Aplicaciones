@@ -58,6 +58,10 @@
   .qty { display: flex; align-items: center; gap: 4px; }
   .qty button { width: 32px; height: 32px; padding: 0; border-radius: 10px; }
   .qty b { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+  /* G193 🧮 como la venta universal (núcleo CFX_VENTA): tocar el precio o la cantidad de una línea abre la calculadora */
+  .linea .pu { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; margin: 2px 0 0; padding: 0 8px; border-radius: 8px; border: 1px dashed var(--line); background: transparent; color: var(--muted, #6b7280); font-size: 13px; font-weight: 600; box-shadow: none; }
+  .linea .pu svg { width: 13px; height: 13px; }
+  .qty .cn { width: auto; min-width: 30px; padding: 0 4px; border: 0; background: transparent; color: inherit; font-weight: 800; font-size: 15px; box-shadow: none; font-variant-numeric: tabular-nums; }
   .pago { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
   .pago:has(#mGift:not([hidden])) { grid-template-columns: repeat(2, 1fr); }
   .pago button { padding: 10px 4px; font-size: 13px; }

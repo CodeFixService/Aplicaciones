@@ -325,15 +325,22 @@
   function renderTicket() {
     $('ticketTotal').textContent = money(totalTicket());
     $('ticket').innerHTML = ticket.length ? ticket.map((l, i) =>
-      '<div class="linea"><div class="grow">' + Core.esc(l.nombre) + '<div class="muted">' + money(l.precio) + ' c/u</div></div>' +
-      '<div class="qty"><button class="alt" data-i="' + i + '" data-d="-1" aria-label="Quitar uno">−</button><b>' + l.cant +
-      '</b><button class="alt" data-i="' + i + '" data-d="1" aria-label="Agregar uno">+</button></div>' +
+      '<div class="linea"><div class="grow">' + Core.esc(l.nombre) + '<div><button type="button" class="pu" data-pu="' + i + '" aria-label="Cambiar el precio de ' + Core.esc(l.nombre) + '">' + money(l.precio) + ' c/u ' + IC('calculadora', 'solo') + '</button></div></div>' +
+      '<div class="qty"><button class="alt" data-i="' + i + '" data-d="-1" aria-label="Quitar uno">−</button><button type="button" class="cn" data-cn="' + i + '" aria-label="Cantidad: ' + l.cant + '. Toca para escribirla">' + l.cant +
+      '</button><button class="alt" data-i="' + i + '" data-d="1" aria-label="Agregar uno">+</button></div>' +
       '<b style="min-width:70px;text-align:right">' + money(l.precio * l.cant) + '</b></div>').join('')
       : '<p class="muted" style="margin:12px 0">Toca un producto para agregarlo.</p>';
     calcVuelto();
     if (cjVen) cjVen.pintar();  // el número al lado de cada producto del cajón
   }
   $('ticket').onclick = (e) => {
+    // G193 🧮 tocar el precio o la cantidad abre la calculadora (igual que la venta universal del núcleo).
+    const pu = e.target.closest('[data-pu]'), cn = e.target.closest('[data-cn]');
+    if ((pu || cn) && window.CFX_CALC) {
+      const l = ticket[+(pu || cn).dataset[pu ? 'pu' : 'cn']]; if (!l) return;
+      if (pu) return CFX_CALC.abrir({ valor: l.precio, titulo: 'Precio · ' + l.nombre, alUsar: (n) => { if (n < 0) return Core.toast('El precio no puede ser negativo'); l.precio = Math.round(n); renderTicket(); } });
+      return CFX_CALC.abrir({ valor: l.cant, titulo: 'Cantidad · ' + l.nombre, alUsar: (n) => { n = Math.round(n); if (n <= 0) ticket.splice(ticket.indexOf(l), 1); else l.cant = Math.min(n, 9999); renderTicket(); } });
+    }
     const { i, d } = e.target.dataset;
     if (i === undefined) return;
     ticket[i].cant += +d;

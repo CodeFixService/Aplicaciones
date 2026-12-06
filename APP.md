@@ -102,3 +102,6 @@ profiles, catalog_items, variantes, pedidos, cupones, links_pago, mp_cuentas, bo
 ## 📱 G164 (7.12 · bd 6.06, núcleo 3.62)
 - Máx. equipos por cuenta (tope del CM → Control → 📱 Equipos, por defecto 3): núcleo equipos.js en el <head> + sql/equipos.sql (bloque núcleo de instalar.sql). Sin código propio de la app. Mi perfil → Avanzado → 📱 Mis equipos. Prueba SaaS/pruebas/g164.js.
 - G189 (7.48 · núcleo 3.92): 🔎 buscador universal (CFX_BUSCAR) en Inicio (#busUni, index.html pintar): productos (catalog_of → apps/caja/#productos), clientes del dueño (my_clients → apps/fichas/#clientes), pantallas y opciones del Más. Prueba: SaaS/pruebas/g189.js despega.
+
+## 🛒 G193 (7.53, núcleo 3.99)
+- Despega es la BASE de la venta universal del núcleo (CFX_VENTA en ui.js, la usan BiciTaller, Barbería y Billetera). Su Caja → Vender no cambió de estructura; ahora tocar el precio "c/u" o la cantidad de una línea abre la 🧮 (apps/caja/app.js $('ticket').onclick, data-pu / data-cn). Prueba g193.js.
