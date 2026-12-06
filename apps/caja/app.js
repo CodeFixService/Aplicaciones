@@ -354,6 +354,13 @@
   $('recibido').oninput = calcVuelto;
   // G186 b: 🧮 calculadora del núcleo al lado de "Recibido" y del precio de "Otro".
   if (window.CFX_CALC) { CFX_CALC.boton($('recibido'), { titulo: 'Recibido' }); CFX_CALC.boton($('oPrecio'), { titulo: 'Precio' }); }
+  // G191 🧮 Calculadora FLOTANTE (núcleo): solo en "Vender", se mueve con el dedo. "Usar" → el monto entra al tiro a la venta (como "Otro").
+  if (vende && window.CFX_CALC && CFX_CALC.flotante) CFX_CALC.flotante({ en: $('v-vender'), id: 'caja', titulo: 'Calculadora', alUsar: (n) => {
+    const p = Math.round(n);
+    if (!(p > 0)) return Core.toast('El monto debe ser mayor a $0');
+    agregar({ id: 'otro-' + Core.uid(), nombre: 'Monto calculado', precio: p, costo: 0 });
+    Core.toast('🧮 ' + money(p) + ' agregado a la venta');
+  } });
   $('bLimpiar').onclick = () => { ticket = []; $('recibido').value = ''; renderTicket(); };
   /* ---------- 🧾 Comprobante de venta (no es boleta): se envía al cliente por WhatsApp ---------- */
   let ultimaVenta = null;
