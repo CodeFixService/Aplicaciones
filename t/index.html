@@ -176,9 +176,22 @@
   Cuenta.rpc('catalogo_codigos', { p_slug: slug }).then((m) => { Object.assign(codigos, m || {}); try { pintar(); } catch (e) { /* aún cargando */ } }).catch(() => {});
   const conCod = (i) => i.nombre + (codigos[i.clave] ? ' (cód. ' + codigos[i.clave] + ')' : '');
   const fotos = {};
+  // G196 CM #4 🔎: el buscador del núcleo (CFX_FILTRO, modo datos) reemplaza el campo suelto: texto (nombre, código, categoría), Categoría, Disponible y orden por precio.
+  let fx = null;
+  function montarFx() {
+    const b = $('buscar'); if (fx || !b || !window.CFX_FILTRO) return;
+    const n = document.createElement('div'); b.replaceWith(n);
+    fx = CFX_FILTRO.montar(n, { buscar: 'Buscar producto…', clave: 'tienda-productos', min: 6,
+      grupos: [{ k: 'categoria', t: 'Categoría' }, { k: 'stock', t: 'Disponible', op: [['hay', 'Con stock'], ['agotado', 'Agotados']] }],
+      orden: [['', 'Como vienen'], ['az', 'A–Z'], ['precio_menor', 'Menor precio', 'asc'], ['precio', 'Mayor precio']], alCambiar: () => { if (fx) pintar(); } });
+  }
+  const accFx = (cod) => ({ texto: (i) => [i.nombre, cod(i), i.categoria, i.descripcion].filter(Boolean).join(' '), nombre: (i) => i.nombre, categoria: (i) => i.categoria || '',
+    stock: (i) => i.disponible === 0 ? 'agotado' : 'hay', precio: (i) => +i.precio || 0, precio_menor: (i) => +i.precio || 0 });
   function pintar() {
-    const q = $('buscar').value.toLowerCase();
-    const l = items.filter((i) => !q || i.nombre.toLowerCase().includes(q) || String(codigos[i.clave] || '').toLowerCase().includes(q));
+    montarFx();
+    const q = fx || !$('buscar') ? '' : $('buscar').value.toLowerCase();
+    let l = items.filter((i) => !q || i.nombre.toLowerCase().includes(q) || String(codigos[i.clave] || '').toLowerCase().includes(q));
+    if (fx) l = fx.filtrar(l, accFx((i) => codigos[i.clave] || ''));
     $('grid').innerHTML = l.length ? l.map((i) => '<div class="item" data-k="' + Core.esc(i.clave) + '">' + (fotos[i.clave] ? '<img class="foto" src="' + CFX_ESC(fotos[i.clave]) + '" alt="' + Core.esc(i.nombre) + '" loading="lazy">' : i.foto_v && !sinFotos ? '<div class="foto-esq" aria-hidden="true"></div>' : '') +
       (i.categoria ? '<span class="muted" style="font-size:12px">' + Core.esc(i.categoria) + '</span>' : '') + '<b>' + Core.esc(i.nombre) + '</b>' + (codigos[i.clave] ? '<span class="muted cod" style="font-size:12px">Cód. ' + Core.esc(codigos[i.clave]) + '</span>' : '') +
       (i.descripcion ? '<span class="desc">' + Core.esc(i.descripcion) + '</span>' : '') +
@@ -190,7 +203,7 @@
       '<a class="btn alt" href="../apps/mensajes/?con=' + encodeURIComponent(t.id) + '&txt=' + encodeURIComponent(i.disponible === 0 ? 'Hola, ¿cuándo vuelve a llegar ' + conCod(i) + '?' : 'Hola, me interesa: ' + conCod(i)) + '">' + IC('chat') + (i.disponible === 0 ? '¿Cuándo llega?' : 'Preguntar') + '</a>' + '</div></div>').join('')
       : '<p class="empty" style="grid-column:1/-1">' + (items.length ? 'Sin resultados' : 'La tienda aún no publica productos.') + '</p>';
   }
-  $('buscar').oninput = pintar;
+  if ($('buscar')) $('buscar').oninput = pintar;
   let sinFotos = false; // si las fotos no llegan, se quita el marco con brillo
   async function cargarFotos() {
     const con = items.filter((i) => i.foto_v);

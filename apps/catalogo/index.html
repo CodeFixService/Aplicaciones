@@ -399,14 +399,27 @@
 
   /* ---------- Productos ---------- */
   let cat = '';
+  // G196 CM #4 🔎: el buscador del núcleo (CFX_FILTRO, modo datos) reemplaza el campo suelto: texto (nombre, código, categoría), Categoría, Disponible y orden por precio.
+  let fx = null;
+  function montarFx() {
+    const b = $('buscar'); if (fx || !b || !window.CFX_FILTRO) return;
+    const n = document.createElement('div'); b.replaceWith(n);
+    fx = CFX_FILTRO.montar(n, { buscar: 'Buscar producto…', clave: 'catalogo-productos', min: 6,
+      grupos: [{ k: 'stock', t: 'Disponible', op: [['hay', 'Con stock'], ['agotado', 'Agotados']] }],
+      orden: [['', 'Como vienen'], ['az', 'A–Z'], ['precio_menor', 'Menor precio', 'asc'], ['precio', 'Mayor precio']], alCambiar: () => { if (fx) pintar(); } });
+  }
+  const accFx = (cod) => ({ texto: (i) => [i.nombre, cod(i), i.categoria, i.descripcion].filter(Boolean).join(' '), nombre: (i) => i.nombre, categoria: (i) => i.categoria || '',
+    stock: (i) => stock[i.clave] === 0 ? 'agotado' : 'hay', precio: (i) => +i.precio || 0, precio_menor: (i) => +i.precio || 0 });
   function pintar() {
+    montarFx();
     const cats = [...new Set(items.map((i) => i.categoria).filter(Boolean))];
     const chips = [['', 'Todo']].concat(favs.length ? [['__fav', 'Favoritos', IC('corazon', 'rojo')]] : [], items.some((i) => i.nuevo) ? [['__nuevo', 'Nuevos', IC('chispa')]] : [], cats.map((c) => [c, c]));
     $('cats').innerHTML = chips.length > 1 ? chips.map(([v, t, ic]) =>
       '<button class="small ' + (cat === v ? 'on' : 'alt') + '" data-c="' + Core.esc(v) + '">' + (ic || '') + Core.esc(t) + '</button>').join('') : '';
-    const q = $('buscar').value.toLowerCase();
-    const l = items.filter((i) => (!cat || (cat === '__fav' ? favs.includes(i.clave) : cat === '__nuevo' ? i.nuevo : i.categoria === cat)) &&
+    const q = fx || !$('buscar') ? '' : $('buscar').value.toLowerCase();
+    let l = items.filter((i) => (!cat || (cat === '__fav' ? favs.includes(i.clave) : cat === '__nuevo' ? i.nuevo : i.categoria === cat)) &&
       (!q || i.nombre.toLowerCase().includes(q)));
+    if (fx) l = fx.filtrar(l, accFx(() => ''));
     $('grid').innerHTML = l.length ? l.map((i) => {
       const cinta = i.solo_premium ? '<span class="cinta">VIP</span>' : '';
       if (i.bloqueado) {
@@ -436,7 +449,7 @@
     $('tipCarro').classList.toggle('hidden', !comprador || !items.length);
   }
   $('cats').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; pintar(); } };
-  $('buscar').oninput = pintar;
+  if ($('buscar')) $('buscar').oninput = pintar;
   $('grid').onclick = (e) => {
     if (e.target.dataset.zoom !== undefined) { $('zoomImg').src = e.target.src; $('zoom').classList.remove('hidden'); return; }
     const b = e.target.closest('button');
