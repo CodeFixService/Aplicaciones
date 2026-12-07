@@ -1,6 +1,6 @@
 {
-  "version": "7.54",
-  "bd": "6.10",
+  "version": "7.55",
+  "bd": "6.11",
   "funcion": "3.9",
-  "notas": "🧩 Módulos: ahora ves ✅ Incluidos, 🧩 Tuyos (con fecha y origen) y 🛒 Disponibles, con ofertas y 🏷️ cupones."
+  "notas": "📦 Código en cada producto (se busca y va en Preguntar) · 🔎 filtros en tienda y catálogo · 🧮 calculadora con promedio, %, margen e IVA."
 }
