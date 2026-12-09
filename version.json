@@ -1,6 +1,6 @@
 {
-  "version": "7.55",
-  "bd": "6.11",
+  "version": "7.56",
+  "bd": "6.12",
   "funcion": "3.9",
-  "notas": "📦 Código en cada producto (se busca y va en Preguntar) · 🔎 filtros en tienda y catálogo · 🧮 calculadora con promedio, %, margen e IVA."
+  "notas": "🛠️ Arreglos: los avisos de módulos por vencer ya no fallan si una cuenta fue borrada · el estado del servidor responde rápido."
 }
