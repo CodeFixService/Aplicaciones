@@ -5452,7 +5452,7 @@ end $$;
 --  VERSIÓN 5.26 · 🛡️ Seguridad (núcleo 2.44): anon sin funciones de admin, buckets con límite y Turnstile en compras sin cuenta.
 -- =====================================================================
 create or replace function public.db_version() returns text
-language sql immutable as $$ select '6.13'::text $$;
+language sql immutable as $$ select '6.14'::text $$;
 
 -- =====================================================================
 --  VERSIÓN 5.28 · ✅ Qué hacer hoy: el inicio del negocio arma su lista de tareas del día.
@@ -8329,9 +8329,15 @@ end $$;
 -- Panel: quién invitó a quién (con correo de ambos), si el invitado ya pagó y lo que se le ha dado a quien invitó.
 create or replace function public.cfx_ref_lista() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
+declare c jsonb := coalesce((select valor from public.cfx_config where clave = 'referidos'), '{}'); d int;
 begin
   perform public.cfx_es_admin();
-  return jsonb_build_object('config', (select valor from public.cfx_config where clave = 'referidos'), 'filas', coalesce((select jsonb_agg(x order by x.creado desc) from (
+  -- G198: apps con invitación propia (Barbería, BiciTaller, Billetera): los días son los de la app (gancho cfx_ref_dias_app) → un solo número.
+  if to_regprocedure('public.cfx_ref_dias_app(integer)') is not null then
+    execute 'select public.cfx_ref_dias_app(null)' into d;
+    c := c || jsonb_build_object('dias_auto', coalesce(d, 0), 'propio', true);
+  end if;
+  return jsonb_build_object('config', c, 'modulo_dias', case when to_regprocedure('public.cfx_venta()') is not null then (public.cfx_venta() ->> 'referido_dias')::int end, 'filas', coalesce((select jsonb_agg(x order by x.creado desc) from (
     select r.invitado, r.email, r.nombre, r.creado, r.codigo, r.invito, u.email invito_email, r.premiado, r.dias_dados, r.stickers,
       exists (select 1 from public.cfx_pagos g where g.cuenta = r.invitado and g.estado = 'aprobado') pago
     from public.cfx_referidos r left join auth.users u on u.id = r.invito limit 1000) x), '[]'));
@@ -8362,6 +8368,10 @@ begin
   perform public.cfx_es_admin();
   insert into public.cfx_config (clave, valor) values ('referidos', jsonb_build_object('dias_auto', greatest(0, least(coalesce(p_dias_auto, 0), 365))))
     on conflict (clave) do update set valor = excluded.valor;
+  -- G198: un solo lugar → también lo usa la invitación propia de la app (si la tiene).
+  if to_regprocedure('public.cfx_ref_dias_app(integer)') is not null then
+    execute 'select public.cfx_ref_dias_app($1)' using greatest(0, least(coalesce(p_dias_auto, 0), 365));
+  end if;
   return (select valor from public.cfx_config where clave = 'referidos');
 end $$;
 -- Premio automático: al aprobarse el primer pago del invitado, quien lo invitó recibe dias_auto días (una sola vez por invitado).
