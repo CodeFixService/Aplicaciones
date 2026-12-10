@@ -91,6 +91,18 @@
   .impF small { grid-column: 3 / -1; color: var(--muted); font-size: 12px; margin-top: -4px; }
   .impF.no { opacity: .45; }
   .grupo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; }
+  /* G202 #24: categorías y tarjetas en cajón (se pliegan) + editar en ventana emergente sin perder el lugar de la lista */
+  button.grupo { display: flex; width: 100%; align-items: center; gap: 6px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 8px 0 !important; min-height: 0; cursor: pointer; text-align: left; color: var(--cfx-texto-2, var(--muted)); }
+  button.grupo::before { content: "▸"; transition: transform .15s; }
+  button.grupo[aria-expanded="true"]::before { transform: rotate(90deg); }
+  button.grupo small { margin-left: auto; font-weight: 600; }
+  .cajon-t { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .cajon-t::after { content: "▾"; margin-left: auto; font-size: 14px; color: var(--cfx-texto-2, var(--muted)); transition: transform .15s; }
+  .card.plegada > .cajon-t::after { transform: rotate(-90deg); }
+  .card.plegada > :not(.cajon-t) { display: none !important; }
+  .card.plegada > .cajon-t { margin-bottom: 0; }
+  .prod-velo { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .55); }
+  #prodForm.prod-modal { position: fixed !important; left: 8px; right: 8px; top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 1001; margin: 0 auto !important; max-width: 640px; overflow: auto; overscroll-behavior: contain; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
   /* QA 1.4 · Botón chico de solo ícono (✕, recibo, cámara, chat, lápiz) del mismo alto que sus vecinos (38 px): ayuda.js lo deja redondo según su ancho. */
   button.small:has(> .ic-e.solo:only-child), .btn.small:has(> .ic-e.solo:only-child) { padding: 0 10px; }
 </style>
@@ -183,7 +195,7 @@
         <div class="btns"><button type="button" class="ok" id="impAgregar">Agregar</button><button type="button" class="alt" id="impCancelar">Cancelar</button></div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="prodForm">
       <h2 id="formTitulo">Nuevo producto</h2>
       <label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="60">
       <div class="row fila-precio">
@@ -228,7 +240,8 @@
       <div id="fxInv"></div><div id="invLista"></div>
       <p class="muted" style="margin:8px 0 0;font-size:13px">Las ventas de la Caja y los pedidos online descuentan solos (también por color o talla). Usa <b><span class="ic-e en"><svg><use href="#ic-mas"/></svg></span> Entró</b> cuando llegue mercadería.</p>
     </div>
-    <div class="card">
+    <div class="card" id="listaCard">
+      <h2><span class="ic-e"><svg><use href="#ic-bolsa"/></svg></span>Productos y servicios</h2>
       <div class="hidden" id="rowPublicar" style="margin-bottom:12px">
         <p class="muted" id="txtPublicar" style="margin:0 0 8px"></p>
         <div class="btns" style="margin:0"><button class="ok small" id="bPublicarTodos"><span class="ic-e"><svg><use href="#ic-carro"/></svg></span>Publicar todos</button></div><small class="cfx-nota-btn">Quedan a la vista en tu catálogo.</small>

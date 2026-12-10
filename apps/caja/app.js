@@ -22,6 +22,7 @@
   const equipo = cuenta.role === 'equipo';
   Cuenta.nav(esCliente ? 'cuenta' : 'caja');
   const db = Core.store('caja:' + cuenta.id);
+  let gruposAbiertos = db.get('gruposAbiertos', []);  // G202 #24: categorías abiertas en Productos
   if (!localStorage.getItem('caja:migrado')) {
     const viejo = Core.store('caja').dump();
     Object.keys(viejo).forEach((k) => { localStorage.setItem(k.replace(/^caja:/, 'caja:' + cuenta.id + ':'), viejo[k]); localStorage.removeItem(k); });
@@ -543,16 +544,46 @@
     { k: 'pub', t: 'En catálogo', op: [['si', 'Publicado'], ['no', 'No publicado']] }, { k: 'tipo', t: 'Tipo', op: [['producto', 'Producto'], ['servicio', 'Servicio'], ['digital', 'Digital']] },
     { k: 'stock', t: 'Stock', op: OP_STOCK }, { k: 'foto', t: 'Foto', op: [['si', 'Con foto'], ['no', 'Sin foto']] }],
     orden: [['', 'Por categoría'], ['az', 'A–Z'], ['precio', 'Mayor precio'], ['barato', 'Menor precio', 'asc']], vacio: 'Ningún producto coincide' }, () => renderLista());
+  // G202 #24: Editar abre el formulario en una ventana emergente; al cerrar, la lista queda donde estaba.
+  let velo = null, huecoForm = null;
+  function abrirEdicion() {
+    const f = $('prodForm'); if (f.classList.contains('prod-modal')) { f.scrollTop = 0; return; }
+    huecoForm = document.createElement('div'); huecoForm.style.height = f.offsetHeight + 'px'; f.before(huecoForm);
+    velo = document.createElement('div'); velo.className = 'prod-velo'; velo.onclick = () => limpiarForm();
+    document.body.appendChild(velo); f.classList.add('prod-modal'); f.scrollTop = 0;
+  }
+  function cerrarEdicion() {
+    const f = $('prodForm'); if (!f.classList.contains('prod-modal')) return;
+    const y = scrollY; f.classList.remove('prod-modal');
+    if (velo) velo.remove(); if (huecoForm) huecoForm.remove(); velo = huecoForm = null; scrollTo(0, y);
+  }
+  // Tarjetas de Productos en cajón: Cargar muchos, Inventario y la lista se pliegan tocando su título (se recuerda).
+  const plegadas = db.get('cajonesProd', ['impCard', 'invCard']);
+  ['impCard', 'invCard', 'listaCard'].forEach((id) => {
+    const c = $(id), h = c && c.querySelector(':scope > h2'); if (!h) return;
+    h.classList.add('cajon-t'); h.setAttribute('role', 'button'); h.tabIndex = 0;
+    c.classList.toggle('plegada', plegadas.includes(id));
+    const t = () => { c.classList.toggle('plegada'); const i = plegadas.indexOf(id); if (i < 0) plegadas.push(id); else plegadas.splice(i, 1); db.set('cajonesProd', plegadas); };
+    h.onclick = t; h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } };
+  });
   function renderLista() {
     renderCats();
     const o = fxProd.estado().o || '';
     let l = productos.slice().sort((a, b) => (a.categoria || 'zzz').localeCompare(b.categoria || 'zzz') || a.nombre.localeCompare(b.nombre));
     l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc, Core.codBuscar(p.codigo)].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
       tipo: (p) => p.tipo || 'producto', stock: estadoStock, foto: (p) => (p.foto ? 'si' : 'no'), precio: (p) => +p.precio || 0, barato: (p) => +p.precio || 0 });
-    let grupo = null;
+    let grupo = null, cerrado = false;
+    // G202 #24: cada categoría es un cajón (se abre al tocarla). Buscando o con otro orden se ve todo abierto.
+    const plegar = !o && l.length === productos.length && productos.length > 6;
+    const cuenta_ = {}; l.forEach((p) => { const g = p.categoria || 'Sin categoría'; cuenta_[g] = (cuenta_[g] || 0) + 1; });
     $('listaProds').innerHTML = l.length ? l.map((p) => {
       const g = p.categoria || 'Sin categoría';
-      const head = !o && g !== grupo ? '<div class="grupo">' + Core.esc(grupo = g) + '</div>' : '';
+      let head = '';
+      if (!o && g !== grupo) {
+        grupo = g; cerrado = plegar && !gruposAbiertos.includes(g);
+        head = plegar ? '<button type="button" class="grupo" data-a="grupo" data-g="' + Core.esc(g) + '" aria-expanded="' + !cerrado + '">' + Core.esc(g) + '<small>' + cuenta_[g] + '</small></button>' : '<div class="grupo">' + Core.esc(g) + '</div>';
+      }
+      if (cerrado) return head;
       return head + '<div class="linea"><div class="grow"><b>' + Core.esc(p.nombre) + '</b><div class="muted">' + money(p.precio) + (p.codigo ? ' · Cód. ' + Core.esc(p.codigo) : '') +
         (p.stock === '' ? '' : ' · stock ' + p.stock) + (p.publicado ? ' · ' + IC('carro', 'en') + ' en catálogo' : '') + (p.foto ? ' · ' + IC('camara', 'en') : '') +
         (p.ops ? '<br>' + IC('paleta', 'en') + ' ' + Core.esc(p.ops) : '') + '</div></div>' +
@@ -836,6 +867,7 @@
     ['nombre', 'precio', 'costo', 'stock', 'cat', 'prem', 'desc', 'ops', 'codigo'].forEach((k) => { $('p-' + k).value = ''; });
     $('p-pub').checked = !esCliente; $('rowPrem').classList.toggle('hidden', esCliente); $('rowCodigo').classList.toggle('hidden', esCliente); // lo nuevo se publica por defecto
     $('p-vip').checked = false; pintarVars([]); ponerVenta(null);
+    cerrarEdicion();
     renderLista();
   }
   $('bCancelarProd').onclick = limpiarForm;
@@ -903,6 +935,11 @@
   };
   $('listaProds').onclick = async (e) => {
     const { a, id } = (e.target.closest('button, a') || e.target).dataset;
+    if (a === 'grupo') {
+      const g = e.target.closest('[data-g]').dataset.g;
+      gruposAbiertos = gruposAbiertos.includes(g) ? gruposAbiertos.filter((x) => x !== g) : gruposAbiertos.concat(g);
+      db.set('gruposAbiertos', gruposAbiertos); return renderLista();
+    }
     const p = productos.find((x) => x.id === id);
     if (!p) return;
     if (a === 'edit') {
@@ -921,7 +958,7 @@
           .then((l) => { p.foto = !!l[0]; if (editId === id && l[0] && !fotoNueva && !fotoQuitar) { fotoVieja = l[0].foto; verFoto(l[0].foto); } }).catch(() => {});
       }
       renderLista();
-      scrollTo(0, 0);
+      abrirEdicion();
     }
     if (a === 'del' && await Core.confirmar('¿Eliminar ' + p.nombre + '?')) {
       if (p.publicado) await sincronizar(p, true);

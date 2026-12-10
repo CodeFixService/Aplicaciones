@@ -57,7 +57,15 @@
   document.querySelectorAll('nav.tabs button').forEach((b) => {
     b.onclick = () => show(b.dataset.v);
   });
+  function avisoEditando() {
+    const f = editId && fichas.find((x) => x.id === editId), el = $('editando');
+    el.style.display = f ? 'flex' : 'none';
+    if (f) el.innerHTML = '<span>' + IC('lapiz') + ' Editando <b>' + Core.esc(f.titulo || 'diseño') + '</b></span><button type="button" class="small alt" data-a="soltar">Nueva</button>';
+    $('bGuardar').lastChild.textContent = f ? ' Guardar cambios' : ' Guardar';
+  }
+  $('editando').onclick = (e) => { if (e.target.closest('[data-a="soltar"]')) $('bNueva').click(); };
   function show(v) {
+    if (v === 'disenar') avisoEditando();
     document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
     document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v));
     scrollTo(0, 0);
@@ -436,6 +444,7 @@
       fichas.unshift(Object.assign(data, { id: editId }));
     }
     if (!db.set('fichas', fichas)) return;
+    avisoEditando();
     Core.toast('Diseño guardado. Publicando…');
     const guardada = fichas.find((x) => x.id === editId);
     try {
@@ -468,7 +477,7 @@
   $('bNueva').onclick = () => {
     ficha = Object.assign({}, DEFAULT, { color1: ficha.color1, color2: ficha.color2, plantilla: ficha.plantilla, estilos: {} });
     sel = null;
-    editId = null; fillForm(); changed();
+    editId = null; fillForm(); changed(); avisoEditando();
   };
 
   const slug = (s) => (s || 'diseno').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diseno';
@@ -555,10 +564,22 @@
     const { a, id } = (e.target.closest('button, a') || e.target).dataset;
     if (!a) return;
     const f = fichas.find((x) => x.id === id);
-    if (a === 'edit' || a === 'dup') {
-      ficha = Object.assign({}, f); delete ficha.thumb; delete ficha.id; delete ficha.fecha;
-      editId = a === 'edit' ? id : null;
+    if (!f && a !== 'del') return renderGaleria();
+    // G202 #26: Editar abre ESE diseño (con aviso "Editando") y Guardar lo reemplaza; Copiar crea la copia altiro en la Galería.
+    if (a === 'edit') {
+      ficha = Object.assign({}, f); delete ficha.thumb; delete ficha.id; delete ficha.fecha; delete ficha.pubAt;
+      editId = id; sel = null;
       fillForm(); changed(); show('disenar');
+      Core.toast('✏️ Editando «' + (f.titulo || 'diseño') + '». Toca Guardar para cambiarlo.');
+    }
+    if (a === 'dup') {
+      if (!licensed() && fichas.length >= FREE_LIMIT.fichas) return Core.toast('La prueba guarda hasta ' + FREE_LIMIT.fichas + ' diseños. Activa tu licencia.');
+      const copia = Object.assign({}, f, { id: Core.uid(), titulo: (f.titulo || 'Diseño') + ' (copia)', fecha: Date.now() });
+      delete copia.pubAt;
+      fichas.splice(fichas.indexOf(f) + 1, 0, copia);
+      if (!db.set('fichas', fichas)) return;
+      renderGaleria();
+      Core.toast('📋 Copia lista. Toca Editar en la copia para cambiarla.');
     }
     if (a === 'del' && await Core.confirmar('¿Eliminar este diseño?')) {
       fichas = fichas.filter((x) => x.id !== id);
