@@ -356,6 +356,7 @@
 
     <div class="card upsell" id="cPlan"><span id="plan"></span>
       <h2><span class="ic-e"><svg><use href="#ic-tarjeta"/></svg></span>Mi plan</h2>
+      <div id="planUni"></div>
       <p class="muted" id="planActual"></p>
       <p class="muted hidden" id="planFree" style="font-size:14px"><span class="ic-e verde"><svg><use href="#ic-ok"/></svg></span><b>Free</b> incluye lo básico: tienda online, Caja, productos y stock, pedidos, links de pago, despacho y boletas.</p>
       <div class="hidden" id="cPro"><span id="premium"></span>
@@ -724,7 +725,6 @@ try {
     $('cProMini').classList.toggle('hidden', !!acc.is_pro);
     $('miniTitulo').textContent = cliente ? 'Hazte Premium' : 'Pásate a Pro';
     $('miniTxt').textContent = cliente ? 'Descuentos de tu tienda, prioridad en tus pedidos, tu propia Caja y más.' : 'Recordatorio de carrito, reporte semanal, cupones, sellos, equipo y más.';
-    if (acc.is_pro && !vence) return;
     $('proTitulo').innerHTML = acc.is_pro ? IC('reloj') + 'Renueva tu plan' : IC('estrella', 'oro') + (cliente ? 'Hazte Premium' : 'Versión Pro');
     // Precios: los mismos de las 6 apps (núcleo: cfx_pago_estado; se editan en el Centro de Mando → Pagos).
     const pr = (cx && cx.config && cx.config[cliente ? 'cliente' : 'negocio']) || {};
@@ -749,6 +749,16 @@ try {
     if (!cliente && acc.mods) $('proFeat').innerHTML = ['⭐ Hasta 200 productos, 300 clientes y 60 diseños publicados (Free: 50, 50 y 10)', '📊 Reporte semanal automático y ⚠️ aviso de stock bajo',
       '🎨 Todas las plantillas, tus colores y respaldo diario en la nube', '🧩 Pagas menos en todos los módulos (chat, cupones, estadísticas, equipo…)']
       .map(featLi).join('');
+    // G198 ⭐ Mi plan universal (núcleo premium.js → CFX_PLAN): tu plan · Free y Pro lado a lado · abajo 🧩 Módulos (cModulos). Igual en las 6 apps.
+    if (window.CFX_PLAN && !acc.is_admin) {
+      ['planActual', 'planFree', 'cPro'].forEach((i) => $(i).classList.add('hidden'));
+      const fe = [...$('proFeat').querySelectorAll('li')].map((li) => li.textContent);
+      CFX_PLAN.pintar($('planUni'), { rpc: (f, a) => Cuenta.rpc(f, a), plan: acc.is_pro ? 'premium' : 'free', hasta: acc.pro_until, nombre: cliente ? 'Premium' : 'Pro', alPagar: cargarPagos,
+        dueno: acc.role !== 'equipo', noDueno: 'Pídele al dueño de la tienda que active Pro.',
+        free: cliente ? { nombre: 'Free', descripcion: 'Para comprar en tus tiendas.', beneficios: ['Comprar y seguir tus pedidos', 'Chat con la tienda', 'Hasta 5 favoritos'] }
+          : { nombre: 'Free', descripcion: 'Lo básico para vender online.', beneficios: ['Tienda online con tu link', 'Caja, productos y stock', 'Pedidos y links de pago', 'Despacho y boletas', 'Hasta 50 productos, 50 clientes y 10 diseños publicados'] },
+        premium: { nombre: cliente ? 'Premium' : 'Pro', beneficios: fe, mensual: cliente ? (pr.mensual || 0) : (pr.mensual || null), anual: cliente ? (pr.anual || 0) : (pr.anual || null) } });
+    }
   }
 
 
