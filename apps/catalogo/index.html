@@ -251,6 +251,9 @@
   const vacio = (key, txt) => fallos[key] ? IC('alerta', 'ambar') + 'No se pudo cargar (' + Core.esc(fallos[key]) + '). Revisa tu conexión e intenta de nuevo.' : txt;
   let items = await traer('catalog_of', { p_negocio: negocio }, 'catalogo', []);
   items.forEach((i) => { if (!i.clave) i.clave = i.nombre; });
+  // G198 #14 🏷️ el código del producto también se busca aquí (con o sin ceros).
+  const codigos = {};
+  Cuenta.rpc('catalogo_codigos', { p_negocio: negocio }).then((m) => { Object.assign(codigos, m || {}); try { pintar(); } catch (e) { /* aún cargando */ } }).catch(() => {});
   // Stock disponible (lo apartado por otros pedidos ya está descontado).
   const stock = {};
   async function cargarStock() {
@@ -418,8 +421,8 @@
       '<button class="small ' + (cat === v ? 'on' : 'alt') + '" data-c="' + Core.esc(v) + '">' + (ic || '') + Core.esc(t) + '</button>').join('') : '';
     const q = fx || !$('buscar') ? '' : $('buscar').value.toLowerCase();
     let l = items.filter((i) => (!cat || (cat === '__fav' ? favs.includes(i.clave) : cat === '__nuevo' ? i.nuevo : i.categoria === cat)) &&
-      (!q || i.nombre.toLowerCase().includes(q)));
-    if (fx) l = fx.filtrar(l, accFx(() => ''));
+      (!q || i.nombre.toLowerCase().includes(q) || Core.codBuscar(codigos[i.clave]).includes(q.trim())));
+    if (fx) l = fx.filtrar(l, accFx((i) => Core.codBuscar(codigos[i.clave])));
     $('grid').innerHTML = l.length ? l.map((i) => {
       const cinta = i.solo_premium ? '<span class="cinta">VIP</span>' : '';
       if (i.bloqueado) {

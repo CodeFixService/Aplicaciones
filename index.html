@@ -679,8 +679,8 @@ try {
     // G189 🔎 Buscador universal (núcleo CFX_BUSCAR): en el inicio, todo lo de la app + productos y clientes del negocio.
     if (window.CFX_BUSCAR) {
       const negB = dueno ? acc.id : acc.role === 'equipo' ? acc.negocio_id : null, F = [];
-      if (negB) F.push({ k: 'productos', t: 'Productos', ico: 'etiqueta', buscar: CFX_BUSCAR.lista(async () => ((await Cuenta.rpc('catalog_of', { p_negocio: negB })) || []).map((x) => ({
-        t: x.nombre, d: [x.categoria, x.precio != null ? '$' + Number(x.precio).toLocaleString('es-CL') : ''].filter(Boolean).join(' · '), ico: 'etiqueta', ir: 'apps/caja/#productos' }))) });
+      if (negB) F.push({ k: 'productos', t: 'Productos', ico: 'etiqueta', buscar: CFX_BUSCAR.lista(async () => { const [L, C] = await Promise.all([Cuenta.rpc('catalog_of', { p_negocio: negB }), Cuenta.rpc('catalogo_codigos', { p_negocio: negB }).catch(() => ({}))]); return (L || []).map((x) => ({
+        t: x.nombre, extra: Core.codBuscar((C || {})[x.clave]) /* G198 #14 🏷️ también por código */, d: [x.categoria, x.precio != null ? '$' + Number(x.precio).toLocaleString('es-CL') : '', (C || {})[x.clave] ? 'Cód. ' + C[x.clave] : ''].filter(Boolean).join(' · '), ico: 'etiqueta', ir: 'apps/caja/#productos' })); }) });
       if (dueno) F.push({ k: 'clientes', t: 'Clientes', ico: 'usuario', buscar: CFX_BUSCAR.lista(async () => ((await Cuenta.rpc('my_clients')) || []).map((x) => ({
         t: x.nombre || x.email, d: [x.email, x.telefono].filter(Boolean).join(' · '), extra: x.telefono, ico: 'usuario', ir: 'apps/fichas/#clientes' }))) });
       CFX_BUSCAR.montar($('busUni'), { texto: F.length ? 'Buscar productos, clientes, ajustes…' : 'Buscar en la app…', fuentes: F });

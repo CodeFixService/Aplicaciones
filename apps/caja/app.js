@@ -161,7 +161,7 @@
     $('stockBajo').classList.toggle('hidden', !bajos.length);
     $('stockBajo').innerHTML = IC('alerta', 'ambar') + '<b>Stock bajo:</b> ' + bajos.map(Core.esc).join(', ');
     if (CJ) return pintarCajon();
-    const l = fxVen.filtrar(productos, { texto: (p) => p.nombre + ' ' + (p.categoria || ''), nombre: (p) => p.nombre, cat: (p) => p.categoria || '' });
+    const l = fxVen.filtrar(productos, { texto: (p) => p.nombre + ' ' + (p.categoria || '') + ' ' + Core.codBuscar(p.codigo), nombre: (p) => p.nombre, cat: (p) => p.categoria || '' });
     $('prods').innerHTML = '<button class="prod otro" id="bOtro"><b>Otro</b><small>sin registrar</small></button>' +
       l.map((p) => '<button class="prod' + (p.stock !== '' && p.stock <= 3 ? ' low' : '') + '" data-id="' + p.id + '" title="' + Core.esc(p.nombre) + '">' + (p.vip ? '<small>' + IC('estrella', 'oro') + 'VIP</small>' : '') +
         '<b>' + Core.esc(p.nombre) + '</b><span>' + money(p.precio) + '</span>' +
@@ -175,7 +175,7 @@
       $('fxVen').hidden = true;
       cjVen = CFX_CAJON.montar($('prods'), { titulo: 'Productos y servicios', ico: 'carro', sumar: true, buscar: 'Buscar producto…', vacio: 'Aún no tienes productos',
         antes: '<button type="button" class="alt small" id="bOtro">' + IC('mas', 'en') + 'Otro (sin registrar)</button>',
-        items: () => productos.map((p) => ({ id: p.id, t: p.nombre, cat: p.categoria || '', precio: money(p.precio),
+        items: () => productos.map((p) => ({ id: p.id, t: p.nombre, cat: p.categoria || '', precio: money(p.precio), extra: Core.codBuscar(p.codigo),
           sub: [p.vip ? 'VIP' : '', p.codigo ? 'Cód. ' + p.codigo : '', p.stock === '' || p.stock == null ? '' : 'Stock: ' + p.stock, opsDe(p).length ? 'Con opciones' : ''].filter(Boolean).join(' · ') })),
         cuenta: (id) => ticket.reduce((s, l) => s + (l.id === id ? l.cant : 0), 0),
         resumen: (els, L) => els.length ? els.length + (els.length === 1 ? ' en la venta' : ' distintos en la venta') + ' · toca para agregar más' : L.length ? 'Toca para elegir (' + L.length + ')' : 'Agrega tus productos en Productos o usa Otro',
@@ -482,7 +482,7 @@
     const filas = [];
     let unidades = 0, valor = 0, agotados = 0;
     const conStock = productos.filter((p) => estadoStock(p) !== 'sin');
-    const ver = new Set(fxInv.filtrar(conStock, { texto: (p) => p.nombre + ' ' + (p.ops || ''), nombre: (p) => p.nombre, stock: estadoStock }));
+    const ver = new Set(fxInv.filtrar(conStock, { texto: (p) => p.nombre + ' ' + (p.ops || '') + ' ' + Core.codBuscar(p.codigo), nombre: (p) => p.nombre, stock: estadoStock }));
     const orden = fxInv.estado().o === 'az' ? productos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)) : productos;
     orden.forEach((p) => {
       const vs = opsDe(p).map((o) => varDe(p, o)).filter((v) => v && v.stock != null);
@@ -530,7 +530,7 @@
     renderCats();
     const o = fxProd.estado().o || '';
     let l = productos.slice().sort((a, b) => (a.categoria || 'zzz').localeCompare(b.categoria || 'zzz') || a.nombre.localeCompare(b.nombre));
-    l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc, p.codigo].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
+    l = fxProd.filtrar(l, { texto: (p) => [p.nombre, p.categoria, p.ops, p.desc, Core.codBuscar(p.codigo)].join(' '), nombre: (p) => p.nombre, cat: (p) => p.categoria || '', pub: (p) => (p.publicado ? 'si' : 'no'),
       tipo: (p) => p.tipo || 'producto', stock: estadoStock, foto: (p) => (p.foto ? 'si' : 'no'), precio: (p) => +p.precio || 0, barato: (p) => +p.precio || 0 });
     let grupo = null;
     $('listaProds').innerHTML = l.length ? l.map((p) => {

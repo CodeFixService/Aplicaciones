@@ -422,8 +422,14 @@
     });
   }
 
+  // G198 #14 🏷️ Código del producto para los buscadores: "00025" se encuentra con 00025, 0025, 025 o 25 (y "25" con 0025).
+  function codBuscar(c) {
+    c = String(c == null ? '' : c).trim(); if (!c) return '';
+    if (!/^[0-9]+$/.test(c)) return c;
+    const s = c.replace(/^0+(?=\d)/, ''); return [c, s, s.padStart(5, '0'), s.padStart(6, '0')].filter((x, i, a) => a.indexOf(x) === i).join(' ');
+  }
   global.Core = {
-    RUBROS, plantilla, colorRubro, script,
+    codBuscar, RUBROS, plantilla, colorRubro, script,
     store, uid, money, precioNum, precioTxt, esc, toast, registerSW, askNotify, notify, download,
     backup, restore, readImage, logoChico, fotoChica, comprobante, elegir, confirmar, pedir, copiar, rutOk, facturaHtml, facturaLeer, facturaHoja, rootUrl, linkUrl, marca, tema, ico, ponerIconos, version: APP_VERSION, dbVersion: DB_VERSION
   };

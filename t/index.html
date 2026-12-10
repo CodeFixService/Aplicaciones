@@ -190,8 +190,8 @@
   function pintar() {
     montarFx();
     const q = fx || !$('buscar') ? '' : $('buscar').value.toLowerCase();
-    let l = items.filter((i) => !q || i.nombre.toLowerCase().includes(q) || String(codigos[i.clave] || '').toLowerCase().includes(q));
-    if (fx) l = fx.filtrar(l, accFx((i) => codigos[i.clave] || ''));
+    let l = items.filter((i) => !q || i.nombre.toLowerCase().includes(q) || Core.codBuscar(codigos[i.clave]).toLowerCase().includes(q.trim()));
+    if (fx) l = fx.filtrar(l, accFx((i) => Core.codBuscar(codigos[i.clave])));
     $('grid').innerHTML = l.length ? l.map((i) => '<div class="item" data-k="' + Core.esc(i.clave) + '">' + (fotos[i.clave] ? '<img class="foto" src="' + CFX_ESC(fotos[i.clave]) + '" alt="' + Core.esc(i.nombre) + '" loading="lazy">' : i.foto_v && !sinFotos ? '<div class="foto-esq" aria-hidden="true"></div>' : '') +
       (i.categoria ? '<span class="muted" style="font-size:12px">' + Core.esc(i.categoria) + '</span>' : '') + '<b>' + Core.esc(i.nombre) + '</b>' + (codigos[i.clave] ? '<span class="muted cod" style="font-size:12px">Cód. ' + Core.esc(codigos[i.clave]) + '</span>' : '') +
       (i.descripcion ? '<span class="desc">' + Core.esc(i.descripcion) + '</span>' : '') +
