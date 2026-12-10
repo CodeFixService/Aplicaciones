@@ -550,11 +550,13 @@
     const f = $('prodForm'); if (f.classList.contains('prod-modal')) { f.scrollTop = 0; return; }
     huecoForm = document.createElement('div'); huecoForm.style.height = f.offsetHeight + 'px'; f.before(huecoForm);
     velo = document.createElement('div'); velo.className = 'prod-velo'; velo.onclick = () => limpiarForm();
+    // La vista entra con una animación (transform): mientras está abierta se le quita, si no la ventana "fija" queda relativa a la vista y sale fuera de la pantalla.
+    const v = f.closest('.view'); if (v) v.classList.add('con-modal');
     document.body.appendChild(velo); f.classList.add('prod-modal'); f.scrollTop = 0;
   }
   function cerrarEdicion() {
     const f = $('prodForm'); if (!f.classList.contains('prod-modal')) return;
-    const y = scrollY; f.classList.remove('prod-modal');
+    const y = scrollY; f.classList.remove('prod-modal'); const v = f.closest('.view'); if (v) v.classList.remove('con-modal');
     if (velo) velo.remove(); if (huecoForm) huecoForm.remove(); velo = huecoForm = null; scrollTo(0, y);
   }
   // Tarjetas de Productos en cajón: Cargar muchos, Inventario y la lista se pliegan tocando su título (se recuerda).
