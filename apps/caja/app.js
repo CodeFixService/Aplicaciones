@@ -131,7 +131,7 @@
     document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v));
     scrollTo(0, 0);
     if (v === 'productos') { renderLista(); renderInv(); }
-    if (v === 'reporte') renderReporte();
+    if (v === 'reporte') { renderReporte(); cierreCaja(); }
     if (v === 'finanzas') renderFinanzas();
     if (v === 'vender') renderProds();
   }
@@ -936,6 +936,17 @@
   }
   const MEDIOS = { efectivo: ['billete', 'Efectivo'], tarjeta: ['tarjeta', 'Tarjeta'], transferencia: ['celular', 'Transferencia'], giftcard: ['regalo', 'Gift card'] };
   const medioIc = (m, en) => { const x = MEDIOS[m]; return x ? (en ? IC(x[0], 'en') + ' ' : IC(x[0])) + x[1] : ''; };
+  // G198 #20 💵 Abrir y cerrar caja (núcleo CFX_CIERRE). Las ventas de la Caja viven en este teléfono: de aquí sale el efectivo del turno.
+  function cierreCaja() {
+    if (esCliente || !window.CFX_CIERRE) return;
+    $('r-caja').hidden = false;
+    CFX_CIERRE.montar($('r-cierre'), { rpc: (f, a) => Cuenta.rpc(f, a), efectivo: (desde, hasta) => {
+      const r = { ventas: 0, otros: 0 };
+      ventas.filter((v) => v.t >= desde.getTime() && v.t <= hasta.getTime()).forEach((v) => {
+        const t = v.items.reduce((s, l) => s + l.precio * l.cant, 0); if ((v.medio || 'efectivo') === 'efectivo') r.ventas += t; else r.otros += t; });
+      return r;
+    } });
+  }
   function renderReporte() {
     const vs = delDia();
     let ingreso = 0, costo = 0;
