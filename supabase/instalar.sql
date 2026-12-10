@@ -15096,6 +15096,49 @@ revoke all on function public.bodegas_lista(), public.bodega_guardar(uuid, text,
 grant execute on function public.bodegas_lista(), public.bodega_guardar(uuid, text, text, text), public.bodega_borrar(uuid), public.bodega_stock_fijar(uuid, text, int),
   public.bodega_mover(text, uuid, uuid, int), public.caja_descontar(jsonb) to authenticated;
 
+-- G199 📴 CAJA POR REGISTRO (varios celulares): cada venta o gasto de la Caja se sube sola (CFX_COLA, aunque se anote sin internet)
+-- y los otros teléfonos de la misma cuenta la traen. Una fila por venta/gasto (nunca "subir el archivo entero y pisar"); borrar = marca.
+-- El respaldo diario caja.json sigue igual (red de seguridad). Re-ejecutable.
+create table if not exists public.caja_registros (
+  uid uuid not null, tipo text not null check (tipo in ('venta', 'gasto')), id text not null, datos jsonb not null default '{}'::jsonb,
+  borrado boolean not null default false, actualizado timestamptz not null default now(), primary key (uid, tipo, id));
+create index if not exists caja_registros_act on public.caja_registros (uid, actualizado);
+alter table public.caja_registros enable row level security;
+revoke all on public.caja_registros from anon, authenticated;
+-- Guarda (o marca borrada) una venta/gasto de MI caja. p_lista = varias de una vez (la 1.ª subida de lo que ya estaba en el teléfono: no pisa).
+create or replace function public.caja_registro_guardar(p_tipo text, p_id text, p_datos jsonb default '{}'::jsonb, p_borrado boolean default false, p_lista jsonb default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid(); x jsonb; n int := 0;
+begin
+  if u is null then return jsonb_build_object('error', 'Inicia sesión de nuevo'); end if;
+  if p_tipo is null or p_tipo not in ('venta', 'gasto') then return jsonb_build_object('error', 'Tipo inválido'); end if;
+  if p_lista is not null then
+    if jsonb_typeof(p_lista) <> 'array' or jsonb_array_length(p_lista) > 500 then return jsonb_build_object('error', 'Lista inválida (máx. 500)'); end if;
+    for x in select * from jsonb_array_elements(p_lista) loop
+      if jsonb_typeof(x) = 'object' and coalesce(x->>'id', '') <> '' and length(x->>'id') <= 64 and pg_column_size(x) <= 20000 then
+        insert into public.caja_registros (uid, tipo, id, datos) values (u, p_tipo, x->>'id', x) on conflict do nothing;
+        n := n + 1;
+      end if;
+    end loop;
+    return jsonb_build_object('ok', true, 'n', n);
+  end if;
+  if coalesce(p_id, '') = '' or length(p_id) > 64 then return jsonb_build_object('error', 'Falta el identificador'); end if;
+  if jsonb_typeof(coalesce(p_datos, '{}'::jsonb)) <> 'object' or pg_column_size(p_datos) > 20000 then return jsonb_build_object('error', 'Registro muy grande'); end if;
+  insert into public.caja_registros (uid, tipo, id, datos, borrado, actualizado)
+    values (u, p_tipo, p_id, case when coalesce(p_borrado, false) then '{}'::jsonb else coalesce(p_datos, '{}'::jsonb) end, coalesce(p_borrado, false), now())
+    on conflict (uid, tipo, id) do update set datos = case when excluded.borrado then public.caja_registros.datos else excluded.datos end,
+      borrado = excluded.borrado, actualizado = now();
+  return jsonb_build_object('ok', true);
+end $$;
+-- Lo de MI caja cambiado desde p_desde (null = todo), para juntarlo con lo del teléfono.
+create or replace function public.caja_registros_desde(p_desde timestamptz default null)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('tipo', tipo, 'id', id, 'datos', datos, 'borrado', borrado, 'actualizado', actualizado) order by actualizado), '[]'::jsonb)
+  from (select * from public.caja_registros where uid = auth.uid() and (p_desde is null or actualizado > p_desde) order by actualizado limit 5000) r
+$$;
+revoke all on function public.caja_registro_guardar(text, text, jsonb, boolean, jsonb), public.caja_registros_desde(timestamptz) from public, anon;
+grant execute on function public.caja_registro_guardar(text, text, jsonb, boolean, jsonb), public.caja_registros_desde(timestamptz) to authenticated;
+
 create or replace function public.cfx_modulos_app() returns text[]
 language sql immutable as $$ select array['chat', 'calificaciones', 'cupones', 'sellos', 'carrito', 'analisis', 'estadisticas', 'equipo', 'campanas', 'redes', 'webhooks', 'medicion', 'dominio', 'giftcards', 'suscripciones', 'proveedores', 'sucursales', 'promos', 'mercadolibre', 'courier', 'estudio'] $$;  -- G96 b: +2 · G101: 🛒 · G102: 🚚 · G112 d: 🎬
 revoke all on function public.cfx_modulos_app() from public, anon, authenticated;

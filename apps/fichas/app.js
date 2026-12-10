@@ -16,6 +16,15 @@
   const sb = Cuenta.sb;
   // Datos separados por usuario en este celular.
   const db = Core.store('fichas:' + cuenta.id);
+  // G199 📴 Publicar un diseño pasa por la bandeja del núcleo (CFX_COLA): sin internet queda ⏳ y se publica solo al volver la señal (una sola vez).
+  const COLA = window.CFX_COLA || null;
+  if (COLA) COLA.usar(Cuenta.sb, { app: 'despega', uid: cuenta.id });
+  async function escribir(rpc, args, etiqueta) {
+    if (!COLA) return Cuenta.rpc(rpc, args);
+    const r = await COLA.poner(rpc, args, { etiqueta });
+    if (r.estado === 'error') { await COLA.descartar(r.op_id, true); throw new Error(r.motivo); }
+    return r.resultado;
+  }
   migrarDatosViejos();
 
   function migrarDatosViejos() {
@@ -492,17 +501,17 @@
     const tipo = TEMPLATES[f.plantilla] && (licensed() || FREE_TEMPLATES.includes(f.plantilla)) ? f.plantilla : 'oferta';
     const pn = Core.precioNum(f.precio);
     const alaNube = async (x) => (x && window.CFX_NUBE && window.CFX_NUBE_SB ? CFX_NUBE.subir(x).catch(() => x) : x);
-    await Cuenta.rpc('publicar_ficha', {
+    await escribir('publicar_ficha', {
       p_key: f.id, p_titulo: f.titulo || 'Diseño', p_detalle: f.subtitulo || '',
       p_precio: f.precio ? fmtPrice(f.precio) : '', p_imagen: await alaNube(await imagenFicha(f, 432)), // ~35 KB · G144 e: a Storage (si falla, queda en la base: nada se pierde)
       p_tipo: tipo, p_vip: false, p_precio_num: tipo !== 'lista' && !isNaN(pn) ? pn : null
-    });
+    }, '🎨 Publicar ' + (f.titulo || 'Diseño'));
     f.pubAt = Date.now();
     // G156: los datos del diseño quedan también en tu cuenta (si limpias la app o cambias de celular, vuelven solos).
     try {
       const d = Object.assign({}, f); delete d.thumb;
       for (const k of ['foto', 'logo']) if (typeof d[k] === 'string' && d[k].startsWith('data:')) { d[k] = await alaNube(d[k]); if (d[k].startsWith('data:') && d[k].length > 200000) d[k] = null; }
-      await Cuenta.rpc('ficha_datos_guardar', { p_key: f.id, p_datos: d });
+      await escribir('ficha_datos_guardar', { p_key: f.id, p_datos: d }, '🎨 Guardar ' + (f.titulo || 'Diseño'));
     } catch (e) { /* base vieja o sin red: queda en este celular */ }
   }
   // G156: diseños de tu cuenta que este celular no tiene (app limpiada u otro celular) vuelven a la Galería.

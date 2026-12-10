@@ -1,5 +1,7 @@
 # APP.md · 🚀 Despega Pyme
 
+- 📴 G199 (piloto sin internet): Caja → cada venta/gasto/anulación va por CFX_COLA a `caja_registros` (caja_registro_guardar / caja_registros_desde; una fila por registro, varios celulares se juntan al abrir; 1.ª vez sube lo del teléfono sin pisar) · caja_descontar por la cola (ya no stockPend) · caja.json diario sigue · Diseños: publicar_ficha + ficha_datos_guardar por la cola. Prueba: SaaS/pruebas/g199d.js.
+
 Leer esto antes que el código (G42j). Repo Aplicaciones · id `orbita` · Supabase gilsamacgappycibcqhq.
 Tienda online + caja + pedidos para pymes chilenas. Free / Pro / 🧩 módulos (G39: Free compra módulos, Pro -20%).
 

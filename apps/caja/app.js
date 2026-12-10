@@ -27,6 +27,18 @@
     Object.keys(viejo).forEach((k) => { localStorage.setItem(k.replace(/^caja:/, 'caja:' + cuenta.id + ':'), viejo[k]); localStorage.removeItem(k); });
     localStorage.setItem('caja:migrado', '1');
   }
+  // G199 📴 Sin internet: cada venta/gasto se sube sola por la bandeja del núcleo (CFX_COLA) a caja_registros, una fila por registro
+  // (varios celulares de la misma cuenta se juntan; nunca se pisa el archivo entero). El respaldo diario caja.json sigue igual.
+  const COLA = window.CFX_COLA || null;
+  if (COLA) COLA.usar(Cuenta.sb, { app: 'despega', uid: cuenta.id });
+  async function escribir(rpc, args, etiqueta) {  // hecho → respuesta · sin red → queda ⏳ (undefined) · rechazo → error (no queda en la bandeja)
+    if (!COLA) return Cuenta.rpc(rpc, args);
+    const r = await COLA.poner(rpc, args, { etiqueta });
+    if (r.estado === 'error') { await COLA.descartar(r.op_id, true); throw new Error(r.motivo); }
+    return r.resultado;
+  }
+  const subirReg = (tipo, o, borrado) => escribir('caja_registro_guardar', { p_tipo: tipo, p_id: String(o.id), p_datos: borrado ? {} : o, p_borrado: !!borrado },
+    (tipo === 'venta' ? (borrado ? 'Anular venta' : 'Venta ' + '$' + Math.round(o.items ? o.items.reduce((a, l) => a + l.precio * l.cant, 0) : 0).toLocaleString('es-CL')) : (borrado ? 'Borrar gasto' : 'Gasto ' + (o.concepto || '')))).catch(() => {});
   const pro = Cuenta.isPro();
   const FREE_PRODUCTOS = 50, PRO_PRODUCTOS = 200;
   const LIMITE = pro ? PRO_PRODUCTOS : FREE_PRODUCTOS;
@@ -92,6 +104,11 @@
   let pendStock = db.get('stockPend', []);
   async function enviarStock() {
     if (esCliente || !pendStock.length) return;
+    if (COLA) {  // G199: el descuento queda en la bandeja (se sube solo y una sola vez); el teléfono ya no lo guarda aparte
+      const items = pendStock; pendStock = []; db.set('stockPend', []);
+      try { await escribir('caja_descontar', { p_items: items }, '📦 Descontar stock (' + items.length + ')'); } catch (e) { Core.toast('⚠️ Stock: ' + e.message); }
+      return;
+    }
     try { await Cuenta.rpc('caja_descontar', { p_items: pendStock }); pendStock = []; db.set('stockPend', []); } catch (e) { /* sin red: se envía después */ }
   }
   async function traerStock() {
@@ -410,7 +427,7 @@
     try {
       const r = await Cuenta.rpc('boleta_caja', { p: { venta: v.id, items, folio } });
       if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo emitir');
-      v.boleta = { folio: r.folio, url: r.url || null }; db.set('ventas', ventas);
+      v.boleta = { folio: r.folio, url: r.url || null }; db.set('ventas', ventas); subirReg('venta', v);
       Core.toast('🧾 Boleta N° ' + r.folio + (folio ? ' anotada' : ' emitida'));
       if (id === ultimaVenta) $('bBol').hidden = true;
       renderReporte();
@@ -456,7 +473,7 @@
       const v = p && l.opcion && varDe(p, l.opcion);
       if (v && v.stock != null) v.stock = Math.max(0, v.stock - l.cant);
     });
-    db.set('ventas', ventas); guardarProductos(); renderInv();
+    db.set('ventas', ventas); guardarProductos(); renderInv(); subirReg('venta', venta);
     ticket.forEach((l) => { const p = productos.find((x) => x.id === l.id); if (p && p.publicado) pendStock.push(Object.assign(l.opcion ? { clave: p.id, cant: l.cant, opcion: l.opcion } : { clave: p.id, cant: l.cant }, sucursal ? { bodega: sucursal } : {})); });
     db.set('stockPend', pendStock); enviarStock();
     const low = productos.filter((p) => p.stock !== '' && p.stock <= 3);
@@ -995,9 +1012,9 @@
     const id = (e.target.closest('button, a') || e.target).dataset.id;
     if (!id || !await Core.confirmar('¿Anular esta venta?')) return;
     ventas = ventas.filter((v) => v.id !== id);
-    db.set('ventas', ventas); renderReporte();
+    db.set('ventas', ventas); renderReporte(); subirReg('venta', { id }, true);
   };
-  if (window.CFX_LIMPIAR && !esCliente) CFX_LIMPIAR.boton($('r-limpiar'), { nombre: 'Ventas', borrar: () => { ventas = []; db.set('ventas', ventas); },
+  if (window.CFX_LIMPIAR && !esCliente) CFX_LIMPIAR.boton($('r-limpiar'), { nombre: 'Ventas', borrar: () => { ventas.forEach((v) => subirReg('venta', { id: v.id }, true)); ventas = []; db.set('ventas', ventas); },
     respaldo: () => ({ Ventas: ventas.flatMap((v) => v.items.map((l) => ({ Fecha: new Date(v.t).toLocaleString('es'), Medio: v.medio || 'efectivo', Producto: l.nombre, Cantidad: l.cant, Precio: l.precio, Total: l.precio * l.cant }))) }),
     listo: () => renderReporte() });
   $('bCSV').onclick = () => {
@@ -1098,14 +1115,15 @@
   $('bGasto').onclick = () => {
     const monto = num($('gMonto').value), concepto = $('gConcepto').value.trim();
     if (!concepto || isNaN(monto) || monto <= 0) return Core.toast('Escribe el concepto y el monto');
-    gastos.push({ id: Core.uid(), concepto, monto, fecha: $('gFecha').value || hoy() });
+    const g = { id: Core.uid(), concepto, monto, fecha: $('gFecha').value || hoy() };
+    gastos.push(g); subirReg('gasto', g);
     db.set('gastos', gastos); $('gConcepto').value = ''; $('gMonto').value = '';
     renderFinanzas(); Core.toast('Gasto agregado');
   };
   $('fGastos').onclick = async (e) => {
     const id = (e.target.closest('button, a') || e.target).dataset.g;
     if (!id || !await Core.confirmar('¿Eliminar este gasto?')) return;
-    gastos = gastos.filter((g) => g.id !== id); db.set('gastos', gastos); renderFinanzas();
+    gastos = gastos.filter((g) => g.id !== id); db.set('gastos', gastos); renderFinanzas(); subirReg('gasto', { id }, true);
   };
   $('bFinCSV').onclick = () => {
     const m0 = inicioMes();
@@ -1120,7 +1138,29 @@
     $('tituloCaja').textContent = 'Mi Caja';
     ['rowPub', 'rowPrem', 'rowVipProd'].forEach((id) => $(id).classList.add('hidden'));
   }
+  // G199: junta con este teléfono lo que la cuenta anotó en otros (y la 1.ª vez sube lo que ya había aquí, sin pisar).
+  async function traerRegistros() {
+    if (!COLA || !navigator.onLine) return;
+    if (!db.get('regSubido')) {
+      try {
+        for (const [tipo, l] of [['venta', ventas], ['gasto', gastos]]) for (let i = 0; i < l.length; i += 400) await Cuenta.rpc('caja_registro_guardar', { p_tipo: tipo, p_id: null, p_lista: l.slice(i, i + 400) });
+        db.set('regSubido', 1);
+      } catch (e) { return; }  // base vieja (sin caja_registros) o sin red: sigue como antes
+    }
+    let l; try { l = await Cuenta.rpc('caja_registros_desde', { p_desde: db.get('regDesde', null) }); } catch (e) { return; }
+    if (!Array.isArray(l) || !l.length) return;
+    let cambio = false;
+    for (const r of l) {
+      const tipo = r.tipo === 'gasto' ? 'gasto' : 'venta', arr = tipo === 'gasto' ? gastos : ventas, i = arr.findIndex((x) => String(x.id) === r.id);
+      if (r.borrado) { if (i >= 0) { arr.splice(i, 1); cambio = true; } }
+      else if (i < 0 && r.datos && r.datos.id) { arr.push(r.datos); cambio = true; }
+      else if (i >= 0 && JSON.stringify(arr[i]) !== JSON.stringify(r.datos)) { arr[i] = r.datos; cambio = true; }
+    }
+    db.set('regDesde', l[l.length - 1].actualizado);
+    if (cambio) { ventas.sort((a, b) => a.t - b.t); db.set('ventas', ventas); db.set('gastos', gastos); renderReporte(); renderFinanzas(); }
+  }
   renderProds(); renderTicket();
+  traerRegistros();
   if (!equipo) { respaldoAuto(); publicarPendientes(); }
   enviarStock().then(traerStock).then(traerCodigos);
   if (!vende || (location.hash === '#productos' && (!equipo || invEquipo))) show('productos');
