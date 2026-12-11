@@ -7,3 +7,5 @@ window.CFX_CONFIG = {
   MARCA: 'CodeFix'
 };
 window.CFX_REF_RUTA = 'n/';  // 🎁 Invita y gana: el invitado llega a "Crea tu tienda" (G25)
+// G203 Despega #24: el menú de abajo queda fijo (no se esconde ni aparece con el scroll; así no parpadea en listas largas).
+window.CFX_BARRA_FIJA = true;
