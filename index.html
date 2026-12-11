@@ -675,7 +675,7 @@ try {
         cliente && { k: 'mute', ico: '🔕', t: 'Ofertas de la tienda', d: 'Silenciar ofertas', grupo: 'Configuración', nodo: $('cMute') },
         dueno && { k: 'respaldo', ico: '💾', t: 'Respaldo de mi tienda', d: 'Excel con todo', grupo: 'Configuración', nodo: $('cRespaldo') }
       ];
-      MENU_O = window.CFX_MENU.montar(caja, L, { perfil: { alGuardar: () => pintar(Cuenta.account), mejorar: () => { Core.toast('⭐ Elegir colores e ícono es de Premium'); MENU_O.abrir('premium'); } }, buscarEn: cliente ? ['Configuración'] : null });  // G202 #25 🔎 buscar en Ajustes del cliente
+      MENU_O = window.CFX_MENU.montar(caja, L, { perfil: { alGuardar: () => pintar(Cuenta.account), mejorar: () => { Core.toast('⭐ Elegir colores e ícono es de Premium'); MENU_O.abrir('premium'); } }, buscar: cliente ? $('busUni') : null, buscarEn: ['Configuración'] });  // G203 #25 🔎 una sola barra, arriba de las pestañas del menú (cliente: su buscador universal; negocio: Buscar en ajustes)
       if (enAjustes()) irAVista();
     }
     // G189 🔎 Buscador universal (núcleo CFX_BUSCAR): en el inicio, todo lo de la app + productos y clientes del negocio.
