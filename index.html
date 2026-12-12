@@ -666,6 +666,9 @@ try {
         dueno && window.CodeFixVitrina && CodeFixVitrina.redes && { k: 'misredes', ico: '🔗', t: 'Mis redes', d: 'Instagram, TikTok… con ícono en tu tienda', grupo: 'Tu tienda', abrir: async (z) => {
           let p = {}; try { p = ((await Cuenta.rpc('tienda_info', { p_negocio: acc.id })) || {}).perfil || {}; } catch (e) { /* sin red */ }
           CodeFixVitrina.redes.editor(z, { rpc: (f, x) => Cuenta.rpc(f, x), viejas: CodeFixVitrina.redes.deViejas(p) }); } },
+        // G205 c ⭐ Reseñas en Google (núcleo CFX_RESENAS · módulo 'resenas'): el cliente que califica con 4-5 ★ recibe el link.
+        dueno && window.CFX_RESENAS && { k: 'resenas', ico: '⭐', t: 'Reseñas en Google', d: 'Al cliente feliz le pedimos su reseña', grupo: 'Vender más', dato: Cuenta.puede('resenas') ? '' : acc.mods ? '🧩' : 'PRO',
+          abrir: (z) => CFX_RESENAS.panel(z, { rpc: (f, x) => Cuenta.rpc(f, x), probar: probarMod }) },
         dueno && { k: 'redes', ico: '📲', t: 'Vender en redes', d: 'WhatsApp, Google, Instagram y medir anuncios', grupo: 'Vender más', nodo: $('cRedes') },
         !equipo && { k: 'premium', ico: '⭐', t: dueno && acc.mods ? 'Mi plan y módulos' : 'Mi plan', dato: acc.is_admin ? 'Admin' : acc.is_pro ? 'PRO' : 'Free', grupo: 'Tu plan', nodo: $('cPlan') },
         // G156: cliente → su tienda y Mi Caja van en el menú (bajo su perfil), no en tarjetas sueltas arriba.

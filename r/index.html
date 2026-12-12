@@ -199,7 +199,7 @@
   };
   $('calif').onclick = async (e) => {
     const b = e.target.closest('[data-n]'), n = b && b.dataset.n; if (!n) return;
-    try { const r = await Cuenta.rpc('cfx_calificar', { p_ref: tk, p_estrellas: +n }); if (!r.ok) throw new Error(r.error); Core.toast('⭐ ¡Gracias!'); cargar(); }
+    try { const r = await Cuenta.rpc('cfx_calificar', { p_ref: tk, p_estrellas: +n }); if (!r.ok) throw new Error(r.error); Core.toast('⭐ ¡Gracias!'); cargar(); if (r.google && window.CFX_RESENAS) window.CFX_RESENAS.pedir(r.google); }  // G205 c ⭐
     catch (err) { Core.toast(err.message); }
   };
   // Vuelve de Mercado Pago: confirma el pago (reintenta unos segundos por si Mercado Pago tarda en informarlo).

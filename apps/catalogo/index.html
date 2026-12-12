@@ -796,6 +796,7 @@
         const r = await Cuenta.rpc('cfx_calificar', { p_ref: b.dataset.cal, p_estrellas: +b.dataset.n });
         if (!r.ok) throw new Error(r.error);
         Core.toast('⭐ ¡Gracias por calificar!');
+        if (r.google && window.CFX_RESENAS) window.CFX_RESENAS.pedir(r.google);  // G205 c ⭐ 4-5 ★ → reseña en Google
       }
       Cuenta.sb.functions.invoke('enviar').catch(() => {});
       if (b.dataset.can || b.dataset.cal) cargarPedidos();
