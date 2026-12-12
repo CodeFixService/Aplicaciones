@@ -17252,7 +17252,39 @@ grant execute on function public.catalogo_codigos(uuid, text) to anon, authentic
 -- ---------- G195 🧩 MÓDULOS COMERCIALES: las fichas de Despega en el registro del núcleo (CM → Control → 🧩 Módulos) ----------
 -- Se registran 1 vez (insert … on conflict do nothing: lo que Josué edite en el CM nunca se pisa). Orden = el de la lista.
 -- ⭐ Premium de fábrica: 📈 estadísticas · 🏷️ cupones · 🧑‍🍳 equipo. Módulo nuevo: agregarlo al final de la lista (llega APAGADO, de pago, con el precio general).
-do $$ begin perform public.cfx_modulos_fichas(array['chat', 'calificaciones', 'cupones', 'sellos', 'carrito', 'analisis', 'estadisticas', 'equipo', 'campanas', 'redes', 'webhooks', 'medicion', 'dominio', 'giftcards', 'suscripciones', 'proveedores', 'sucursales', 'promos', 'mercadolibre', 'courier', 'estudio', 'cierre_caja'], array['estadisticas', 'cupones', 'equipo']); end $$;  -- G198 #20: + 💵 caja (abrir y cerrar; la Caja del teléfono da el efectivo)
+-- G205 b 🧮 Link para el contador (núcleo contador.sql · módulo 'contador'): gancho con ventas y gastos de la 💵 Caja (caja_registros, G199; del dueño y su equipo) + pedidos online del mes.
+create or replace function public.cfx_contador_app(p_negocio uuid, p_mes date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare d timestamp := date_trunc('month', p_mes)::timestamp; h timestamp := date_trunc('month', p_mes)::timestamp + interval '1 month';
+begin
+  if p_negocio is null or p_mes is null then return jsonb_build_object('error', 'Link no válido'); end if;
+  return (with r (fecha, tipo, categoria, descripcion, medio, monto) as (
+    select to_timestamp((x.datos ->> 't')::double precision / 1000) at time zone 'America/Santiago', 'ingreso', 'Ventas en caja', '', coalesce(x.datos ->> 'medio', ''),
+      (select coalesce(sum(case when i ->> 'precio' ~ '^-?\d+(\.\d+)?$' and i ->> 'cant' ~ '^-?\d+(\.\d+)?$' then (i ->> 'precio')::numeric * (i ->> 'cant')::numeric else 0 end), 0)::bigint
+         from jsonb_array_elements(case when jsonb_typeof(x.datos -> 'items') = 'array' then x.datos -> 'items' else '[]'::jsonb end) i)
+    from public.caja_registros x
+    where x.tipo = 'venta' and not x.borrado and coalesce(x.datos ->> 't', '') ~ '^\d{10,14}$'
+      and x.uid in (select p.id from public.profiles p where p.id = p_negocio or (p.negocio_id = p_negocio and p.role = 'equipo'))
+    union all
+    select ((left(x.datos ->> 'fecha', 7) || '-01')::date + (substr(x.datos ->> 'fecha', 9, 2)::int - 1))::timestamp, 'gasto', 'Gastos', left(coalesce(x.datos ->> 'concepto', ''), 80), '',
+      case when coalesce(x.datos ->> 'monto', '') ~ '^\d+(\.\d+)?$' then (x.datos ->> 'monto')::numeric::bigint else 0 end
+    from public.caja_registros x
+    where x.tipo = 'gasto' and not x.borrado and coalesce(x.datos ->> 'fecha', '') ~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])'
+      and x.uid in (select p.id from public.profiles p where p.id = p_negocio or (p.negocio_id = p_negocio and p.role = 'equipo'))
+  ),
+  m as (select * from r where r.fecha >= d and r.fecha < h)
+  select jsonb_build_object('negocio', (select coalesce(nullif(p.empresa, ''), 'Mi negocio') from public.profiles p where p.id = p_negocio),
+    'caja', coalesce((select jsonb_agg(jsonb_build_object('tipo', q.tipo, 'categoria', q.categoria, 'total', q.total, 'n', q.n) order by q.tipo desc, q.total desc)
+      from (select m.tipo, m.categoria, sum(m.monto)::bigint total, count(*) n from m group by 1, 2) q), '[]'),
+    'cobros', coalesce((select jsonb_agg(jsonb_build_object('t', 'Cobrado · ' || q.medio, 'v', q.v) order by q.v desc)
+      from (select coalesce(nullif(m.medio, ''), 'otro') medio, sum(m.monto)::bigint v from m where m.tipo = 'ingreso' group by 1) q), '[]') || jsonb_build_array(
+      jsonb_build_object('t', 'Pedidos online entregados', 'v', (select coalesce(sum(o.total), 0)::bigint from public.pedidos o where o.negocio_id = p_negocio and o.estado = 'entregado' and o.created_at at time zone 'America/Santiago' >= d and o.created_at at time zone 'America/Santiago' < h)),
+      jsonb_build_object('t', 'Pedidos online por entregar', 'v', (select coalesce(sum(o.total), 0)::bigint from public.pedidos o where o.negocio_id = p_negocio and o.estado not in ('entregado', 'cancelado') and o.created_at at time zone 'America/Santiago' >= d and o.created_at at time zone 'America/Santiago' < h))),
+    'filas', coalesce((select jsonb_agg(jsonb_build_object('fecha', to_char(f.fecha, 'YYYY-MM-DD'), 'tipo', f.tipo, 'categoria', f.categoria, 'descripcion', coalesce(f.descripcion, ''), 'medio', coalesce(f.medio, ''), 'monto', f.monto) order by f.fecha)
+      from (select * from m order by m.fecha limit 3000) f), '[]')));
+end $$;
+revoke all on function public.cfx_contador_app(uuid, date) from public, anon, authenticated;
+do $$ begin perform public.cfx_modulos_fichas(array['chat', 'calificaciones', 'cupones', 'sellos', 'carrito', 'analisis', 'estadisticas', 'equipo', 'campanas', 'redes', 'webhooks', 'medicion', 'dominio', 'giftcards', 'suscripciones', 'proveedores', 'sucursales', 'promos', 'mercadolibre', 'courier', 'estudio', 'cierre_caja', 'contador'], array['estadisticas', 'cupones', 'equipo']); end $$;  -- G198 #20: + 💵 caja (abrir y cerrar; la Caja del teléfono da el efectivo) · G205 b: + 🧮 contador (llega APAGADO)
 create or replace function public.cfx_modulos_app() returns text[]  -- compatibilidad: lee el registro
 language sql stable security definer set search_path = '' as $$ select coalesce(array_agg(clave order by orden, clave), '{}') from public.cfx_modulos_registro $$;
 revoke all on function public.cfx_modulos_app() from public, anon, authenticated;
