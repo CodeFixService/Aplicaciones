@@ -29,6 +29,7 @@
   /* ---------- 🎁 Gift cards ---------- */
   async function giftcards(z, o) {
     if (!puede('giftcards')) return candado(z, 'giftcards', 'Vende tarjetas de regalo con código. Se canjean en la Caja (' + IC('🎁', 'regalo', 'en') + ' Gift card) o en el carrito de tu tienda, hasta agotar el saldo.', o);
+    if (window.CFX_GIFTCARDS) return window.CFX_GIFTCARDS.panel(z, { rpc: R });  // G205 d 🎁 pantalla del núcleo (venta con CFX_VENTA); lo de abajo queda de respaldo
     let d; try { d = await R('giftcard_lista'); } catch (e) { return error(z, e); }
     const tienda = (Cuenta.account || {}).empresa || 'mi tienda';
     const msg = (g) => '🎁 Gift card de ' + tienda + ' por ' + $$(g.saldo) + (g.para ? ' para ' + g.para : '') + '\nCódigo: ' + g.codigo +
